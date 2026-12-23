@@ -24,6 +24,12 @@ import {
 } from "lucide-react";
 import { ProjectCaseStudyEditor } from "./ProjectCaseStudyEditor";
 import { WebsitePagesEditor } from "./WebsitePagesEditor";
+import {
+  DEFAULT_AVAILABILITY_CONFIG,
+  MeetingAvailabilityPanel,
+} from "./MeetingAvailabilityPanel";
+import { SeoManagerPanel } from "./SeoManagerPanel";
+import { InquiriesCrmPanel } from "./InquiriesCrmPanel";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
 import {
   clearStoredGitHubToken,
@@ -53,6 +59,9 @@ type AdminTab =
   | "drafts"
   | "published"
   | "showcase"
+  | "availability"
+  | "crm"
+  | "seo"
   | "pages"
   | "media";
 
@@ -584,7 +593,10 @@ export function AdminStaticShell({
                 ["drafts", "Drafts", Edit3, draftCount],
                 ["published", "Published", CheckCircle2, publishedCount],
                 ["showcase", "Interactive Showcase", Layers],
-                ["pages", "Website Settings & Pages", FileText],
+                ["availability", "Meeting Availability", LayoutDashboard],
+                ["crm", "Inquiries & CRM", FileText],
+                ["seo", "SEO Manager", Search],
+                ["pages", "Global & Pages Manager", FileText],
                 ["media", "Media Library", Upload, store.media.length],
               ] as const
             ).map(([id, label, Icon, badge]) => (
@@ -940,6 +952,40 @@ export function AdminStaticShell({
                 isAdminInlinePreview
               />
             </div>
+          )}
+
+          {activeTab === "availability" && (
+            <MeetingAvailabilityPanel
+              initialConfig={DEFAULT_AVAILABILITY_CONFIG}
+              bookings={[]}
+              busy={busy}
+              onSaveConfig={async () => {
+                setNotice({
+                  type: "success",
+                  message:
+                    "Availability rules saved. Connect studio-api to sync live client bookings.",
+                });
+              }}
+              onUpdateBooking={async () => {}}
+            />
+          )}
+
+          {activeTab === "crm" && (
+            <InquiriesCrmPanel
+              inquiries={[]}
+              onUpdateInquiry={async () => {}}
+            />
+          )}
+
+          {activeTab === "seo" && (
+            <SeoManagerPanel
+              store={store}
+              onSelectProject={(proj) => {
+                setEditingProject(proj);
+                setEditorOpen(true);
+                setActiveTab("projects");
+              }}
+            />
           )}
 
           {activeTab === "pages" && (
