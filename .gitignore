@@ -5,8 +5,11 @@
 
 # Next.js build output
 /.next/
+/.open-next/
+/.wrangler/
 /out/
 /build
+*.bak
 
 # Environment secrets (NEVER commit secrets)
 .env
