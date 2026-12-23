@@ -1,5 +1,14 @@
 @import url("https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap");
 @import "tailwindcss";
+
+:root {
+  --font-readex-pro: "Readex Pro", sans-serif;
+  --font-noto-arabic: "Noto Sans Arabic", sans-serif;
+  --font-archivo: "Archivo", sans-serif;
+  --font-preview-syne: "Syne", sans-serif;
+  --font-preview-instrument: "Instrument Serif", serif;
+}
 
 /* ============================================================================
    MUSTAFA KAMSHKA STUDIO — STRICT BRAND DESIGN TOKENS

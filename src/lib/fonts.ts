@@ -1,11 +1,4 @@
 import localFont from "next/font/local";
-import {
-  Archivo,
-  Instrument_Serif,
-  Noto_Sans_Arabic,
-  Readex_Pro,
-  Syne,
-} from "next/font/google";
 
 /**
  * APPROVED ARABIC DISPLAY: Lyon Arabic Display (Self-hosted from brand library)
@@ -58,56 +51,11 @@ export const palsamArabicCursive = localFont({
 });
 
 /**
- * APPROVED ARABIC BODY & UI: Readex Pro + Noto Sans Arabic
+ * Google Fonts (Readex Pro, Noto Sans Arabic, Archivo, Syne, Instrument Serif)
+ * are loaded via CSS @import in src/styles/globals.css so static builds on CI
+ * do not fail on next/font/google network/parser errors.
  */
-export const readexPro = Readex_Pro({
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-readex-pro",
-  display: "swap",
-});
-
-export const notoSansArabic = Noto_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-arabic",
-  display: "swap",
-});
-
-/**
- * APPROVED ENGLISH BODY & UI: Archivo (Regular 400, Medium 500, SemiBold 600, Bold 700 + 800 for Display review)
- */
-export const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-/**
- * ENGLISH DISPLAY REVIEW CANDIDATES (Phase 2 Interactive Evaluation — Not silently finalized)
- */
-export const synePreview = Syne({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-preview-syne",
-  display: "swap",
-});
-
-export const instrumentSerifPreview = Instrument_Serif({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-preview-instrument",
-  display: "swap",
-});
-
 export const brandFontVariables = [
   lyonArabicDisplay.variable,
   palsamArabicCursive.variable,
-  readexPro.variable,
-  notoSansArabic.variable,
-  archivo.variable,
-  synePreview.variable,
-  instrumentSerifPreview.variable,
 ].join(" ");
