@@ -7,6 +7,7 @@
 /.next/
 /.open-next/
 /.wrangler/
+/.backups/
 /out/
 /build
 *.bak
