@@ -1,31 +1,26 @@
 import { setRequestLocale } from "next-intl/server";
 import { readCmsStore } from "@/lib/cms/local-store";
-import { getVerifiedAdminSession } from "@/lib/auth/admin-auth";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
 import { WorkArchiveClient } from "@/components/work/WorkArchiveClient";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export default async function WorkPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ preview?: string }>;
 }) {
   const { locale } = await params;
-  const sp = await searchParams;
   setRequestLocale(locale);
 
   const isRtl = locale === "ar";
   const store = await readCmsStore();
   const work = store.pages.work;
 
-  const isAdminPreview =
-    sp.preview === "1" && Boolean(await getVerifiedAdminSession());
+  const isAdminPreview = false;
 
   const visibleProjects = store.projects
-    .filter((p) => (isAdminPreview ? true : p.status === "PUBLISHED"))
+    .filter((p) => p.status === "PUBLISHED")
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (

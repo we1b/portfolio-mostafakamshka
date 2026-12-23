@@ -17,7 +17,7 @@ import type {
   SystemIntegrationStatus,
 } from "@/types/cms";
 
-const CMS_STORAGE_DIR = path.join(process.cwd(), "storage", "cms");
+const CMS_STORAGE_DIR = path.join(process.cwd(), "content");
 const CMS_DATA_PATH = path.join(CMS_STORAGE_DIR, "cms-data.json");
 const CURRENT_SCHEMA_VERSION = 2;
 

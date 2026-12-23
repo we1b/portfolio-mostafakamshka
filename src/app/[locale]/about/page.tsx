@@ -3,7 +3,7 @@ import { Sparkles } from "lucide-react";
 import { readCmsStore } from "@/lib/cms/local-store";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export default async function AboutPage({
   params,

@@ -1,27 +1,9 @@
-import { redirect } from "next/navigation";
-import { getVerifiedAdminSession } from "@/lib/auth/admin-auth";
-import {
-  getSystemIntegrationStatus,
-  readCmsStore,
-} from "@/lib/cms/local-store";
-import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
+import { readCmsStore } from "@/lib/cms/local-store";
+import { AdminStaticShell } from "@/components/admin/AdminStaticShell";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
-export default async function AdminDashboardPage() {
-  const session = await getVerifiedAdminSession();
-  if (!session) {
-    redirect("/admin/login");
-  }
-
-  const store = await readCmsStore();
-  const status = getSystemIntegrationStatus();
-
-  return (
-    <AdminDashboardClient
-      adminEmail={session.email}
-      initialStore={store}
-      integrationStatus={status}
-    />
-  );
+export default async function AdminPage() {
+  const initialStore = await readCmsStore();
+  return <AdminStaticShell initialStore={initialStore} />;
 }

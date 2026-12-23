@@ -2,23 +2,19 @@ import { setRequestLocale } from "next-intl/server";
 import { ArrowUpRight, ArrowUpLeft, Compass, Sparkles } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { readCmsStore } from "@/lib/cms/local-store";
-import { getVerifiedAdminSession } from "@/lib/auth/admin-auth";
 import { InteractiveHero } from "@/components/hero/InteractiveHero";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { Magnetic } from "@/components/motion/Magnetic";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export default async function HomePage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ preview?: string }>;
 }) {
   const { locale } = await params;
-  const sp = await searchParams;
   setRequestLocale(locale);
 
   const isRtl = locale === "ar";
@@ -26,11 +22,10 @@ export default async function HomePage({
   const home = store.pages.home;
   const methodology = store.pages.methodology;
 
-  const isAdminPreview =
-    sp.preview === "1" && Boolean(await getVerifiedAdminSession());
+  const isAdminPreview = false;
 
   const visibleProjects = store.projects
-    .filter((p) => (isAdminPreview ? true : p.status === "PUBLISHED"))
+    .filter((p) => p.status === "PUBLISHED")
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
   const featuredProjects = visibleProjects.filter((p) => p.featured);

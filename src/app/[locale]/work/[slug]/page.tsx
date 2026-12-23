@@ -2,28 +2,34 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { readCmsStore } from "@/lib/cms/local-store";
-import { getVerifiedAdminSession } from "@/lib/auth/admin-auth";
 import { CaseStudyRenderer } from "@/components/case-study/CaseStudyRenderer";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  const store = await readCmsStore();
+  const published = store.projects.filter((p) => p.status === "PUBLISHED");
+  // Next.js static export requires at least one param or empty array; if 0 published, return []
+  return published.flatMap((p) => [
+    { locale: "en", slug: p.slug },
+    { locale: "ar", slug: p.slug },
+  ]);
+}
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string; slug: string }>;
-  searchParams: Promise<{ preview?: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const sp = await searchParams;
   const isRtl = locale === "ar";
   const store = await readCmsStore();
-  const project = store.projects.find((p) => p.slug === slug);
+  const project = store.projects.find(
+    (p) => p.slug === slug && p.status === "PUBLISHED"
+  );
 
-  const isAdminPreview =
-    sp.preview === "1" && Boolean(await getVerifiedAdminSession());
-
-  if (!project || (project.status !== "PUBLISHED" && !isAdminPreview)) {
+  if (!project) {
     return {
       title: isRtl ? "المشروع غير موجود" : "Project Not Found",
       robots: { index: false, follow: false },
@@ -44,16 +50,12 @@ export async function generateMetadata({
   return {
     title,
     description,
-    robots:
-      project.status !== "PUBLISHED"
-        ? { index: false, follow: false }
-        : undefined,
     alternates: {
       canonical:
-        locale === "en" ? `/work/${project.slug}` : `/ar/work/${project.slug}`,
+        locale === "en" ? `/en/work/${project.slug}/` : `/ar/work/${project.slug}/`,
       languages: {
-        en: `/work/${project.slug}`,
-        ar: `/ar/work/${project.slug}`,
+        en: `/en/work/${project.slug}/`,
+        ar: `/ar/work/${project.slug}/`,
       },
     },
     openGraph: {
@@ -67,32 +69,23 @@ export async function generateMetadata({
 
 export default async function ProjectDetailPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string; slug: string }>;
-  searchParams: Promise<{ preview?: string }>;
 }) {
   const { locale, slug } = await params;
-  const sp = await searchParams;
   setRequestLocale(locale);
 
   const store = await readCmsStore();
-  const project = store.projects.find((p) => p.slug === slug);
-
-  const isAdminPreview =
-    sp.preview === "1" && Boolean(await getVerifiedAdminSession());
+  const project = store.projects.find(
+    (p) => p.slug === slug && p.status === "PUBLISHED"
+  );
 
   if (!project) {
     notFound();
   }
 
-  // Strictly block public visitors from accessing DRAFT projects
-  if (project.status !== "PUBLISHED" && !isAdminPreview) {
-    notFound();
-  }
-
   const eligiblePool = store.projects
-    .filter((p) => (isAdminPreview ? true : p.status === "PUBLISHED"))
+    .filter((p) => p.status === "PUBLISHED")
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
   const currentIdx = eligiblePool.findIndex((p) => p.id === project.id);
@@ -108,7 +101,7 @@ export default async function ProjectDetailPage({
       locale={locale}
       prevProject={prevProject}
       nextProject={nextProject}
-      isPreviewMode={isAdminPreview}
+      isPreviewMode={false}
     />
   );
 }

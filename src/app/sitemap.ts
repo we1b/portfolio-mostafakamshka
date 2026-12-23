@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { readCmsStore } from "@/lib/cms/local-store";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl =
