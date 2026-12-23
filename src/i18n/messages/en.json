@@ -1,0 +1,100 @@
+{
+  "Meta": {
+    "siteName": "Mustafa Kamshka Studio",
+    "defaultTitle": "Mustafa Kamshka Studio — Senior Graphic Designer & Art Director",
+    "defaultDescription": "Great design starts with understanding. Interactive portfolio of Mustafa Kamshka — Senior Graphic Designer specializing in Creative Thinking, Brand Development, and Art Direction."
+  },
+  "Nav": {
+    "brandName": "Mustafa Kamshka",
+    "brandTag": "Studio",
+    "home": "Home",
+    "work": "Work",
+    "about": "About",
+    "methodology": "Methodology",
+    "contact": "Contact",
+    "switchLangLabel": "العربية",
+    "switchLangAria": "Switch website language to Arabic",
+    "startConversation": "Start a Conversation",
+    "menuOpen": "Menu",
+    "menuClose": "Close"
+  },
+  "Cursor": {
+    "view": "View Project",
+    "explore": "Explore",
+    "open": "Open",
+    "drag": "Drag"
+  },
+  "Hero": {
+    "scrollCue": "Scroll to zoom into the story",
+    "reducedMotionNote": "Reduced motion active — explore scenes directly",
+    "positioningTag": "Senior Graphic Designer · Creative Thinking · Brand Development · Art Direction",
+    "act1Label": "01 / Studio Presence",
+    "act1Eyebrow": "Mustafa Kamshka Studio",
+    "act1Title": "Great design starts with understanding.",
+    "act1Subtitle": "Transforming deep audience research and strategic clarity into unmistakable visual systems.",
+    "act2Label": "02 / Creative Direction",
+    "act2Eyebrow": "Beyond Surface Aesthetics",
+    "act2Title": "Every visual decision carries strategic intent.",
+    "act2Subtitle": "Before a mark is drawn or a color is chosen, we decode what a brand stands for, whom it speaks to, and why it deserves attention.",
+    "act3Label": "03 / The Thinking Mind",
+    "act3Eyebrow": "Art Direction & Identity",
+    "act3Title": "Ideas structured to endure.",
+    "act3Subtitle": "From foundational brand architecture to expressive visual campaigns — crafted with clarity, purpose, and distinct personality.",
+    "ctaPrimary": "Explore Selected Work",
+    "ctaSecondary": "Creative Methodology"
+  },
+  "Home": {
+    "introLabel": "01 — Personal Introduction",
+    "introHeading": "Design is not decoration. It is structured understanding made visible.",
+    "introBody": "Mustafa Kamshka Studio operates at the intersection of analytical thinking and expressive art direction. Every project begins by listening carefully — uncovering brand truth, audience psychology, and cultural nuance — before shaping visual identity and communication systems that feel inevitable.",
+    "philosophyCallout": "Great design starts with understanding.",
+    "positioningLabel": "02 — Professional Capabilities",
+    "positioningHeading": "Core Disciplines & Creative Capabilities",
+    "positioningNote": "Capabilities are integrated directly within the studio workflow rather than treated as isolated commodity services.",
+    "capabilities": {
+      "c1Title": "Creative Thinking & Concept Development",
+      "c1Desc": "Translating complex briefs and abstract business goals into sharp, memorable creative territories.",
+      "c2Title": "Brand Development & Identity Systems",
+      "c2Desc": "Building cohesive brand languages — typography, color architecture, marks, and guidelines engineered for recognition.",
+      "c3Title": "Art Direction & Visual Storytelling",
+      "c3Desc": "Directing photography, photo manipulation, editorial composition, and campaign systems with deliberate mood and narrative.",
+      "c4Title": "Digital & Social Visual Communication",
+      "c4Desc": "High-impact digital campaigns and social visual systems rooted in brand strategy rather than fleeting templates."
+    },
+    "workLabel": "03 — Selected Work",
+    "workHeading": "Dynamic Case Studies Archive",
+    "workSubheading": "Project content is never hardcoded. Case studies are dynamically rendered from the studio CMS database as they are published.",
+    "workViewAll": "Open Work Archive",
+    "cmsPlaceholderBadge": "Dynamic CMS Slot — Phase 5/6 Database Binding",
+    "cmsPlaceholderTitle": "Awaiting Published Studio Case Studies",
+    "cmsPlaceholderDesc": "Real projects, categories, custom storytelling blocks, and independent SEO metadata will populate here directly from the protected /admin dashboard — zero fabricated projects or fake client data.",
+    "methodologyLabel": "04 — Creative Approach",
+    "methodologyHeading": "How Understanding Becomes Visual Form",
+    "methodologySteps": {
+      "s1Num": "01",
+      "s1Title": "Decode & Understand",
+      "s1Desc": "Audit the brand context, audience behavior, cultural environment, and core communication problem.",
+      "s2Num": "02",
+      "s2Title": "Define Direction",
+      "s2Desc": "Establish strategic positioning and articulate a focused creative concept before opening design tools.",
+      "s3Num": "03",
+      "s3Title": "Craft & Art Direct",
+      "s3Desc": "Execute typography, composition, imagery, and motion with editorial discipline and visual distinction.",
+      "s4Num": "04",
+      "s4Title": "Systemize & Evolve",
+      "s4Desc": "Deliver adaptable visual systems that maintain coherence across every touchpoint."
+    },
+    "methodologyCta": "Explore Full Methodology",
+    "contactLabel": "05 — Contact & Collaboration",
+    "contactHeading": "Have a brand that deserves thoughtful visual direction?",
+    "contactSub": "Let’s discuss the thinking behind your next identity, campaign, or art-direction challenge.",
+    "contactCta": "Go to Contact Studio"
+  },
+  "Footer": {
+    "studio": "Mustafa Kamshka Studio",
+    "positioning": "Senior Graphic Designer | Creative Thinking | Brand Development | Art Direction",
+    "philosophy": "“Great design starts with understanding.”",
+    "navigation": "Navigation",
+    "rights": "All rights reserved."
+  }
+}

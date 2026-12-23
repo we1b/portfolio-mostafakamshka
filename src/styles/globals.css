@@ -1,0 +1,183 @@
+@import url("https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap");
+@import "tailwindcss";
+
+/* ============================================================================
+   MUSTAFA KAMSHKA STUDIO — STRICT BRAND DESIGN TOKENS
+   Approved Palette ONLY:
+   - Primary Indigo Blue:     #18276B
+   - Secondary Electric Blue: #1E8BFC
+   - Supporting Light Blue:   #79ADFB
+   - Accent Orange:           #F77635
+   - Dark Charcoal:           #181A21
+   - White:                   #FFFFFF
+   ============================================================================ */
+
+:root {
+  /* Primitive Approved Brand Palette */
+  --brand-indigo: #18276B;
+  --brand-electric: #1E8BFC;
+  --brand-sky: #79ADFB;
+  --brand-orange: #F77635;
+  --brand-charcoal: #181A21;
+  --brand-white: #FFFFFF;
+
+  /* Controlled Alpha Surfaces (Strictly derived from approved RGB channels) */
+  --surface-charcoal-glass: rgba(24, 26, 33, 0.78);
+  --surface-indigo-glass: rgba(24, 39, 107, 0.72);
+  --border-hairline-on-dark: rgba(255, 255, 255, 0.14);
+  --border-hairline-on-light: rgba(24, 39, 107, 0.14);
+  --border-electric-subtle: rgba(30, 139, 252, 0.35);
+  --text-muted-on-dark: rgba(255, 255, 255, 0.72);
+  --text-subtle-on-dark: rgba(121, 173, 251, 0.88);
+  --text-muted-on-light: rgba(24, 26, 33, 0.72);
+
+  /* Typography Slots */
+  --font-palestine-arabic: var(--font-lyon-arabic);
+  --font-preview-clash: "Clash Display", var(--font-archivo), sans-serif;
+
+  /* Active English Display Candidate (Controlled live by Phase 2 Font Reviewer) */
+  --font-display-en: var(--font-archivo), sans-serif;
+  --tracking-display-en: -0.035em;
+  --leading-display-en: 0.96;
+
+  /* Active Arabic Typography */
+  --font-display-ar: var(--font-lyon-arabic), var(--font-readex-pro), sans-serif;
+  --font-cursive-ar: var(--font-palsam-arabic), var(--font-lyon-arabic), serif;
+  --font-body-ar: var(--font-readex-pro), var(--font-noto-arabic), sans-serif;
+  --font-body-en: var(--font-archivo), sans-serif;
+}
+
+/* English Display Preview Candidate Modes */
+:root[data-en-display="syne"] {
+  --font-display-en: var(--font-preview-syne), var(--font-archivo), sans-serif;
+  --tracking-display-en: -0.03em;
+  --leading-display-en: 0.95;
+}
+
+:root[data-en-display="clash"] {
+  --font-display-en: var(--font-preview-clash);
+  --tracking-display-en: -0.02em;
+  --leading-display-en: 0.96;
+}
+
+:root[data-en-display="instrument"] {
+  --font-display-en: var(--font-preview-instrument), Georgia, serif;
+  --tracking-display-en: -0.015em;
+  --leading-display-en: 0.98;
+}
+
+:root[data-en-display="archivo"] {
+  --font-display-en: var(--font-archivo), sans-serif;
+  --tracking-display-en: -0.04em;
+  --leading-display-en: 0.94;
+}
+
+@theme inline {
+  --color-brand-indigo: var(--brand-indigo);
+  --color-brand-electric: var(--brand-electric);
+  --color-brand-sky: var(--brand-sky);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-charcoal: var(--brand-charcoal);
+  --color-brand-white: var(--brand-white);
+}
+
+/* Base Document Rules */
+html {
+  background-color: var(--brand-charcoal);
+  color: var(--brand-white);
+  scroll-behavior: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang="en"] body {
+  font-family: var(--font-body-en);
+}
+
+html[lang="ar"] body {
+  font-family: var(--font-body-ar);
+}
+
+::selection {
+  background-color: var(--brand-orange);
+  color: var(--brand-white);
+}
+
+/* Semantic Bilingual Typography Utilities */
+.font-display-active {
+  font-family: var(--font-display-en);
+  letter-spacing: var(--tracking-display-en);
+  line-height: var(--leading-display-en);
+}
+
+html[lang="ar"] .font-display-active {
+  font-family: var(--font-display-ar);
+  letter-spacing: 0;
+  line-height: 1.24;
+  padding-block: 0.04em;
+}
+
+.font-arabic-cursive {
+  font-family: var(--font-cursive-ar);
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+
+.font-body-active {
+  font-family: var(--font-body-en);
+  line-height: 1.62;
+}
+
+html[lang="ar"] .font-body-active {
+  font-family: var(--font-body-ar);
+  line-height: 1.8;
+}
+
+/* Hide native cursor ONLY when custom cursor is verified active and NOT over editable controls */
+@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body.has-custom-cursor:not(.custom-cursor-native),
+  body.has-custom-cursor:not(.custom-cursor-native) a,
+  body.has-custom-cursor:not(.custom-cursor-native) button,
+  body.has-custom-cursor:not(.custom-cursor-native) [role="button"],
+  body.has-custom-cursor:not(.custom-cursor-native) [data-cursor] {
+    cursor: none;
+  }
+
+  /* Always restore standard native cursors on text inputs, editable fields, selects, and sliders */
+  body.has-custom-cursor input:not([type="button"]):not([type="submit"]):not([type="reset"]),
+  body.has-custom-cursor textarea,
+  body.has-custom-cursor [contenteditable="true"],
+  body.has-custom-cursor [contenteditable=""] {
+    cursor: text !important;
+  }
+
+  body.has-custom-cursor select,
+  body.has-custom-cursor input[type="checkbox"],
+  body.has-custom-cursor input[type="radio"],
+  body.has-custom-cursor input[type="file"] {
+    cursor: pointer !important;
+  }
+
+  body.has-custom-cursor input[type="range"] {
+    cursor: ew-resize !important;
+  }
+}
+
+/* Focus Ring Accessibility (Approved Electric Blue / Accent Orange) */
+:focus-visible {
+  outline: 2px solid var(--brand-electric);
+  outline-offset: 3px;
+}
+
+/* Reduced Motion Guarantee */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { getMessages, setRequestLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
+import { brandFontVariables } from "@/lib/fonts";
+import { readCmsStore } from "@/lib/cms/local-store";
+import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
+import { CustomCursor } from "@/components/motion/CustomCursor";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import "@/styles/globals.css";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const validLocale = hasLocale(routing.locales, locale)
+    ? locale
+    : routing.defaultLocale;
+  const isRtl = validLocale === "ar";
+  const store = await readCmsStore();
+  const gs = store.globalSettings;
+
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+  const siteName = isRtl ? gs.studioNameAr : gs.studioNameEn;
+  const defaultTitle = isRtl ? gs.defaultSeoTitleAr : gs.defaultSeoTitleEn;
+  const defaultDescription = isRtl ? gs.defaultSeoDescAr : gs.defaultSeoDescEn;
+
+  return {
+    metadataBase: new URL(baseUrl),
+    title: {
+      default: defaultTitle,
+      template: `%s | ${siteName}`,
+    },
+    description: defaultDescription,
+    icons: gs.faviconUrl ? { icon: gs.faviconUrl } : undefined,
+    alternates: {
+      canonical: validLocale === "en" ? "/" : "/ar",
+      languages: {
+        en: "/",
+        ar: "/ar",
+        "x-default": "/",
+      },
+    },
+    openGraph: {
+      title: defaultTitle,
+      description: defaultDescription,
+      siteName,
+      locale: validLocale === "ar" ? "ar_EG" : "en_US",
+      type: "website",
+      images: gs.defaultOgImageUrl ? [{ url: gs.defaultOgImageUrl }] : undefined,
+    },
+  };
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+
+  setRequestLocale(locale);
+  const messages = await getMessages();
+  const store = await readCmsStore();
+  const dir = locale === "ar" ? "rtl" : "ltr";
+
+  return (
+    <html
+      lang={locale}
+      dir={dir}
+      data-en-display={store.globalSettings.englishDisplayFont || "syne"}
+      className={brandFontVariables}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen bg-brand-charcoal text-brand-white antialiased selection:bg-brand-orange selection:text-brand-white">
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <SmoothScrollProvider>
+            <CustomCursor />
+            <SiteHeader globalSettings={store.globalSettings} />
+            <main id="main-content" className="relative">
+              {children}
+            </main>
+            <SiteFooter globalSettings={store.globalSettings} />
+          </SmoothScrollProvider>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

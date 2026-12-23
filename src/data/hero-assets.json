@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-22T20:08:03.393Z",
+  "sourceWidth": 5440,
+  "sourceHeight": 3060,
+  "aspectRatio": "16/9",
+  "blurDataURL": "data:image/webp;base64,UklGRh4BAABXRUJQVlA4IBIBAAAwBgCdASogABIAPsFOoEqnpCMhsAgA8BgJagCdMtU11oK8AIHwZfMtJA4o1pMT7S8TjLJZCFlqHXjAAP7y158BXcgSzbwdmqazWQ/2P3hOdGF4xuXdD2ZK2pmGUQSJ7mALQrBEBuoylrHT7mJZfNPMq6xCRf0YQ5PbkYz1xabRy0pVn0T6PVtgtLb3BSMzlmT8HrHsMmXIj3/W7qFEIK/wthxBTClT8RopugOjSXlsSnqs/HwYlmLIVa2zpi41KSX/zZI0+eiXu8iKz+jsL8G/mo2aLFsEnL0poz3Tl8vy2SOjFHDDe9LfKCjHTbq2otz9690Wgid60VxPfUn6Ts471/ZTCGtm88cpozRH1vySciAA",
+  "defaultUrl": "/media/hero/home-hero-1920w.webp",
+  "ultraUrl": "/media/hero/home-hero-3840w.webp",
+  "mobileUrl": "/media/hero/home-hero-1280w.webp",
+  "variants": {
+    "828w": {
+      "url": "/media/hero/home-hero-828w.webp",
+      "width": 828,
+      "height": 466,
+      "bytes": 49286
+    },
+    "1280w": {
+      "url": "/media/hero/home-hero-1280w.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 103748
+    },
+    "1920w": {
+      "url": "/media/hero/home-hero-1920w.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 215212
+    },
+    "2560w": {
+      "url": "/media/hero/home-hero-2560w.webp",
+      "width": 2560,
+      "height": 1440,
+      "bytes": 382162
+    },
+    "3840w": {
+      "url": "/media/hero/home-hero-3840w.webp",
+      "width": 3840,
+      "height": 2160,
+      "bytes": 835286
+    }
+  }
+}
