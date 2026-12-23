@@ -10,7 +10,9 @@ export const dynamicParams = false;
 export async function generateStaticParams() {
   const store = await readCmsStore();
   const published = store.projects.filter((p) => p.status === "PUBLISHED");
-  // Next.js static export requires at least one param or empty array; if 0 published, return []
+  if (published.length === 0) {
+    return [{ locale: "en", slug: "coming-soon" }];
+  }
   return published.flatMap((p) => [
     { locale: "en", slug: p.slug },
     { locale: "ar", slug: p.slug },
