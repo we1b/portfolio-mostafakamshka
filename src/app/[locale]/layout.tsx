@@ -6,7 +6,6 @@ import { routing } from "@/i18n/routing";
 import { brandFontVariables } from "@/lib/fonts";
 import { readCmsStore } from "@/lib/cms/local-store";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
-import { CustomCursor } from "@/components/motion/CustomCursor";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import "@/styles/globals.css";
@@ -89,10 +88,9 @@ export default async function LocaleLayout({
       className={brandFontVariables}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-brand-charcoal text-brand-white antialiased selection:bg-brand-orange selection:text-brand-white">
+      <body className="public-site-cursor min-h-screen bg-brand-charcoal text-brand-white antialiased selection:bg-brand-orange selection:text-brand-white">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <SmoothScrollProvider>
-            <CustomCursor />
             <SiteHeader globalSettings={store.globalSettings} />
             <main id="main-content" className="relative">
               {children}

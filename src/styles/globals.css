@@ -143,33 +143,62 @@ html[lang="ar"] .font-body-active {
   line-height: 1.8;
 }
 
-/* Hide native cursor ONLY when custom cursor is verified active and NOT over editable controls */
-@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  body.has-custom-cursor:not(.custom-cursor-native),
-  body.has-custom-cursor:not(.custom-cursor-native) a,
-  body.has-custom-cursor:not(.custom-cursor-native) button,
-  body.has-custom-cursor:not(.custom-cursor-native) [role="button"],
-  body.has-custom-cursor:not(.custom-cursor-native) [data-cursor] {
-    cursor: none;
+/* Custom Pixel-Art Cursor (Public Site Only, Fine Pointer Devices Only) */
+@media (pointer: fine) {
+  body.public-site-cursor {
+    cursor: url("/cursors/pixel-arrow.svg") 2 2, auto;
   }
 
-  /* Always restore standard native cursors on text inputs, editable fields, selects, and sliders */
-  body.has-custom-cursor input:not([type="button"]):not([type="submit"]):not([type="reset"]),
-  body.has-custom-cursor textarea,
-  body.has-custom-cursor [contenteditable="true"],
-  body.has-custom-cursor [contenteditable=""] {
-    cursor: text !important;
+  body.public-site-cursor a[href],
+  body.public-site-cursor button:not(:disabled),
+  body.public-site-cursor [role="button"]:not([aria-disabled="true"]),
+  body.public-site-cursor summary,
+  body.public-site-cursor label[for],
+  body.public-site-cursor select:not(:disabled),
+  body.public-site-cursor input[type="button"]:not(:disabled),
+  body.public-site-cursor input[type="submit"]:not(:disabled),
+  body.public-site-cursor input[type="reset"]:not(:disabled),
+  body.public-site-cursor input[type="checkbox"]:not(:disabled),
+  body.public-site-cursor input[type="radio"]:not(:disabled),
+  body.public-site-cursor input[type="file"]:not(:disabled),
+  body.public-site-cursor [data-cursor="interactive"],
+  body.public-site-cursor [data-cursor="view"],
+  body.public-site-cursor [data-cursor="explore"],
+  body.public-site-cursor [data-cursor="open"],
+  body.public-site-cursor .cursor-pointer {
+    cursor: url("/cursors/pixel-pointer.svg") 10 2, pointer;
   }
 
-  body.has-custom-cursor select,
-  body.has-custom-cursor input[type="checkbox"],
-  body.has-custom-cursor input[type="radio"],
-  body.has-custom-cursor input[type="file"] {
-    cursor: pointer !important;
+  body.public-site-cursor input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not(:disabled),
+  body.public-site-cursor textarea:not(:disabled),
+  body.public-site-cursor [contenteditable="true"],
+  body.public-site-cursor [contenteditable=""] {
+    cursor: text;
   }
 
-  body.has-custom-cursor input[type="range"] {
-    cursor: ew-resize !important;
+  body.public-site-cursor input[type="range"]:not(:disabled) {
+    cursor: ew-resize;
+  }
+
+  body.public-site-cursor [data-cursor="drag"],
+  body.public-site-cursor .cursor-grab {
+    cursor: grab;
+  }
+
+  body.public-site-cursor [data-cursor="drag"]:active,
+  body.public-site-cursor .cursor-grab:active,
+  body.public-site-cursor .cursor-grabbing {
+    cursor: grabbing;
+  }
+
+  body.public-site-cursor [data-cursor="native"] {
+    cursor: auto;
+  }
+
+  body.public-site-cursor :disabled,
+  body.public-site-cursor [aria-disabled="true"],
+  body.public-site-cursor .cursor-not-allowed {
+    cursor: not-allowed !important;
   }
 }
 
