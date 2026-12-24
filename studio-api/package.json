@@ -2,12 +2,18 @@
   "name": "mustafa-kamshka-studio-api",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/api.test.ts"
+  },
   "dependencies": {
-    "nodemailer": "^6.10.1"
+    "@neondatabase/serverless": "^1.0.0",
+    "zod": "^3.25.56"
   },
   "devDependencies": {
+    "@netlify/functions": "^3.1.0",
     "@types/node": "^22.15.29",
-    "@types/nodemailer": "^6.4.17",
     "typescript": "^5.8.3"
   }
 }

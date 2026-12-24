@@ -1,7 +1,15 @@
+﻿import {
+  getLocalWeekday,
+  localDateTimeToUtc,
+  STUDIO_TIMEZONE,
+  utcToLocalDateAndTime,
+} from "./time.ts";
 import type {
-  MeetingAvailabilityConfig,
-  MeetingBooking,
-} from "../../src/types/studio";
+  AvailabilityBlockRecord,
+  AvailabilityRulesRecord,
+  BookingRecord,
+  ComputedSlot,
+} from "./types.ts";
 
 function toMinutes(hhmm: string): number {
   const [h, m] = hhmm.split(":").map(Number);
@@ -16,37 +24,45 @@ function toHHMM(totalMinutes: number): string {
 
 export function computeAvailableSlotsForDate(
   dateStr: string,
-  config: MeetingAvailabilityConfig,
-  existingBookings: MeetingBooking[]
-): Array<{ start: string; end: string }> {
-  const targetDate = new Date(`${dateStr}T00:00:00Z`);
-  if (Number.isNaN(targetDate.getTime())) return [];
+  rules: AvailabilityRulesRecord,
+  blocks: AvailabilityBlockRecord[],
+  existingBookings: BookingRecord[],
+  now = new Date()
+): ComputedSlot[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return [];
 
-  const now = new Date();
+  const tz = rules.timezone || STUDIO_TIMEZONE;
   const maxDate = new Date(
-    now.getTime() + config.maxAdvanceDays * 24 * 60 * 60 * 1000
+    now.getTime() + rules.maxAdvanceDays * 24 * 60 * 60 * 1000
   );
-  if (targetDate > maxDate) return [];
+  const dayStartUtc = localDateTimeToUtc(dateStr, "00:00", tz);
+  if (Number.isNaN(dayStartUtc.getTime()) || dayStartUtc > maxDate) {
+    return [];
+  }
 
-  // Check date-specific overrides (Blocked Day / Holiday / Custom Available)
-  const overrides = config.dateOverrides.filter((o) => o.date === dateStr);
+  const dayBlocks = blocks.filter((b) => b.blockDate === dateStr);
   if (
-    overrides.some(
-      (o) => o.type === "BLOCKED_DAY" || o.type === "HOLIDAY"
+    dayBlocks.some(
+      (b) => b.blockType === "BLOCKED_DAY" || b.blockType === "HOLIDAY"
     )
   ) {
     return [];
   }
 
-  const dayBookings = existingBookings.filter(
-    (b) => b.date === dateStr && b.status !== "CANCELLED"
+  const activeBookings = existingBookings.filter(
+    (b) => b.status === "UPCOMING" || b.status === "CONFIRMED"
   );
-  if (dayBookings.length >= config.maxMeetingsPerDay) {
+
+  // Count meetings on this local Africa/Cairo date
+  const dayBookingsCount = activeBookings.filter(
+    (b) => utcToLocalDateAndTime(b.startAtUtc, tz).date === dateStr
+  ).length;
+  if (dayBookingsCount >= rules.maxMeetingsPerDay) {
     return [];
   }
 
-  const customAvail = overrides.find((o) => o.type === "AVAILABLE_CUSTOM");
-  const weekdayKey = String(targetDate.getUTCDay()) as
+  const customAvail = dayBlocks.find((b) => b.blockType === "AVAILABLE_CUSTOM");
+  const weekdayKey = String(getLocalWeekday(dateStr, tz)) as
     | "0"
     | "1"
     | "2"
@@ -54,9 +70,9 @@ export function computeAvailableSlotsForDate(
     | "4"
     | "5"
     | "6";
-  const weekdayRule = config.weeklySchedule[weekdayKey];
+  const weekdayRule = rules.weeklySchedule[weekdayKey];
 
-  const baseRanges = customAvail?.slots
+  const baseRanges = customAvail?.slots?.length
     ? customAvail.slots
     : weekdayRule?.enabled
     ? weekdayRule.slots
@@ -64,13 +80,13 @@ export function computeAvailableSlotsForDate(
 
   if (baseRanges.length === 0) return [];
 
-  const blockedRanges = overrides
-    .filter((o) => o.type === "BLOCKED_RANGE")
-    .flatMap((o) => o.slots || []);
+  const blockedRanges = dayBlocks
+    .filter((b) => b.blockType === "BLOCKED_RANGE")
+    .flatMap((b) => b.slots || []);
 
-  const step = config.durationMinutes + config.bufferMinutes;
-  const minNoticeMs = config.minNoticeHours * 60 * 60 * 1000;
-  const result: Array<{ start: string; end: string }> = [];
+  const step = rules.durationMinutes + rules.bufferMinutes;
+  const minNoticeMs = rules.minNoticeHours * 60 * 60 * 1000;
+  const result: ComputedSlot[] = [];
 
   for (const range of baseRanges) {
     const startMin = toMinutes(range.start);
@@ -78,37 +94,48 @@ export function computeAvailableSlotsForDate(
 
     for (
       let cursor = startMin;
-      cursor + config.durationMinutes <= endMin;
+      cursor + rules.durationMinutes <= endMin;
       cursor += step
     ) {
-      const slotStart = cursor;
-      const slotEnd = cursor + config.durationMinutes;
+      const slotStartLocal = toHHMM(cursor);
+      const slotEndLocal = toHHMM(cursor + rules.durationMinutes);
+
+      const slotStartUtc = localDateTimeToUtc(dateStr, slotStartLocal, tz);
+      const slotEndUtc = localDateTimeToUtc(dateStr, slotEndLocal, tz);
 
       // Enforce minimum booking notice
-      const slotDateTime = new Date(`${dateStr}T${toHHMM(slotStart)}:00Z`);
-      if (slotDateTime.getTime() - now.getTime() < minNoticeMs) {
+      if (slotStartUtc.getTime() - now.getTime() < minNoticeMs) {
         continue;
       }
 
-      // Check blocked hour ranges
+      // Check local blocked ranges
       const hitsBlocked = blockedRanges.some((br) => {
         const bStart = toMinutes(br.start);
         const bEnd = toMinutes(br.end);
-        return slotStart < bEnd && slotEnd > bStart;
+        return cursor < bEnd && cursor + rules.durationMinutes > bStart;
       });
       if (hitsBlocked) continue;
 
-      // Prevent double-booking against existing confirmed/upcoming meetings
-      const hitsBooking = dayBookings.some((bk) => {
-        const bkStart = toMinutes(bk.startTime);
-        const bkEnd = toMinutes(bk.endTime) + config.bufferMinutes;
-        return slotStart < bkEnd && slotEnd + config.bufferMinutes > bkStart;
+      // Check UTC overlap against existing active bookings (with buffers on both sides)
+      const slotWindowEndMs =
+        slotEndUtc.getTime() + rules.bufferMinutes * 60 * 1000;
+      const hitsBooking = activeBookings.some((bk) => {
+        const bkStartMs = new Date(bk.startAtUtc).getTime();
+        const bkEndWithBufferMs =
+          new Date(bk.endAtUtc).getTime() + bk.bufferMinutes * 60 * 1000;
+        return (
+          slotStartUtc.getTime() < bkEndWithBufferMs &&
+          slotWindowEndMs > bkStartMs
+        );
       });
       if (hitsBooking) continue;
 
       result.push({
-        start: toHHMM(slotStart),
-        end: toHHMM(slotEnd),
+        startLocal: slotStartLocal,
+        endLocal: slotEndLocal,
+        startAtUtc: slotStartUtc.toISOString(),
+        endAtUtc: slotEndUtc.toISOString(),
+        timezone: tz,
       });
     }
   }
