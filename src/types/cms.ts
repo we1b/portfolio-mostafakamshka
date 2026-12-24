@@ -358,6 +358,17 @@ export interface CmsStackedCardItem {
   sortOrder: number;
 }
 
+export interface CmsMentorItem {
+  id: string;
+  imageUrl: string;
+  nameEn: string;
+  nameAr: string;
+  lessonEn: string;
+  lessonAr: string;
+  visible: boolean;
+  sortOrder: number;
+}
+
 export interface CmsStoreData {
   schemaVersion: number;
   updatedAt: string;
@@ -365,6 +376,7 @@ export interface CmsStoreData {
   bookingConfig?: CmsBookingConfig;
   designs?: CmsDesignItem[];
   stackedCards?: CmsStackedCardItem[];
+  mentors?: CmsMentorItem[];
   pages: CmsWebsitePages;
   heroConfig: HeroExperienceConfig;
   categories: CmsCategory[];

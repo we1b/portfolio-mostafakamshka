@@ -4,6 +4,7 @@ import { readCmsStore } from "@/lib/cms/local-store";
 import { resolveStackedCards } from "@/lib/cms/stacked-cards";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { AnimatedStackedCards } from "@/components/motion/AnimatedStackedCards";
+import { MentorsSection } from "@/components/about/MentorsSection";
 
 export const dynamic = "force-static";
 
@@ -171,7 +172,8 @@ export default async function AboutPage({
             <AnimatedStackedCards
               cards={resolveStackedCards(store.stackedCards, store.projects)}
               locale={locale}
-              variant="calm"
+              variant="prominent"
+              scrollRotate
             />
           </EditorialReveal>
 
@@ -191,6 +193,9 @@ export default async function AboutPage({
           </div>
         </div>
       </section>
+
+      {/* 4. PEOPLE I LEARNED FROM (Mentors — Hidden When Empty) */}
+      <MentorsSection mentors={store.mentors || []} locale={locale} />
     </div>
   );
 }

@@ -32,6 +32,7 @@ import { BookingConfigPanel } from "./BookingConfigPanel";
 import { LogoBrandingPanel } from "./LogoBrandingPanel";
 import { DesignsManagerPanel } from "./DesignsManagerPanel";
 import { StackedCardsManagerPanel } from "./StackedCardsManagerPanel";
+import { MentorsManagerPanel } from "./MentorsManagerPanel";
 import { SeoManagerPanel } from "./SeoManagerPanel";
 import { InquiriesCrmPanel } from "./InquiriesCrmPanel";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
@@ -64,6 +65,7 @@ type AdminTab =
   | "published"
   | "designs"
   | "stackedCards"
+  | "mentors"
   | "showcase"
   | "availability"
   | "branding"
@@ -601,6 +603,7 @@ export function AdminStaticShell({
                 ["published", "Published", CheckCircle2, publishedCount],
                 ["designs", "Designs Gallery", Layers, (store.designs || []).length],
                 ["stackedCards", "Stacked Cards", Layers, (store.stackedCards || []).length],
+                ["mentors", "People I Learned From", FileText, (store.mentors || []).length],
                 ["showcase", "Interactive Showcase", Layers],
                 ["branding", "Logo & Favicon", FileText],
                 ["availability", "Meeting Availability", LayoutDashboard],
@@ -1034,6 +1037,21 @@ export function AdminStaticShell({
                 await persistStoreToGitHub(
                   { ...store, stackedCards },
                   "cms: update stacked cards",
+                  false
+                );
+              }}
+            />
+          )}
+
+          {activeTab === "mentors" && (
+            <MentorsManagerPanel
+              initialMentors={store.mentors}
+              busy={busy}
+              onUploadSingle={handleUploadSingle}
+              onSaveMentors={async (mentors) => {
+                await persistStoreToGitHub(
+                  { ...store, mentors },
+                  "cms: update mentors section",
                   false
                 );
               }}

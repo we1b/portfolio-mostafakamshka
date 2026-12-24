@@ -9,7 +9,8 @@ import type { CmsStackedCardItem } from "@/types/cms";
 interface AnimatedStackedCardsProps {
   cards: CmsStackedCardItem[];
   locale: string;
-  variant?: "hero" | "calm";
+  variant?: "hero" | "calm" | "prominent";
+  scrollRotate?: boolean;
   className?: string;
 }
 
@@ -17,6 +18,7 @@ export function AnimatedStackedCards({
   cards,
   locale,
   variant = "hero",
+  scrollRotate = false,
   className,
 }: AnimatedStackedCardsProps) {
   const isRtl = locale === "ar";
@@ -24,6 +26,9 @@ export function AnimatedStackedCards({
   const [activeIndex, setActiveIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+  const [scrollAngle, setScrollAngle] = useState(0);
 
   const activeCards = useMemo(
     () =>
@@ -38,6 +43,10 @@ export function AnimatedStackedCards({
     setReducedMotion(mq.matches);
     const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener("change", handler);
+
+    const coarse = window.matchMedia("(pointer: coarse)");
+    setIsTouchDevice(coarse.matches);
+
     return () => mq.removeEventListener("change", handler);
   }, []);
 
@@ -58,16 +67,54 @@ export function AnimatedStackedCards({
       () => {
         setActiveIndex((prev) => (prev + 1) % activeCards.length);
       },
-      variant === "hero" ? 3600 : 4800
+      variant === "calm" ? 4800 : 3600
     );
     return () => window.clearInterval(timer);
   }, [reducedMotion, isVisible, activeCards.length, variant]);
+
+  useEffect(() => {
+    if (!scrollRotate || reducedMotion) {
+      setScrollAngle(0);
+      return;
+    }
+    let rafId = 0;
+    const updateScroll = () => {
+      rafId = 0;
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const progress = Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height)));
+      setScrollAngle((progress - 0.5) * 16);
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateScroll);
+    };
+    updateScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [scrollRotate, reducedMotion]);
 
   if (activeCards.length === 0) return null;
 
   const next = () => setActiveIndex((prev) => (prev + 1) % activeCards.length);
   const prev = () =>
     setActiveIndex((prev) => (prev - 1 + activeCards.length) % activeCards.length);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (reducedMotion || isTouchDevice) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -y * 12, ry: x * 14 });
+  };
+
+  const handleMouseLeave = () => {
+    setTilt({ rx: 0, ry: 0 });
+  };
 
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
 
@@ -76,14 +123,24 @@ export function AnimatedStackedCards({
       ref={containerRef}
       className={cn(
         "relative select-none",
-        variant === "hero" ? "w-full max-w-[300px] sm:max-w-[340px]" : "w-full max-w-[360px]",
+        variant === "prominent"
+          ? "w-full max-w-[420px]"
+          : variant === "hero"
+            ? "w-full max-w-[300px] sm:max-w-[340px]"
+            : "w-full max-w-[360px]",
         className
       )}
     >
       <div
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
         className={cn(
           "relative w-full",
-          variant === "hero" ? "h-[320px] sm:h-[360px]" : "h-[240px] sm:h-[260px]"
+          variant === "prominent"
+            ? "h-[380px] sm:h-[440px]"
+            : variant === "hero"
+              ? "h-[320px] sm:h-[360px]"
+              : "h-[240px] sm:h-[260px]"
         )}
         style={{ perspective: "1200px" }}
       >
@@ -96,13 +153,17 @@ export function AnimatedStackedCards({
           const translateX =
             offset === 0
               ? 0
-              : dirSign * visibleDepth * (variant === "hero" ? 16 : 12);
-          const translateY = offset === 0 ? 0 : visibleDepth * 10;
+              : dirSign * visibleDepth * (variant === "calm" ? 12 : 18);
+          const translateY = offset === 0 ? 0 : visibleDepth * 12;
           const scale = 1 - visibleDepth * 0.06;
-          const rotateZ =
+          const baseRotate =
             reducedMotion || offset === 0
               ? 0
-              : dirSign * visibleDepth * (variant === "hero" ? 3.2 : 1.8);
+              : dirSign * visibleDepth * (variant === "calm" ? 1.8 : 3.4);
+          const scrollTiltY = reducedMotion ? 0 : scrollAngle * (isFront ? 1 : 0.4);
+          const hoverRx = isFront ? tilt.rx : 0;
+          const hoverRy = isFront ? tilt.ry : 0;
+
           const opacity = offset > 3 ? 0 : 1 - visibleDepth * 0.16;
           const zIndex = activeCards.length - offset;
 
@@ -118,10 +179,11 @@ export function AnimatedStackedCards({
               style={{
                 zIndex,
                 opacity,
-                transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale}) rotate(${rotateZ}deg)`,
+                transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale}) rotate(${baseRotate}deg) rotateX(${hoverRx}deg) rotateY(${hoverRy + scrollTiltY}deg)`,
                 transition: reducedMotion
                   ? "opacity 150ms ease"
-                  : "transform 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms ease",
+                  : "transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease",
+                transformStyle: "preserve-3d",
               }}
               className={cn(
                 "absolute inset-0 overflow-hidden rounded-3xl border bg-brand-charcoal shadow-2xl",
