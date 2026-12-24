@@ -137,6 +137,9 @@ export interface CmsGlobalSettings {
   philosophyAr: string;
   englishDisplayFont: EnglishDisplayFontOption;
   primaryLogoUrl: string;
+  lightLogoUrl?: string;
+  darkLogoUrl?: string;
+  headerLogoHeightPx?: number;
   monogramLogoUrl: string;
   faviconUrl: string;
   defaultOgImageUrl: string;
@@ -331,11 +334,37 @@ export interface CmsBookingConfig {
   blockedTimeSlots: CmsBlockedTimeSlot[];
 }
 
+export interface CmsDesignItem {
+  id: string;
+  imageUrl: string;
+  titleEn: string;
+  titleAr: string;
+  categoryEn: string;
+  categoryAr: string;
+  visible: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface CmsStackedCardItem {
+  id: string;
+  imageUrl: string;
+  titleEn: string;
+  titleAr: string;
+  subtitleEn: string;
+  subtitleAr: string;
+  href: string;
+  visible: boolean;
+  sortOrder: number;
+}
+
 export interface CmsStoreData {
   schemaVersion: number;
   updatedAt: string;
   globalSettings: CmsGlobalSettings;
   bookingConfig?: CmsBookingConfig;
+  designs?: CmsDesignItem[];
+  stackedCards?: CmsStackedCardItem[];
   pages: CmsWebsitePages;
   heroConfig: HeroExperienceConfig;
   categories: CmsCategory[];

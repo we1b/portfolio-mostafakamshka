@@ -152,10 +152,12 @@ export function HomeBookingSection({
   locale,
   socialLinks,
   bookingConfig,
+  embedded = false,
 }: {
   locale: string;
   socialLinks: CmsSocialLink[];
   bookingConfig?: CmsBookingConfig;
+  embedded?: boolean;
 }) {
   const isRtl = locale === "ar";
 
@@ -405,13 +407,8 @@ export function HomeBookingSection({
     window.location.href = mailtoUrl;
   };
 
-  return (
-    <section
-      id="book-session"
-      className="border-t border-brand-white/10 bg-brand-charcoal py-24 text-brand-white lg:py-32"
-    >
-      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+  const content = (
+    <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
           {/* LEFT / START COLUMN: Intro + Social Icons */}
           <div className="space-y-8 lg:col-span-5">
             <div className="space-y-4">
@@ -838,8 +835,19 @@ export function HomeBookingSection({
                   : "Confirm Booking & Open Email"}
               </span>
             </button>
-          </form>
-        </div>
+      </form>
+    </div>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <section
+      id="book-session"
+      className="border-t border-brand-white/10 bg-brand-charcoal py-24 text-brand-white lg:py-32"
+    >
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
+        {content}
       </div>
     </section>
   );

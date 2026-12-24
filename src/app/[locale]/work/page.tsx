@@ -1,7 +1,10 @@
 import { setRequestLocale } from "next-intl/server";
 import { readCmsStore } from "@/lib/cms/local-store";
+import { resolveStackedCards } from "@/lib/cms/stacked-cards";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
 import { WorkArchiveClient } from "@/components/work/WorkArchiveClient";
+import { DesignsMasonrySection } from "@/components/work/DesignsMasonrySection";
+import { AnimatedStackedCards } from "@/components/motion/AnimatedStackedCards";
 
 export const dynamic = "force-static";
 
@@ -39,16 +42,25 @@ export default async function WorkPage({
       )}
 
       <section className="pt-36 pb-16 lg:pt-44">
-        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
-          <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-            {isRtl ? work.eyebrow.ar : work.eyebrow.en}
-          </span>
-          <h1 className="font-display-active mt-4 max-w-4xl text-4xl font-bold sm:text-6xl lg:text-7xl">
-            {isRtl ? work.heading.ar : work.heading.en}
-          </h1>
-          <p className="font-body-active mt-5 max-w-2xl text-base text-brand-white/75 sm:text-lg">
-            {isRtl ? work.description.ar : work.description.en}
-          </p>
+        <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-6 sm:px-10 lg:grid-cols-12 lg:px-16">
+          <div className="lg:col-span-8">
+            <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
+              {isRtl ? work.eyebrow.ar : work.eyebrow.en}
+            </span>
+            <h1 className="font-display-active mt-4 max-w-4xl text-4xl font-bold sm:text-6xl lg:text-7xl">
+              {isRtl ? work.heading.ar : work.heading.en}
+            </h1>
+            <p className="font-body-active mt-5 max-w-2xl text-base text-brand-white/75 sm:text-lg">
+              {isRtl ? work.description.ar : work.description.en}
+            </p>
+          </div>
+          <div className="flex justify-start lg:col-span-4 lg:justify-end">
+            <AnimatedStackedCards
+              cards={resolveStackedCards(store.stackedCards, store.projects)}
+              locale={locale}
+              variant="calm"
+            />
+          </div>
         </div>
       </section>
 
@@ -86,6 +98,8 @@ export default async function WorkPage({
           />
         </div>
       </section>
+      {/* Pinterest Masonry Handmade Designs Gallery */}
+      <DesignsMasonrySection designs={store.designs || []} locale={locale} />
     </div>
   );
 }

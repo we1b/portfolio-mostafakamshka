@@ -1,7 +1,9 @@
 import { setRequestLocale } from "next-intl/server";
 import { Sparkles } from "lucide-react";
 import { readCmsStore } from "@/lib/cms/local-store";
+import { resolveStackedCards } from "@/lib/cms/stacked-cards";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
+import { AnimatedStackedCards } from "@/components/motion/AnimatedStackedCards";
 
 export const dynamic = "force-static";
 
@@ -154,16 +156,23 @@ export default async function AboutPage({
       {/* 3. INTEGRATED CAPABILITIES (Per Architecture Rule: Services Presented in Home & About) */}
       <section className="bg-brand-indigo py-24 text-brand-white lg:py-28">
         <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
-          <EditorialReveal className="max-w-2xl space-y-3">
-            <div className="flex items-center gap-2.5">
-              <Sparkles className="h-4 w-4 text-brand-orange" />
-              <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-                {isRtl ? capabilities.label.ar : capabilities.label.en}
-              </span>
+          <EditorialReveal className="flex flex-wrap items-end justify-between gap-8">
+            <div className="max-w-2xl space-y-3">
+              <div className="flex items-center gap-2.5">
+                <Sparkles className="h-4 w-4 text-brand-orange" />
+                <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
+                  {isRtl ? capabilities.label.ar : capabilities.label.en}
+                </span>
+              </div>
+              <h2 className="font-display-active text-3xl font-bold sm:text-5xl">
+                {isRtl ? capabilities.heading.ar : capabilities.heading.en}
+              </h2>
             </div>
-            <h2 className="font-display-active text-3xl font-bold sm:text-5xl">
-              {isRtl ? capabilities.heading.ar : capabilities.heading.en}
-            </h2>
+            <AnimatedStackedCards
+              cards={resolveStackedCards(store.stackedCards, store.projects)}
+              locale={locale}
+              variant="calm"
+            />
           </EditorialReveal>
 
           <div className="mt-12 grid gap-6 md:grid-cols-2">

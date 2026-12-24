@@ -11,7 +11,8 @@ import { DEFAULT_HERO_EXPERIENCE } from "@/data/default-hero-config";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { cn } from "@/lib/utils";
 import type { HeroExperienceConfig, HeroSceneConfig } from "@/types/hero";
-import type { CmsHomePageContent } from "@/types/cms";
+import type { CmsHomePageContent, CmsStackedCardItem } from "@/types/cms";
+import { AnimatedStackedCards } from "@/components/motion/AnimatedStackedCards";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -20,11 +21,13 @@ if (typeof window !== "undefined") {
 interface InteractiveHeroProps {
   heroConfig?: HeroExperienceConfig;
   heroCopy?: CmsHomePageContent["hero"];
+  stackedCards?: CmsStackedCardItem[];
 }
 
 export function InteractiveHero({
   heroConfig = DEFAULT_HERO_EXPERIENCE,
   heroCopy,
+  stackedCards = [],
 }: InteractiveHeroProps) {
   const locale = useLocale();
   const isRtl = locale === "ar";
@@ -562,7 +565,7 @@ export function InteractiveHero({
             )}
           </div>
 
-          {/* Bottom Action Bar & Scroll Cue */}
+          {/* Bottom Action Bar & Stacked Cards + Scroll Cue */}
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="flex flex-wrap items-center gap-4">
               <Magnetic>
@@ -591,14 +594,26 @@ export function InteractiveHero({
               </Magnetic>
             </div>
 
-            {!reducedMotion && (
-              <div className="flex items-center gap-3 text-xs font-medium text-brand-white/75">
-                <span>{scrollCue}</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-white/20 bg-brand-charcoal/65 backdrop-blur-md">
-                  <ArrowDown className="h-4 w-4 animate-bounce text-brand-orange" />
-                </span>
-              </div>
-            )}
+            <div className="flex flex-wrap items-end gap-6">
+              {stackedCards.length > 0 && (
+                <div className="hidden sm:block">
+                  <AnimatedStackedCards
+                    cards={stackedCards}
+                    locale={locale}
+                    variant="hero"
+                  />
+                </div>
+              )}
+
+              {!reducedMotion && (
+                <div className="flex items-center gap-3 text-xs font-medium text-brand-white/75">
+                  <span>{scrollCue}</span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-white/20 bg-brand-charcoal/65 backdrop-blur-md">
+                    <ArrowDown className="h-4 w-4 animate-bounce text-brand-orange" />
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

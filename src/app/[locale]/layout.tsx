@@ -43,7 +43,13 @@ export async function generateMetadata({
       template: `%s | ${siteName}`,
     },
     description: defaultDescription,
-    icons: gs.faviconUrl ? { icon: gs.faviconUrl } : undefined,
+    icons: gs.faviconUrl
+      ? {
+          icon: gs.faviconUrl,
+          shortcut: gs.faviconUrl,
+          apple: gs.faviconUrl,
+        }
+      : undefined,
     alternates: {
       canonical: validLocale === "en" ? "/" : "/ar",
       languages: {

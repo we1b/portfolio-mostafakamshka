@@ -29,6 +29,9 @@ import {
   MeetingAvailabilityPanel,
 } from "./MeetingAvailabilityPanel";
 import { BookingConfigPanel } from "./BookingConfigPanel";
+import { LogoBrandingPanel } from "./LogoBrandingPanel";
+import { DesignsManagerPanel } from "./DesignsManagerPanel";
+import { StackedCardsManagerPanel } from "./StackedCardsManagerPanel";
 import { SeoManagerPanel } from "./SeoManagerPanel";
 import { InquiriesCrmPanel } from "./InquiriesCrmPanel";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
@@ -59,8 +62,11 @@ type AdminTab =
   | "projects"
   | "drafts"
   | "published"
+  | "designs"
+  | "stackedCards"
   | "showcase"
   | "availability"
+  | "branding"
   | "crm"
   | "seo"
   | "pages"
@@ -593,7 +599,10 @@ export function AdminStaticShell({
                 ["projects", "All Projects", FolderKanban, totalProjects],
                 ["drafts", "Drafts", Edit3, draftCount],
                 ["published", "Published", CheckCircle2, publishedCount],
+                ["designs", "Designs Gallery", Layers, (store.designs || []).length],
+                ["stackedCards", "Stacked Cards", Layers, (store.stackedCards || []).length],
                 ["showcase", "Interactive Showcase", Layers],
+                ["branding", "Logo & Favicon", FileText],
                 ["availability", "Meeting Availability", LayoutDashboard],
                 ["crm", "Inquiries & CRM", FileText],
                 ["seo", "SEO Manager", Search],
@@ -809,6 +818,37 @@ export function AdminStaticShell({
                       {filteredProjects.map((proj) => (
                         <div
                           key={proj.id}
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData("text/plain", proj.id);
+                          }}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={async (e) => {
+                            e.preventDefault();
+                            const sourceId = e.dataTransfer.getData("text/plain");
+                            if (!sourceId || sourceId === proj.id) return;
+                            const ordered = [...store.projects].sort(
+                              (a, b) => a.sortOrder - b.sortOrder
+                            );
+                            const fromIdx = ordered.findIndex(
+                              (p) => p.id === sourceId
+                            );
+                            const toIdx = ordered.findIndex(
+                              (p) => p.id === proj.id
+                            );
+                            if (fromIdx === -1 || toIdx === -1) return;
+                            const [moved] = ordered.splice(fromIdx, 1);
+                            ordered.splice(toIdx, 0, moved);
+                            const reindexed = ordered.map((p, idx) => ({
+                              ...p,
+                              sortOrder: idx,
+                            }));
+                            await persistStoreToGitHub(
+                              { ...store, projects: reindexed },
+                              "cms: reorder projects",
+                              false
+                            );
+                          }}
                           className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-4"
                         >
                           <div className="flex items-center gap-3">
@@ -953,6 +993,51 @@ export function AdminStaticShell({
                 isAdminInlinePreview
               />
             </div>
+          )}
+
+          {activeTab === "branding" && (
+            <LogoBrandingPanel
+              globalSettings={store.globalSettings}
+              busy={busy}
+              onUploadSingle={handleUploadSingle}
+              onSaveGlobalSettings={async (nextGlobal) => {
+                await persistStoreToGitHub(
+                  { ...store, globalSettings: nextGlobal },
+                  "cms: update studio logo and favicon",
+                  false
+                );
+              }}
+            />
+          )}
+
+          {activeTab === "designs" && (
+            <DesignsManagerPanel
+              initialDesigns={store.designs}
+              busy={busy}
+              onUploadSingle={handleUploadSingle}
+              onSaveDesigns={async (designs) => {
+                await persistStoreToGitHub(
+                  { ...store, designs },
+                  "cms: update designs masonry gallery",
+                  false
+                );
+              }}
+            />
+          )}
+
+          {activeTab === "stackedCards" && (
+            <StackedCardsManagerPanel
+              initialCards={store.stackedCards}
+              busy={busy}
+              onUploadSingle={handleUploadSingle}
+              onSaveCards={async (stackedCards) => {
+                await persistStoreToGitHub(
+                  { ...store, stackedCards },
+                  "cms: update stacked cards",
+                  false
+                );
+              }}
+            />
           )}
 
           {activeTab === "availability" && (

@@ -93,11 +93,12 @@ export function SiteHeader({ globalSettings }: SiteHeaderProps) {
           href="/"
           className="group inline-flex items-center gap-3 text-brand-white"
         >
-          {globalSettings?.primaryLogoUrl ? (
+          {globalSettings?.lightLogoUrl || globalSettings?.primaryLogoUrl ? (
             <img
-              src={globalSettings.primaryLogoUrl}
+              src={globalSettings.lightLogoUrl || globalSettings.primaryLogoUrl}
               alt={studioTitle}
-              className="h-9 w-auto max-w-[180px] object-contain"
+              style={{ height: `${globalSettings.headerLogoHeightPx || 36}px` }}
+              className="w-auto max-w-[200px] object-contain"
             />
           ) : (
             <>

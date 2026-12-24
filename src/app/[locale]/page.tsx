@@ -2,11 +2,11 @@ import { setRequestLocale } from "next-intl/server";
 import { ArrowUpRight, ArrowUpLeft, Compass, Sparkles } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { readCmsStore } from "@/lib/cms/local-store";
+import { resolveStackedCards } from "@/lib/cms/stacked-cards";
 import { InteractiveHero } from "@/components/hero/InteractiveHero";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { Magnetic } from "@/components/motion/Magnetic";
-import { HomeBookingSection } from "@/components/booking/HomeBookingSection";
 
 export const dynamic = "force-static";
 
@@ -58,7 +58,11 @@ export default async function HomePage({
       )}
 
       {/* 1. IMMERSIVE SCROLL-SYNCHRONIZED PERSONAL HERO (Live CMS Connected) */}
-      <InteractiveHero heroConfig={store.heroConfig} heroCopy={home.hero} />
+      <InteractiveHero
+        heroConfig={store.heroConfig}
+        heroCopy={home.hero}
+        stackedCards={resolveStackedCards(store.stackedCards, store.projects)}
+      />
 
       {/* 2. PERSONAL INTRODUCTION & CORE PHILOSOPHY */}
       <section className="bg-brand-white py-24 text-brand-charcoal lg:py-32">
@@ -287,13 +291,6 @@ export default async function HomePage({
           </EditorialReveal>
         </div>
       </section>
-
-      {/* 7. INTERACTIVE BOOKING & SOCIAL CHANNELS SECTION */}
-      <HomeBookingSection
-        locale={locale}
-        socialLinks={store.globalSettings.socialLinks}
-        bookingConfig={store.bookingConfig}
-      />
     </>
   );
 }

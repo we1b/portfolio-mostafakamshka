@@ -76,12 +76,20 @@ export function SiteFooter({ globalSettings }: SiteFooterProps) {
       <div className="mx-auto max-w-[1440px] px-6 py-16 sm:px-10 lg:px-16 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
-            <div className="inline-flex items-center gap-2.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-brand-orange" />
-              <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-                {studioName}
-              </span>
-            </div>
+            {(globalSettings?.lightLogoUrl || globalSettings?.primaryLogoUrl) ? (
+              <img
+                src={globalSettings.lightLogoUrl || globalSettings.primaryLogoUrl}
+                alt={studioName}
+                className="h-9 w-auto max-w-[200px] object-contain"
+              />
+            ) : (
+              <div className="inline-flex items-center gap-2.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-brand-orange" />
+                <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
+                  {studioName}
+                </span>
+              </div>
+            )}
 
             <p
               className={
