@@ -63,11 +63,27 @@
     "footerRightsAr": "جميع الحقوق محفوظة.",
     "socialLinks": [
       {
-        "id": "soc-behance",
-        "platform": "Behance",
-        "labelEn": "Behance",
-        "labelAr": "بيهانس",
-        "url": "",
+        "id": "soc-telegram",
+        "platform": "Telegram",
+        "labelEn": "Telegram",
+        "labelAr": "تيليجرام",
+        "url": "https://t.me/MostafaKmshkat",
+        "enabled": true
+      },
+      {
+        "id": "soc-facebook",
+        "platform": "Facebook",
+        "labelEn": "Facebook",
+        "labelAr": "فيسبوك",
+        "url": "https://www.facebook.com/MostafaKmshkat",
+        "enabled": true
+      },
+      {
+        "id": "soc-tiktok",
+        "platform": "TikTok",
+        "labelEn": "TikTok",
+        "labelAr": "تيك توك",
+        "url": "https://www.tiktok.com/@mostafakamishkaa",
         "enabled": true
       },
       {
@@ -75,7 +91,15 @@
         "platform": "Instagram",
         "labelEn": "Instagram",
         "labelAr": "إنستغرام",
-        "url": "",
+        "url": "https://www.instagram.com/mostafakmshkat/",
+        "enabled": true
+      },
+      {
+        "id": "soc-behance",
+        "platform": "Behance",
+        "labelEn": "Behance",
+        "labelAr": "بيهانس",
+        "url": "https://www.behance.net/mostafaabdelnasser",
         "enabled": true
       },
       {
@@ -85,8 +109,38 @@
         "labelAr": "لينكدإن",
         "url": "",
         "enabled": true
+      },
+      {
+        "id": "soc-whatsapp",
+        "platform": "WhatsApp",
+        "labelEn": "WhatsApp",
+        "labelAr": "واتساب",
+        "url": "",
+        "enabled": true
+      },
+      {
+        "id": "soc-x",
+        "platform": "X",
+        "labelEn": "X (Twitter)",
+        "labelAr": "إكس (تويتر)",
+        "url": "",
+        "enabled": true
+      },
+      {
+        "id": "soc-youtube",
+        "platform": "YouTube",
+        "labelEn": "YouTube",
+        "labelAr": "يوتيوب",
+        "url": "",
+        "enabled": true
       }
     ]
+  },
+  "bookingConfig": {
+    "studioEmail": "",
+    "bookingClosed": false,
+    "blockedDates": [],
+    "blockedTimeSlots": []
   },
   "pages": {
     "home": {

@@ -28,6 +28,7 @@ import {
   DEFAULT_AVAILABILITY_CONFIG,
   MeetingAvailabilityPanel,
 } from "./MeetingAvailabilityPanel";
+import { BookingConfigPanel } from "./BookingConfigPanel";
 import { SeoManagerPanel } from "./SeoManagerPanel";
 import { InquiriesCrmPanel } from "./InquiriesCrmPanel";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
@@ -955,18 +956,18 @@ export function AdminStaticShell({
           )}
 
           {activeTab === "availability" && (
-            <MeetingAvailabilityPanel
-              initialConfig={DEFAULT_AVAILABILITY_CONFIG}
-              bookings={[]}
+            <BookingConfigPanel
+              initialConfig={store.bookingConfig}
               busy={busy}
-              onSaveConfig={async () => {
-                setNotice({
-                  type: "success",
-                  message:
-                    "Availability rules saved. Connect studio-api to sync live client bookings.",
-                });
+              onSaveConfig={async (cfg) => {
+                const nextStore = { ...store, bookingConfig: cfg };
+                await persistStoreToGitHub(
+                  nextStore,
+                  "cms: update booking availability and studio email",
+                  false
+                );
               }}
-              onUpdateBooking={async () => {}}
+              onOpenSocialSettings={() => setActiveTab("pages")}
             />
           )}
 

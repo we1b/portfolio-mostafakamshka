@@ -318,10 +318,24 @@ export interface CmsActivityEntry {
   createdAt: string;
 }
 
+export interface CmsBlockedTimeSlot {
+  id: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:mm in Africa/Cairo (e.g. "20:00", "20:30", "21:00", "21:30")
+}
+
+export interface CmsBookingConfig {
+  studioEmail: string;
+  bookingClosed: boolean;
+  blockedDates: string[]; // YYYY-MM-DD
+  blockedTimeSlots: CmsBlockedTimeSlot[];
+}
+
 export interface CmsStoreData {
   schemaVersion: number;
   updatedAt: string;
   globalSettings: CmsGlobalSettings;
+  bookingConfig?: CmsBookingConfig;
   pages: CmsWebsitePages;
   heroConfig: HeroExperienceConfig;
   categories: CmsCategory[];

@@ -6,6 +6,7 @@ import { InteractiveHero } from "@/components/hero/InteractiveHero";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { Magnetic } from "@/components/motion/Magnetic";
+import { HomeBookingSection } from "@/components/booking/HomeBookingSection";
 
 export const dynamic = "force-static";
 
@@ -286,6 +287,13 @@ export default async function HomePage({
           </EditorialReveal>
         </div>
       </section>
+
+      {/* 7. INTERACTIVE BOOKING & SOCIAL CHANNELS SECTION */}
+      <HomeBookingSection
+        locale={locale}
+        socialLinks={store.globalSettings.socialLinks}
+        bookingConfig={store.bookingConfig}
+      />
     </>
   );
 }
