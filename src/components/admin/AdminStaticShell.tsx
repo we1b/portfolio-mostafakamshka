@@ -28,6 +28,7 @@ import {
   DEFAULT_AVAILABILITY_CONFIG,
   MeetingAvailabilityPanel,
 } from "./MeetingAvailabilityPanel";
+import { AdminLangProvider, useAdminLang } from "./AdminLangContext";
 import { BookingConfigPanel } from "./BookingConfigPanel";
 import { LogoBrandingPanel } from "./LogoBrandingPanel";
 import { DesignsManagerPanel } from "./DesignsManagerPanel";
@@ -79,6 +80,20 @@ export function AdminStaticShell({
 }: {
   initialStore: CmsStoreData;
 }) {
+  return (
+    <AdminLangProvider>
+      <AdminStaticShellInner initialStore={initialStore} />
+    </AdminLangProvider>
+  );
+}
+
+function AdminStaticShellInner({
+  initialStore,
+}: {
+  initialStore: CmsStoreData;
+}) {
+  const { isAr, toggleLang, t } = useAdminLang();
+  const [adminProjectsLimit, setAdminProjectsLimit] = useState(24);
   const [token, setToken] = useState<string | null>(null);
   const [tokenInput, setTokenInput] = useState("");
   const [authLoginName, setAuthLoginName] = useState<string>("");
@@ -266,9 +281,21 @@ export function AdminStaticShell({
         if (file.size > 15 * 1024 * 1024) {
           setNotice({
             type: "error",
-            message: `Skipped "${file.name}": exceeds 15 MB limit.`,
+            message: t(
+              `Skipped "${file.name}": exceeds 15 MB limit.`,
+              `تم تخطي "${file.name}": حجم الملف أكبر من الحد الأقصى (15 ميجا).`
+            ),
           });
           continue;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          setNotice({
+            type: "success",
+            message: t(
+              `Large image "${file.name}" (${Math.round(file.size / (1024 * 1024))} MB) — compressing automatically for fast loading...`,
+              `صورة "${file.name}" حجمها كبير (${Math.round(file.size / (1024 * 1024))} ميجا) — جاري ضغطها تلقائياً عشان الموقع يفضل سريع...`
+            ),
+          });
         }
 
         setUploadProgress(
@@ -569,13 +596,21 @@ export function AdminStaticShell({
               </a>
             )}
 
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="inline-flex items-center gap-1.5 rounded-full border border-brand-sky/45 bg-brand-indigo/40 px-3.5 py-2 text-xs font-semibold text-brand-sky hover:border-brand-orange hover:text-brand-white"
+            >
+              <span>{isAr ? "English" : "العربية"}</span>
+            </button>
+
             <a
-              href="/en/"
+              href={isAr ? "/ar/" : "/en/"}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-brand-white/20 px-3.5 py-2 text-xs font-semibold hover:border-brand-sky"
             >
-              <span>Public Site</span>
+              <span>{t("Public Site", "شوف الموقع")}</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
 
@@ -597,20 +632,20 @@ export function AdminStaticShell({
           <nav className="space-y-1.5 rounded-2xl border border-brand-white/12 bg-brand-indigo/25 p-3">
             {(
               [
-                ["overview", "Overview", LayoutDashboard],
-                ["projects", "All Projects", FolderKanban, totalProjects],
-                ["drafts", "Drafts", Edit3, draftCount],
-                ["published", "Published", CheckCircle2, publishedCount],
-                ["designs", "Designs Gallery", Layers, (store.designs || []).length],
-                ["stackedCards", "Stacked Cards", Layers, (store.stackedCards || []).length],
-                ["mentors", "People I Learned From", FileText, (store.mentors || []).length],
-                ["showcase", "Interactive Showcase", Layers],
-                ["branding", "Logo & Favicon", FileText],
-                ["availability", "Meeting Availability", LayoutDashboard],
-                ["crm", "Inquiries & CRM", FileText],
-                ["seo", "SEO Manager", Search],
-                ["pages", "Global & Pages Manager", FileText],
-                ["media", "Media Library", Upload, store.media.length],
+                ["overview", t("Overview", "نظرة عامة"), LayoutDashboard],
+                ["projects", t("All Projects", "كل المشاريع"), FolderKanban, totalProjects],
+                ["drafts", t("Drafts", "المسودات"), Edit3, draftCount],
+                ["published", t("Published", "المنشورة"), CheckCircle2, publishedCount],
+                ["designs", t("Designs Gallery", "معرض التصاميم"), Layers, (store.designs || []).length],
+                ["stackedCards", t("Stacked Cards", "الكروت المتحركة"), Layers, (store.stackedCards || []).length],
+                ["mentors", t("People I Learned From", "من تعلمت منهم"), FileText, (store.mentors || []).length],
+                ["showcase", t("Interactive Showcase", "العرض التفاعلي"), Layers],
+                ["branding", t("Logo & Favicon", "اللوجو وأيقونة الموقع"), FileText],
+                ["availability", t("Meeting Availability", "مواعيد الحجز"), LayoutDashboard],
+                ["crm", t("Inquiries & CRM", "رسائل العملاء"), FileText],
+                ["seo", t("SEO Manager", "السيو (SEO)"), Search],
+                ["pages", t("Global & Pages Manager", "صفحات الموقع والروابط"), FileText],
+                ["media", t("Media Library", "مكتبة الصور"), Upload, store.media.length],
               ] as const
             ).map(([id, label, Icon, badge]) => (
               <button
@@ -643,6 +678,71 @@ export function AdminStaticShell({
 
         {/* Main Panel */}
         <main className="space-y-6 lg:col-span-9">
+          <div className="rounded-xl border border-brand-white/10 bg-brand-white/[0.02] px-4 py-2.5 text-xs text-brand-white/70">
+            {activeTab === "overview" &&
+              t(
+                "You see a quick summary of your projects, images, and latest publish status here.",
+                "انت هنا بتشوف ملخص سريع لعدد مشاريعك وصورك وحالة آخر نشر للموقع."
+              )}
+            {(activeTab === "projects" ||
+              activeTab === "drafts" ||
+              activeTab === "published") &&
+              t(
+                "Add, edit, reorder (drag & drop), feature, or delete projects. Each project has a cover image and optional Behance link.",
+                "انت هنا بتضيف أو تعدّل المشاريع وترتبها بالسحب، وكل مشروع تقدر تحط له صورة غلاف ورابط Behance."
+              )}
+            {activeTab === "designs" &&
+              t(
+                "Upload your standalone handmade artworks here to appear in the Pinterest masonry gallery on the Work page.",
+                "انت هنا بترفع تصاميمك المنفردة عشان تظهر في معرض الصور المتنوع على صفحة الأعمال."
+              )}
+            {activeTab === "stackedCards" &&
+              t(
+                "Manage the 3D animated stacked cards shown in the Hero, Work, and About pages.",
+                "انت هنا بتتحكم في الكروت ثلاثية الأبعاد المتحركة اللي بتظهر في الرئيسية وصفحة الأعمال وعن مصطفى."
+              )}
+            {activeTab === "mentors" &&
+              t(
+                "Add photos, names, and what you learned from your mentors to show on the About page.",
+                "انت هنا بتحط صور وأسماء الناس اللي اتعلمت منهم وإيه اللي اتعلمته عشان يظهروا في صفحة عن مصطفى."
+              )}
+            {activeTab === "branding" &&
+              t(
+                "Upload your light/dark studio logo, adjust header size, and set the site favicon and social preview image.",
+                "انت هنا بترفع لوجو الاستوديو الفاتح والغامق وتحدد مقاسه وأيقونة الموقع في المتصفح وجوجل."
+              )}
+            {activeTab === "availability" &&
+              t(
+                "Set the studio recipient email and block/unblock specific days or times on the Contact booking calendar.",
+                "انت هنا بتحط إيميل الاستوديو اللي بتوصل عليه الحجوزات وتقفل أو تفتح أيام وأوقات معينة في التقويم."
+              )}
+            {activeTab === "pages" &&
+              t(
+                "Edit texts for Home, Work, About, Methodology, Contact, and your social media links.",
+                "انت هنا بتعدّل كلام كل صفحات الموقع (الرئيسية، الأعمال، عن مصطفى، المنهجية، تواصل) وروابط السوشيال ميديا."
+              )}
+            {activeTab === "seo" &&
+              t(
+                "Review search titles and descriptions for Google and social sharing.",
+                "انت هنا بتراجع وتظبط عناوين ووصف صفحاتك عشان تظهر بشكل مظبوط في جوجل."
+              )}
+            {activeTab === "media" &&
+              t(
+                "Browse or upload compressed images used across your portfolio.",
+                "انت هنا بتشوف وترفع الصور المضغوطة اللي بتستخدمها في الموقع كله."
+              )}
+            {activeTab === "showcase" &&
+              t(
+                "Preview how your featured projects look in the interactive showcase.",
+                "انت هنا بتعاين شكل المشاريع المختارة في العرض التفاعلي."
+              )}
+            {activeTab === "crm" &&
+              t(
+                "View client inquiries when connected to a backend API.",
+                "انت هنا بتتابع رسائل العملاء لو ربطت الموقع بسيرفر مستقبلاً."
+              )}
+          </div>
+
           {uploadProgress && (
             <div className="rounded-xl border border-brand-electric bg-brand-indigo/50 px-4 py-3 text-xs font-semibold text-brand-sky">
               {uploadProgress}
@@ -818,7 +918,9 @@ export function AdminStaticShell({
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      {filteredProjects.map((proj) => (
+                      {filteredProjects
+                        .slice(0, adminProjectsLimit)
+                        .map((proj) => (
                         <div
                           key={proj.id}
                           draggable
@@ -978,6 +1080,22 @@ export function AdminStaticShell({
                           </div>
                         </div>
                       ))}
+                      {filteredProjects.length > adminProjectsLimit && (
+                        <div className="flex justify-center pt-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAdminProjectsLimit((prev) => prev + 24)
+                            }
+                            className="rounded-full border border-brand-white/20 px-6 py-2 text-xs font-semibold text-brand-sky hover:border-brand-orange hover:text-brand-white"
+                          >
+                            {t(
+                              `Load More (${filteredProjects.length - adminProjectsLimit} remaining)`,
+                              `عرض مشاريع أكتر (باقي ${filteredProjects.length - adminProjectsLimit})`
+                            )}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

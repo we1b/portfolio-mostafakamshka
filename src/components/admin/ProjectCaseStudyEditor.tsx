@@ -18,6 +18,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FieldHelp, useAdminLang } from "./AdminLangContext";
 import type {
   BlockSpacingMode,
   BlockSurfaceTheme,
@@ -152,6 +153,7 @@ function createEmptyProjectDraft(categories: CmsCategory[]): Omit<
     servicesEn: [],
     servicesAr: [],
     coverImageUrl: "",
+    behanceUrl: "",
     blocks: [],
     seoTitleEn: "",
     seoTitleAr: "",
@@ -217,6 +219,7 @@ export function ProjectCaseStudyEditor({
           servicesEn: [...initialProject.servicesEn],
           servicesAr: [...initialProject.servicesAr],
           coverImageUrl: initialProject.coverImageUrl,
+          behanceUrl: initialProject.behanceUrl || "",
           blocks: structuredClone(initialProject.blocks || []),
           seoTitleEn: initialProject.seoTitleEn,
           seoTitleAr: initialProject.seoTitleAr,
@@ -689,6 +692,30 @@ export function ProjectCaseStudyEditor({
                   }
                   className="mt-1.5 w-full rounded-xl border border-brand-white/20 bg-brand-charcoal px-3 py-2.5 text-sm text-brand-white"
                 />
+                <FieldHelp
+                  en="This becomes the project's page link (e.g. /work/my-project)."
+                  ar="ده الجزء اللي بيظهر في رابط المشروع على الموقع (مثلاً /work/my-project)."
+                />
+              </div>
+
+              <div className="col-span-2">
+                <label className="block text-xs font-semibold text-brand-sky">
+                  Behance Project URL (Optional)
+                </label>
+                <input
+                  type="url"
+                  dir="ltr"
+                  placeholder="https://www.behance.net/gallery/..."
+                  value={draft.behanceUrl || ""}
+                  onChange={(e) =>
+                    setDraft((p) => ({ ...p, behanceUrl: e.target.value }))
+                  }
+                  className="mt-1.5 w-full rounded-xl border border-brand-white/20 bg-brand-charcoal px-3 py-2.5 text-sm text-brand-white"
+                />
+                <FieldHelp
+                  en="Paste the Behance URL to show a 'View on Behance' button on the card and project page. Leave empty to hide."
+                  ar="انت هنا بتحط رابط المشروع على Behance عشان يظهر زرار 'شوف المشروع على Behance' للزوار؛ ولو سبته فاضي الزرار مش هيظهر."
+                />
               </div>
             </div>
 
@@ -808,18 +835,33 @@ export function ProjectCaseStudyEditor({
               </div>
 
               {draft.coverImageUrl ? (
-                <div className="relative overflow-hidden rounded-xl border border-brand-white/15">
-                  <img
-                    src={draft.coverImageUrl}
-                    alt="Cover preview"
-                    className="h-48 w-full object-cover"
-                  />
+                <div className="space-y-2">
+                  <div className="relative overflow-hidden rounded-xl border border-brand-white/15">
+                    <img
+                      src={draft.coverImageUrl}
+                      alt="Cover preview"
+                      className="h-48 w-full object-cover"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((p) => ({ ...p, coverImageUrl: "" }))
+                    }
+                    className="text-[11px] font-semibold text-brand-white/65 hover:text-brand-orange"
+                  >
+                    Remove Cover Image
+                  </button>
                 </div>
               ) : (
                 <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-brand-white/20 text-xs text-brand-white/45">
                   Upload or choose main project artwork
                 </div>
               )}
+              <FieldHelp
+                en="You upload the cover image here so visitors see it on the project card before opening the case study."
+                ar="انت هنا بتحط صورة الغلاف اللي بتظهر على كارت المشروع بره قبل ما الزائر يدخل جواه."
+              />
 
               <select
                 value={draft.coverImageUrl}

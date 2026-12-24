@@ -180,6 +180,29 @@ export function CaseStudyRenderer({
                   {summary}
                 </p>
               )}
+
+              {project.behanceUrl && project.behanceUrl.trim() && (
+                <div className="pt-2">
+                  <a
+                    href={project.behanceUrl.trim()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="open"
+                    className="inline-flex items-center gap-2 rounded-full border border-brand-electric/55 bg-brand-indigo/60 px-5 py-2.5 text-xs font-semibold text-brand-white transition-colors hover:border-brand-orange hover:bg-brand-orange"
+                  >
+                    <span>
+                      {isRtl
+                        ? "شوف المشروع على Behance"
+                        : "View on Behance"}
+                    </span>
+                    {isRtl ? (
+                      <ArrowUpLeft className="h-3.5 w-3.5" />
+                    ) : (
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    )}
+                  </a>
+                </div>
+              )}
             </div>
 
             {/* Project Metadata Spec Sheet */}
