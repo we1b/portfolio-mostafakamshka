@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, type DragEvent } from "react";
+import { useRef, useState, type DragEvent } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
   ChevronDown,
   ChevronUp,
   ExternalLink,
+  Eye,
   GripVertical,
   Image as ImageIcon,
+  PanelRight,
   Plus,
   RefreshCw,
   Save,
@@ -19,6 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FieldHelp, useAdminLang } from "./AdminLangContext";
+import { ProjectLivePreviewPane } from "./ProjectLivePreviewPane";
 import type {
   BlockSpacingMode,
   BlockSurfaceTheme,
@@ -172,9 +176,17 @@ export function ProjectCaseStudyEditor({
   onSaveProject,
   onClose,
 }: ProjectCaseStudyEditorProps) {
+  const { isAr, t } = useAdminLang();
   const [editorTab, setEditorTab] = useState<
-    "essentials" | "strategy" | "builder" | "seo"
+    "essentials" | "strategy" | "builder" | "seo" | "preview"
   >("essentials");
+  const [splitPreview, setSplitPreview] = useState(true);
+  const [bulkTargetMode, setBulkTargetMode] = useState<
+    "FULL_WIDTH_IMAGE" | "IMAGE_GALLERY_2" | "IMAGE_GALLERY_3" | "LARGE_IMAGE"
+  >("FULL_WIDTH_IMAGE");
+  const [stagingMessage, setStagingMessage] = useState<string | null>(null);
+  const pendingFilesRef = useRef<Map<string, File>>(new Map());
+  const [dragShowcaseIdx, setDragShowcaseIdx] = useState<number | null>(null);
 
   const [draft, setDraft] = useState<
     Omit<CmsProject, "id" | "createdAt" | "updatedAt">
@@ -274,9 +286,110 @@ export function ProjectCaseStudyEditor({
     };
   };
 
+  const stageLocalFiles = (files: FileList | File[]): string[] => {
+    const urls: string[] = [];
+    const warnings: string[] = [];
+    for (const file of Array.from(files)) {
+      if (!file.type.startsWith("image/")) continue;
+      if (file.size > 15 * 1024 * 1024) {
+        warnings.push(
+          t(
+            `Skipped "${file.name}" (> 15 MB).`,
+            `تم تخطي "${file.name}" (أكبر من ١٥ ميجا).`
+          )
+        );
+        continue;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        warnings.push(
+          t(
+            `"${file.name}" is large — will auto-compress to WebP on save.`,
+            `"${file.name}" حجمها كبير — سيتم ضغطها تلقائياً عند الحفظ.`
+          )
+        );
+      }
+      const blobUrl = URL.createObjectURL(file);
+      pendingFilesRef.current.set(blobUrl, file);
+      urls.push(blobUrl);
+    }
+    if (warnings.length > 0) {
+      setStagingMessage(warnings.join(" "));
+    } else if (urls.length > 0) {
+      setStagingMessage(
+        t(
+          `Added ${urls.length} image(s) to unsaved preview. Press Save Draft or Publish once when ready.`,
+          `تمت إضافة ${urls.length} صورة للمعاينة فوراً. اضغط حفظ كمسودة أو نشر مرة واحدة عند الانتهاء.`
+        )
+      );
+    }
+    return urls;
+  };
+
+  const resolvePendingUploads = async (
+    payload: Omit<CmsProject, "id" | "createdAt" | "updatedAt">
+  ): Promise<Omit<CmsProject, "id" | "createdAt" | "updatedAt"> | null> => {
+    const orderedEntries: Array<{ blobUrl: string; file: File }> = [];
+    const seen = new Set<string>();
+
+    const collect = (url?: string) => {
+      if (!url || seen.has(url)) return;
+      const file = pendingFilesRef.current.get(url);
+      if (file) {
+        seen.add(url);
+        orderedEntries.push({ blobUrl: url, file });
+      }
+    };
+
+    collect(payload.coverImageUrl);
+    payload.showcaseImages.forEach(collect);
+    payload.blocks.forEach((b) => b.images.forEach((im) => collect(im.url)));
+
+    if (orderedEntries.length === 0) return payload;
+
+    const uploadedUrls = await onUploadFiles(
+      orderedEntries.map((e) => e.file),
+      "project"
+    );
+
+    if (uploadedUrls.length < orderedEntries.length) {
+      setStagingMessage(
+        t(
+          `Uploaded ${uploadedUrls.length} of ${orderedEntries.length} staged images. Remaining images stay in your draft so nothing is lost — try saving again.`,
+          `تم رفع ${uploadedUrls.length} من ${orderedEntries.length} صورة. باقي الصور محفوظة في المسودة ولن تضيع — حاول الحفظ مرة أخرى.`
+        )
+      );
+      return null;
+    }
+
+    const urlMap = new Map<string, string>();
+    orderedEntries.forEach((entry, idx) => {
+      urlMap.set(entry.blobUrl, uploadedUrls[idx]);
+      URL.revokeObjectURL(entry.blobUrl);
+      pendingFilesRef.current.delete(entry.blobUrl);
+    });
+
+    const swap = (u: string) => urlMap.get(u) || u;
+    const resolved: Omit<CmsProject, "id" | "createdAt" | "updatedAt"> = {
+      ...payload,
+      coverImageUrl: swap(payload.coverImageUrl),
+      showcaseImages: payload.showcaseImages.map(swap),
+      blocks: payload.blocks.map((b) => ({
+        ...b,
+        images: b.images.map((im) => ({ ...im, url: swap(im.url) })),
+      })),
+    };
+
+    setDraft(resolved);
+    setStagingMessage(null);
+    return resolved;
+  };
+
   const handlePersist = async (targetStatus?: ProjectPublishStatus) => {
-    const payload = buildNormalizedPayload(targetStatus);
-    const saved = await onSaveProject(payload, targetStatus);
+    const rawPayload = buildNormalizedPayload(targetStatus);
+    const resolvedPayload = await resolvePendingUploads(rawPayload);
+    if (!resolvedPayload) return null;
+
+    const saved = await onSaveProject(resolvedPayload, targetStatus);
     if (saved) {
       setDraft((prev) => ({
         ...prev,
@@ -365,12 +478,12 @@ export function ProjectCaseStudyEditor({
     setDragBlockIdx(null);
   };
 
-  const uploadImagesIntoBlock = async (blockId: string, files: FileList) => {
-    const urls = await onUploadFiles(files, "project");
+  const uploadImagesIntoBlock = (blockId: string, files: FileList | File[]) => {
+    const urls = stageLocalFiles(files);
     if (urls.length === 0) return;
 
     const added: CaseStudyBlockImage[] = urls.map((url, idx) => ({
-      id: `bimg-${Date.now()}-${idx}`,
+      id: `bimg-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
       url,
       altEn: draft.titleEn || "Project visual",
       altAr: draft.titleAr || "تصميم المشروع",
@@ -386,12 +499,58 @@ export function ProjectCaseStudyEditor({
     }));
   };
 
-  const replaceBlockImage = async (
+  const bulkAddImagesToProject = (files: FileList | File[]) => {
+    const urls = stageLocalFiles(files);
+    if (urls.length === 0) return;
+
+    const toBlockImages = (list: string[]): CaseStudyBlockImage[] =>
+      list.map((url, idx) => ({
+        id: `bimg-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+        url,
+        altEn: draft.titleEn || "Project visual",
+        altAr: draft.titleAr || "تصميم المشروع",
+        captionEn: "",
+        captionAr: "",
+      }));
+
+    setDraft((prev) => {
+      const startOrder = prev.blocks.length;
+      if (
+        bulkTargetMode === "IMAGE_GALLERY_2" ||
+        bulkTargetMode === "IMAGE_GALLERY_3"
+      ) {
+        const galleryBlock: CmsProjectBlock = {
+          id: `blk-${Date.now()}`,
+          type: "IMAGE_GALLERY",
+          sortOrder: startOrder,
+          surfaceTheme: "charcoal",
+          spacing: "normal",
+          columns: bulkTargetMode === "IMAGE_GALLERY_3" ? 3 : 2,
+          images: toBlockImages(urls),
+        };
+        return { ...prev, blocks: [...prev.blocks, galleryBlock] };
+      }
+
+      const blockType: CaseStudyBlockType =
+        bulkTargetMode === "LARGE_IMAGE" ? "LARGE_IMAGE" : "FULL_WIDTH_IMAGE";
+      const newBlocks: CmsProjectBlock[] = urls.map((url, idx) => ({
+        id: `blk-${Date.now()}-${idx}`,
+        type: blockType,
+        sortOrder: startOrder + idx,
+        surfaceTheme: "charcoal",
+        spacing: blockType === "FULL_WIDTH_IMAGE" ? "seamless" : "normal",
+        images: toBlockImages([url]),
+      }));
+      return { ...prev, blocks: [...prev.blocks, ...newBlocks] };
+    });
+  };
+
+  const replaceBlockImage = (
     blockId: string,
     imgId: string,
     file: File
   ) => {
-    const urls = await onUploadFiles([file], "project");
+    const urls = stageLocalFiles([file]);
     if (!urls[0]) return;
     setDraft((prev) => ({
       ...prev,
@@ -448,11 +607,12 @@ export function ProjectCaseStudyEditor({
             className="inline-flex items-center gap-1.5 rounded-full border border-brand-white/20 px-3.5 py-1.5 text-xs font-semibold text-brand-white/85 hover:border-brand-sky"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Projects</span>
+            <span>{t("Back to Projects", "العودة للمشاريع")}</span>
           </button>
           <div>
             <p className="text-xs font-bold text-brand-white">
-              {draft.titleEn || "New Portfolio Case Study"}
+              {(isAr ? draft.titleAr || draft.titleEn : draft.titleEn) ||
+                t("New Portfolio Case Study", "مشروع جديد")}
             </p>
             <span
               className={cn(
@@ -462,7 +622,10 @@ export function ProjectCaseStudyEditor({
                   : "text-brand-orange"
               )}
             >
-              Status: {draft.status}
+              {t("Status:", "الحالة:")}{" "}
+              {draft.status === "PUBLISHED"
+                ? t("PUBLISHED", "منشور")
+                : t("DRAFT", "مسودة")}
             </span>
           </div>
         </div>
@@ -470,11 +633,29 @@ export function ProjectCaseStudyEditor({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => setSplitPreview((v) => !v)}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
+              splitPreview
+                ? "border-brand-electric bg-brand-electric/20 text-brand-sky"
+                : "border-brand-white/20 text-brand-white/80 hover:border-brand-sky"
+            )}
+          >
+            <PanelRight className="h-3.5 w-3.5" />
+            <span>
+              {splitPreview
+                ? t("Live Preview: ON", "المعاينة الحية: مفعلة")
+                : t("Split Live Preview", "فتح المعاينة الجانبية")}
+            </span>
+          </button>
+
+          <button
+            type="button"
             disabled={busy || !draft.titleEn || !draft.titleAr}
             onClick={() => handlePreviewBeforePublish("en")}
             className="inline-flex items-center gap-1.5 rounded-full border border-brand-white/20 px-3.5 py-2 text-xs font-semibold text-brand-sky hover:border-brand-electric disabled:opacity-40"
           >
-            <span>Save & Preview (EN)</span>
+            <span>{t("Save & Open EN", "حفظ وفتح EN")}</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </button>
 
@@ -484,7 +665,7 @@ export function ProjectCaseStudyEditor({
             onClick={() => handlePreviewBeforePublish("ar")}
             className="inline-flex items-center gap-1.5 rounded-full border border-brand-white/20 px-3.5 py-2 text-xs font-semibold text-brand-sky hover:border-brand-electric disabled:opacity-40"
           >
-            <span>Save & Preview (AR)</span>
+            <span>{t("Save & Open AR", "حفظ وفتح AR")}</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </button>
 
@@ -495,7 +676,7 @@ export function ProjectCaseStudyEditor({
             className="inline-flex items-center gap-1.5 rounded-full border border-brand-orange/55 bg-brand-orange/15 px-4 py-2 text-xs font-semibold text-brand-orange hover:bg-brand-orange hover:text-brand-white disabled:opacity-40"
           >
             <Save className="h-3.5 w-3.5" />
-            <span>Save Draft</span>
+            <span>{t("Save Draft", "حفظ كمسودة")}</span>
           </button>
 
           <button
@@ -505,19 +686,42 @@ export function ProjectCaseStudyEditor({
             className="inline-flex items-center gap-1.5 rounded-full bg-brand-electric px-5 py-2 text-xs font-semibold text-brand-white hover:bg-brand-orange disabled:opacity-40"
           >
             <Save className="h-3.5 w-3.5" />
-            <span>Publish Project</span>
+            <span>{t("Publish Project", "نشر المشروع")}</span>
           </button>
         </div>
       </div>
+
+      {stagingMessage && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-brand-sky/40 bg-brand-indigo/40 px-4 py-2.5 text-xs text-brand-sky">
+          <span className="flex items-center gap-2">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-brand-orange" />
+            <span>{stagingMessage}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setStagingMessage(null)}
+            className="text-[11px] underline"
+          >
+            {t("Dismiss", "إخفاء")}
+          </button>
+        </div>
+      )}
 
       {/* Sub-Navigation Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-brand-white/12 pb-3">
         {(
           [
-            ["essentials", "1. Essentials & Showcase Artwork"],
-            ["strategy", "2. Brand Understanding & Strategy"],
-            ["builder", `3. Behance Visual Builder (${draft.blocks.length})`],
-            ["seo", "4. Independent SEO"],
+            ["essentials", t("1. Essentials & Cover", "١. البيانات والغلاف")],
+            ["strategy", t("2. Brand Strategy", "٢. القصة والاستراتيجية")],
+            [
+              "builder",
+              t(
+                `3. Visual Blocks & Gallery (${draft.blocks.length})`,
+                `٣. الكتل البصرية والمعرض (${draft.blocks.length})`
+              ),
+            ],
+            ["seo", t("4. Project SEO", "٤. السيو (SEO)")],
+            ["preview", t("5. Full Live Preview", "٥. معاينة كاملة")],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -525,16 +729,31 @@ export function ProjectCaseStudyEditor({
             type="button"
             onClick={() => setEditorTab(id)}
             className={cn(
-              "rounded-full px-4 py-2 text-xs font-semibold transition-colors",
+              "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors",
               editorTab === id
                 ? "bg-brand-indigo text-brand-white ring-1 ring-brand-electric"
                 : "bg-brand-white/[0.04] text-brand-white/70 hover:text-brand-white"
             )}
           >
-            {label}
+            {id === "preview" && <Eye className="h-3.5 w-3.5 text-brand-orange" />}
+            <span>{label}</span>
           </button>
         ))}
       </div>
+
+      {/* Editor Grid + Optional Live Split Preview */}
+      <div
+        className={cn(
+          "grid gap-6 items-start",
+          splitPreview && editorTab !== "preview" ? "xl:grid-cols-12" : "grid-cols-1"
+        )}
+      >
+        <div
+          className={cn(
+            "space-y-6",
+            splitPreview && editorTab !== "preview" ? "xl:col-span-6" : ""
+          )}
+        >
 
       {/* ====================================================================
           TAB 1: ESSENTIALS, COVER, & LAYERED SHOWCASE IMAGES
@@ -821,10 +1040,10 @@ export function ProjectCaseStudyEditor({
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={async (e) => {
+                    onChange={(e) => {
                       const files = e.target.files;
                       if (!files?.length) return;
-                      const urls = await onUploadFiles(files, "project");
+                      const urls = stageLocalFiles(files);
                       e.target.value = "";
                       if (urls[0]) {
                         setDraft((p) => ({ ...p, coverImageUrl: urls[0] }));
@@ -902,10 +1121,10 @@ export function ProjectCaseStudyEditor({
                     accept="image/*"
                     multiple
                     className="hidden"
-                    onChange={async (e) => {
+                    onChange={(e) => {
                       const files = e.target.files;
                       if (!files?.length) return;
-                      const urls = await onUploadFiles(files, "project");
+                      const urls = stageLocalFiles(files);
                       e.target.value = "";
                       if (urls.length > 0) {
                         setDraft((p) => ({
@@ -927,8 +1146,29 @@ export function ProjectCaseStudyEditor({
                   {draft.showcaseImages.map((imgUrl, idx) => (
                     <div
                       key={`${imgUrl}-${idx}`}
-                      className="group relative overflow-hidden rounded-lg border border-brand-white/15"
+                      draggable
+                      onDragStart={() => setDragShowcaseIdx(idx)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (
+                          dragShowcaseIdx === null ||
+                          dragShowcaseIdx === idx
+                        ) {
+                          setDragShowcaseIdx(null);
+                          return;
+                        }
+                        const arr = [...draft.showcaseImages];
+                        const [moved] = arr.splice(dragShowcaseIdx, 1);
+                        arr.splice(idx, 0, moved);
+                        setDraft((p) => ({ ...p, showcaseImages: arr }));
+                        setDragShowcaseIdx(null);
+                      }}
+                      className="group relative cursor-grab overflow-hidden rounded-lg border border-brand-white/15"
                     >
+                      <span className="absolute top-1.5 left-1.5 z-10 rounded-full bg-brand-charcoal/90 px-2 py-0.5 text-[10px] font-bold text-brand-sky ring-1 ring-brand-electric/40">
+                        #{idx + 1}
+                      </span>
                       <img
                         src={imgUrl}
                         alt=""
@@ -1071,10 +1311,74 @@ export function ProjectCaseStudyEditor({
           ==================================================================== */}
       {editorTab === "builder" && (
         <div className="space-y-6">
+          {/* Bulk Add Images Directly Into Project */}
+          <div className="rounded-2xl border border-brand-electric/35 bg-brand-indigo/25 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold tracking-wider text-brand-sky uppercase">
+                  {t(
+                    "Bulk Add Images into Project (Instant Preview)",
+                    "إضافة صور متعددة للمشروع دفعة واحدة (معاينة فورية)"
+                  )}
+                </p>
+                <FieldHelp
+                  en="Select multiple images at once. They appear immediately in numbered order and in the Live Preview — reorder, replace, or remove before saving once."
+                  ar="اختر عدة صور دفعة واحدة. ستظهر فوراً بأرقام الترتيب وفي المعاينة الحية — رتّب أو بدّل أو احذف قبل الحفظ مرة واحدة."
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={bulkTargetMode}
+                  onChange={(e) =>
+                    setBulkTargetMode(
+                      e.target.value as
+                        | "FULL_WIDTH_IMAGE"
+                        | "IMAGE_GALLERY_2"
+                        | "IMAGE_GALLERY_3"
+                        | "LARGE_IMAGE"
+                    )
+                  }
+                  className="rounded-xl border border-brand-white/20 bg-brand-charcoal px-3 py-2 text-xs text-brand-white"
+                >
+                  <option value="FULL_WIDTH_IMAGE">
+                    {t("Full-Width Presentation Boards", "لوحات بعرض الشاشة الكامل")}
+                  </option>
+                  <option value="IMAGE_GALLERY_2">
+                    {t("2-Column Image Gallery Grid", "معرض صور من عمودين")}
+                  </option>
+                  <option value="IMAGE_GALLERY_3">
+                    {t("3-Column Image Gallery Grid", "معرض صور من ٣ أعمدة")}
+                  </option>
+                  <option value="LARGE_IMAGE">
+                    {t("Large Framed Images", "صور كبيرة بإطار")}
+                  </option>
+                </select>
+
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand-orange px-4 py-2 text-xs font-semibold text-brand-white hover:bg-brand-electric">
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>{t("Bulk Select Images", "اختيار صور متعددة")}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files?.length) {
+                        bulkAddImagesToProject(e.target.files);
+                        e.target.value = "";
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+
           {/* Add Block Palette */}
           <div className="rounded-2xl border border-brand-white/12 bg-brand-indigo/25 p-5">
             <p className="text-xs font-bold tracking-wider text-brand-sky uppercase">
-              Add Case Study Visual Block
+              {t("Add Case Study Visual Block", "إضافة قسم بصري أو نصي")}
             </p>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
               {BLOCK_TYPE_CATALOG.map((cat) => (
@@ -1449,9 +1753,9 @@ export function ProjectCaseStudyEditor({
                               accept="image/*"
                               multiple
                               className="hidden"
-                              onChange={async (e) => {
+                              onChange={(e) => {
                                 if (e.target.files?.length) {
-                                  await uploadImagesIntoBlock(
+                                  uploadImagesIntoBlock(
                                     block.id,
                                     e.target.files
                                   );
@@ -1487,6 +1791,9 @@ export function ProjectCaseStudyEditor({
                                   className="space-y-2 rounded-xl border border-brand-white/15 bg-brand-charcoal p-2.5"
                                 >
                                   <div className="relative aspect-[16/10] overflow-hidden rounded-lg">
+                                    <span className="absolute top-1.5 left-1.5 z-10 rounded-full bg-brand-charcoal/90 px-2 py-0.5 text-[10px] font-bold text-brand-sky ring-1 ring-brand-electric/40">
+                                      #{imIdx + 1}
+                                    </span>
                                     <img
                                       src={im.url}
                                       alt={im.altEn}
@@ -1540,11 +1847,11 @@ export function ProjectCaseStudyEditor({
                                         type="file"
                                         accept="image/*"
                                         className="hidden"
-                                        onChange={async (e) => {
+                                        onChange={(e) => {
                                           const f = e.target.files?.[0];
                                           e.target.value = "";
                                           if (f) {
-                                            await replaceBlockImage(
+                                            replaceBlockImage(
                                               block.id,
                                               im.id,
                                               f
@@ -1677,6 +1984,18 @@ export function ProjectCaseStudyEditor({
           </div>
         </div>
       )}
+
+      {editorTab === "preview" && (
+        <ProjectLivePreviewPane project={draft} />
+      )}
+        </div>
+
+        {splitPreview && editorTab !== "preview" && (
+          <div className="xl:col-span-6 xl:sticky xl:top-[148px]">
+            <ProjectLivePreviewPane project={draft} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

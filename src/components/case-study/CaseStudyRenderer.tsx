@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
@@ -10,6 +11,7 @@ interface CaseStudyRendererProps {
   nextProject?: CmsProject | null;
   prevProject?: CmsProject | null;
   isPreviewMode?: boolean;
+  isAdminInlinePreview?: boolean;
 }
 
 function getEmbedIframeUrl(rawUrl: string): string | null {
@@ -55,13 +57,33 @@ export function CaseStudyRenderer({
   nextProject,
   prevProject,
   isPreviewMode = false,
+  isAdminInlinePreview = false,
 }: CaseStudyRendererProps) {
   const isRtl = locale === "ar";
   const previewSuffix = isPreviewMode ? "?preview=1" : "";
   const BackArrow = isRtl ? ArrowRight : ArrowLeft;
   const ForwardArrow = isRtl ? ArrowUpLeft : ArrowUpRight;
 
-  const title = isRtl ? project.titleAr : project.titleEn;
+  const Reveal = ({
+    children,
+    className,
+    delay = 0,
+  }: {
+    children: ReactNode;
+    className?: string;
+    delay?: number;
+  }) =>
+    isAdminInlinePreview ? (
+      <div className={className}>{children}</div>
+    ) : (
+      <EditorialReveal className={className} delay={delay}>
+        {children}
+      </EditorialReveal>
+    );
+
+  const title =
+    (isRtl ? project.titleAr : project.titleEn) ||
+    (isRtl ? "عنوان المشروع" : "Untitled Project");
   const summary = isRtl ? project.summaryAr : project.summaryEn;
   const description = isRtl ? project.descriptionAr : project.descriptionEn;
   const category = isRtl ? project.categoryAr : project.categoryEn;
@@ -124,9 +146,13 @@ export function CaseStudyRenderer({
   );
 
   return (
-    <article className="bg-brand-charcoal text-brand-white">
+    <article
+      dir={isRtl ? "rtl" : "ltr"}
+      lang={locale}
+      className="bg-brand-charcoal text-brand-white"
+    >
       {/* Admin Draft / Preview Banner */}
-      {isPreviewMode && (
+      {isPreviewMode && !isAdminInlinePreview && (
         <div className="sticky top-16 z-30 border-b border-brand-orange/45 bg-brand-indigo/95 px-6 py-2.5 text-xs backdrop-blur-md">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -150,15 +176,27 @@ export function CaseStudyRenderer({
       )}
 
       {/* 1. CASE STUDY EDITORIAL HEADER */}
-      <header className="border-b border-brand-white/12 pt-32 pb-16 lg:pt-40 lg:pb-20">
+      <header
+        className={cn(
+          "border-b border-brand-white/12",
+          isAdminInlinePreview ? "pt-10 pb-12" : "pt-32 pb-16 lg:pt-40 lg:pb-20"
+        )}
+      >
         <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
-          <Link
-            href={`/work${previewSuffix}`}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-brand-sky uppercase transition-colors hover:text-brand-orange"
-          >
-            <BackArrow className="h-3.5 w-3.5" />
-            <span>{isRtl ? "العودة إلى الأعمال" : "Back to Work Archive"}</span>
-          </Link>
+          {isAdminInlinePreview ? (
+            <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-brand-sky uppercase">
+              <BackArrow className="h-3.5 w-3.5" />
+              <span>{isRtl ? "العودة إلى الأعمال" : "Back to Work Archive"}</span>
+            </span>
+          ) : (
+            <Link
+              href={`/work${previewSuffix}`}
+              className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-brand-sky uppercase transition-colors hover:text-brand-orange"
+            >
+              <BackArrow className="h-3.5 w-3.5" />
+              <span>{isRtl ? "العودة إلى الأعمال" : "Back to Work Archive"}</span>
+            </Link>
+          )}
 
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="space-y-5 lg:col-span-8">
@@ -272,7 +310,7 @@ export function CaseStudyRenderer({
       {/* 2. HERO COVER ARTWORK */}
       {project.coverImageUrl && (
         <section className="mx-auto max-w-[1440px] px-6 py-10 sm:px-10 lg:px-16 lg:py-14">
-          <EditorialReveal>
+          <Reveal>
             <div className="overflow-hidden rounded-3xl border border-brand-white/12 bg-brand-indigo/20 shadow-2xl">
               <img
                 src={project.coverImageUrl}
@@ -280,7 +318,7 @@ export function CaseStudyRenderer({
                 className="max-h-[84vh] w-full object-cover"
               />
             </div>
-          </EditorialReveal>
+          </Reveal>
         </section>
       )}
 
@@ -289,20 +327,20 @@ export function CaseStudyRenderer({
         <section className="border-b border-brand-white/10 py-16 lg:py-24">
           <div className="mx-auto max-w-[1440px] space-y-16 px-6 sm:px-10 lg:px-16">
             {description && (
-              <EditorialReveal className="max-w-4xl">
+              <Reveal className="max-w-4xl">
                 <p className="text-xs font-bold tracking-widest text-brand-sky uppercase">
                   {isRtl ? "نظرة عامة على المشروع" : "Project Overview"}
                 </p>
                 <p className="font-body-active mt-4 whitespace-pre-line text-lg text-brand-white/85 sm:text-xl">
                   {description}
                 </p>
-              </EditorialReveal>
+              </Reveal>
             )}
 
             {narrativePillars.length > 0 && (
               <div className="grid gap-6 md:grid-cols-2">
                 {narrativePillars.map((pillar, idx) => (
-                  <EditorialReveal key={pillar.id} delay={idx * 0.04}>
+                  <Reveal key={pillar.id} delay={idx * 0.04}>
                     <div className="flex h-full flex-col justify-between rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-8">
                       <div className="flex items-center gap-3">
                         <span className="font-display-active text-xl font-bold text-brand-orange">
@@ -316,7 +354,7 @@ export function CaseStudyRenderer({
                         {pillar.content}
                       </p>
                     </div>
-                  </EditorialReveal>
+                  </Reveal>
                 ))}
               </div>
             )}
@@ -364,7 +402,7 @@ export function CaseStudyRenderer({
               return (
                 <section key={block.id} className={cn(themeCls, spaceCls)}>
                   <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
-                    <EditorialReveal>
+                    <Reveal>
                       <figure className="overflow-hidden rounded-2xl">
                         <img
                           src={img.url}
@@ -377,7 +415,7 @@ export function CaseStudyRenderer({
                           </figcaption>
                         )}
                       </figure>
-                    </EditorialReveal>
+                    </Reveal>
                   </div>
                 </section>
               );
@@ -389,7 +427,7 @@ export function CaseStudyRenderer({
                 <section key={block.id} className={cn(themeCls, spaceCls)}>
                   <div className="mx-auto grid max-w-[1440px] gap-6 px-6 sm:px-10 md:grid-cols-2 lg:px-16">
                     {block.images.slice(0, 2).map((img) => (
-                      <EditorialReveal key={img.id}>
+                      <Reveal key={img.id}>
                         <figure className="overflow-hidden rounded-2xl">
                           <img
                             src={img.url}
@@ -402,7 +440,7 @@ export function CaseStudyRenderer({
                             </figcaption>
                           )}
                         </figure>
-                      </EditorialReveal>
+                      </Reveal>
                     ))}
                   </div>
                 </section>
@@ -456,7 +494,7 @@ export function CaseStudyRenderer({
                     )}
                     <div className={cn("grid gap-6", cols)}>
                       {block.images.map((img) => (
-                        <EditorialReveal key={img.id}>
+                        <Reveal key={img.id}>
                           <figure className="overflow-hidden rounded-2xl">
                             <img
                               src={img.url}
@@ -469,7 +507,7 @@ export function CaseStudyRenderer({
                               </figcaption>
                             )}
                           </figure>
-                        </EditorialReveal>
+                        </Reveal>
                       ))}
                     </div>
                   </div>
@@ -573,7 +611,7 @@ export function CaseStudyRenderer({
               return (
                 <section key={block.id} className={cn(themeCls, spaceCls)}>
                   <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
-                    <EditorialReveal className="max-w-4xl space-y-4">
+                    <Reveal className="max-w-4xl space-y-4">
                       {eyebrow && (
                         <p
                           className={cn(
@@ -594,7 +632,7 @@ export function CaseStudyRenderer({
                           {subheading}
                         </p>
                       )}
-                    </EditorialReveal>
+                    </Reveal>
                   </div>
                 </section>
               );
@@ -604,7 +642,7 @@ export function CaseStudyRenderer({
             return (
               <section key={block.id} className={cn(themeCls, spaceCls)}>
                 <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
-                  <EditorialReveal className="max-w-4xl space-y-5">
+                  <Reveal className="max-w-4xl space-y-5">
                     {eyebrow && (
                       <p
                         className={cn(
@@ -637,7 +675,7 @@ export function CaseStudyRenderer({
                         ))}
                       </div>
                     )}
-                  </EditorialReveal>
+                  </Reveal>
                 </div>
               </section>
             );
@@ -646,7 +684,7 @@ export function CaseStudyRenderer({
       )}
 
       {/* 5. NEXT / PREVIOUS CASE STUDY NAVIGATION */}
-      {(prevProject || nextProject) && (
+      {!isAdminInlinePreview && (prevProject || nextProject) && (
         <section className="border-t border-brand-white/12 bg-brand-indigo/35 py-16">
           <div className="mx-auto grid max-w-[1440px] gap-6 px-6 sm:px-10 md:grid-cols-2 lg:px-16">
             {prevProject ? (
