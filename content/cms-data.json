@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T15:44:09.062Z",
+  "updatedAt": "2026-12-25T16:32:52.898Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -139,7 +139,7 @@
   "bookingConfig": {
     "studioEmail": "portfolio@mostafakamshka.online",
     "bookingClosed": false,
-    "slotDurationMinutes": 60,
+    "slotDurationMinutes": 30,
     "weeklySchedule": {
       "0": {
         "enabled": true,
@@ -836,6 +836,12 @@
     }
   ],
   "activity": [
+    {
+      "id": "b6306ac4-51c6-4d34-9be7-68b9400ff41e",
+      "action": "Published to GitHub",
+      "detail": "cms: update booking availability and studio email",
+      "createdAt": "2026-12-25T16:32:52.898Z"
+    },
     {
       "id": "51b5ce02-2fff-4833-98c2-2190b4c12089",
       "action": "Published to GitHub",
