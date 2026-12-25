@@ -21,6 +21,18 @@ import {
   formatSlotLabel,
 } from "@/lib/booking/availability";
 import {
+  ANTI_BOT_STORAGE_KEY,
+  createEmptyGuardState,
+  evaluateBookingAntiBot,
+  HUMAN_CHECK_THRESHOLD,
+  normalizeEmailKey,
+  normalizePhoneKey,
+  pruneGuardState,
+  recordBookingAttempt,
+  validatePhoneForCountry,
+  type BookingGuardState,
+} from "@/lib/booking/anti-bot";
+import {
   ALL_COUNTRY_DIAL_CODES,
   type CountryDialCode,
 } from "@/data/country-codes";
@@ -204,8 +216,42 @@ export function HomeBookingSection({
   const [error, setError] = useState<string | null>(null);
   const [lastMailtoUrl, setLastMailtoUrl] = useState<string | null>(null);
 
+  // Anti-bot state
+  const [honeypot, setHoneypot] = useState("");
+  const formMountedAtRef = useRef<number>(Date.now());
+  const [guardState, setGuardState] = useState<BookingGuardState>(() =>
+    createEmptyGuardState()
+  );
+  const [showHumanCheck, setShowHumanCheck] = useState(false);
+  const [humanChecked, setHumanChecked] = useState(false);
+  const [challengeNums, setChallengeNums] = useState<{ a: number; b: number }>({
+    a: 3,
+    b: 4,
+  });
+  const [challengeInput, setChallengeInput] = useState("");
+
   useEffect(() => {
     setTodayCairo(getTodayInCairo());
+    formMountedAtRef.current = Date.now();
+    setChallengeNums({
+      a: Math.floor(Math.random() * 7) + 2,
+      b: Math.floor(Math.random() * 7) + 2,
+    });
+    try {
+      const raw = window.localStorage.getItem(ANTI_BOT_STORAGE_KEY);
+      if (raw) {
+        const parsed = pruneGuardState(
+          JSON.parse(raw) as BookingGuardState,
+          Date.now()
+        );
+        setGuardState(parsed);
+        if (parsed.attempts.length >= HUMAN_CHECK_THRESHOLD) {
+          setShowHumanCheck(true);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
   }, []);
 
   useEffect(() => {
@@ -290,12 +336,16 @@ export function HomeBookingSection({
       return;
     }
 
-    const cleanPhone = whatsappNumber.replace(/[^\d]/g, "");
-    if (cleanPhone.length < 6) {
+    const phoneCheck = validatePhoneForCountry(
+      selectedCountry.code,
+      selectedCountry.dial,
+      whatsappNumber
+    );
+    if (!phoneCheck.valid) {
       setError(
         isRtl
-          ? "يرجى إدخال رقم واتساب صحيح."
-          : "Please enter a valid WhatsApp number."
+          ? `يرجى إدخال رقم واتساب صحيح لـ ${selectedCountry.nameAr} (${selectedCountry.dial}).`
+          : `Please enter a valid WhatsApp number for ${selectedCountry.nameEn} (${selectedCountry.dial}).`
       );
       return;
     }
@@ -335,6 +385,53 @@ export function HomeBookingSection({
       );
       return;
     }
+
+    const nowMs = Date.now();
+    const phoneKey = normalizePhoneKey(selectedCountry.dial, whatsappNumber);
+    const emailKey = normalizeEmailKey(clientEmail);
+    const humanCheckSolved =
+      humanChecked &&
+      Number(challengeInput.trim()) === challengeNums.a + challengeNums.b;
+
+    const antiBot = evaluateBookingAntiBot({
+      honeypot,
+      formMountedAtMs: formMountedAtRef.current,
+      nowMs,
+      state: guardState,
+      phoneKey,
+      emailKey,
+      humanCheckSolved,
+    });
+
+    if (antiBot.requireHumanCheck) {
+      setShowHumanCheck(true);
+    }
+
+    if (!antiBot.allowed) {
+      setError(
+        isRtl
+          ? antiBot.blockedMessageAr || "تعذر إرسال الطلب حالياً."
+          : antiBot.blockedMessageEn || "Unable to process your request."
+      );
+      return;
+    }
+
+    const nextGuard = recordBookingAttempt(guardState, phoneKey, emailKey, nowMs);
+    setGuardState(nextGuard);
+    try {
+      window.localStorage.setItem(
+        ANTI_BOT_STORAGE_KEY,
+        JSON.stringify(nextGuard)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+    if (nextGuard.attempts.length >= HUMAN_CHECK_THRESHOLD) {
+      setShowHumanCheck(true);
+    }
+    setHumanChecked(false);
+    setChallengeInput("");
+    formMountedAtRef.current = nowMs;
 
     const serviceObj = SERVICE_OPTIONS.find((s) => s.id === serviceType);
     const budgetObj = BUDGET_OPTIONS.find((b) => b.id === budget);
@@ -805,6 +902,65 @@ export function HomeBookingSection({
                 className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-4 py-3 text-sm text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
               />
             </label>
+
+            {/* Honeypot hidden field (must remain empty) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+            >
+              <label htmlFor="booking-company-website">Website</label>
+              <input
+                id="booking-company-website"
+                name="company_website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+
+            {showHumanCheck && (
+              <div className="rounded-xl border border-brand-electric/40 bg-brand-charcoal/80 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-brand-white">
+                    <input
+                      type="checkbox"
+                      checked={humanChecked}
+                      onChange={(e) => setHumanChecked(e.target.checked)}
+                      className="h-4 w-4 accent-brand-orange"
+                    />
+                    <span>
+                      {isRtl ? "أنا لست روبوتاً" : "Verify you are human"}
+                    </span>
+                  </label>
+                  <span className="text-[11px] font-semibold text-brand-sky">
+                    {isRtl ? "تحقق أمني" : "Human Check"}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-brand-white/80">
+                    {isRtl
+                      ? `كم ناتج ${challengeNums.a} + ${challengeNums.b}؟`
+                      : `What is ${challengeNums.a} + ${challengeNums.b}?`}
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={challengeInput}
+                    onChange={(e) => setChallengeInput(e.target.value)}
+                    placeholder="?"
+                    className="w-20 rounded-lg border border-brand-white/20 bg-brand-charcoal px-3 py-1.5 text-center text-xs text-brand-white focus:border-brand-electric focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+
+            <p className="rounded-xl border border-brand-white/10 bg-brand-white/[0.03] px-4 py-2.5 text-xs text-brand-white/75">
+              {isRtl
+                ? "ملاحظة: لا يُعد الموعد مؤكداً إلا بعد رد الاستوديو على رسالتك."
+                : "Note: Your appointment is confirmed only after the studio replies to your email."}
+            </p>
 
             <button
               type="submit"
