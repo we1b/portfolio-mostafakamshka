@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T16:49:03.999Z",
+  "updatedAt": "2026-12-25T17:14:16.855Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -11,9 +11,9 @@
     "philosophyEn": "Great design starts with understanding.",
     "philosophyAr": "التصميم العظيم يبدأ بالفهم.",
     "englishDisplayFont": "syne",
-    "primaryLogoUrl": "",
+    "primaryLogoUrl": "/uploads/site/--02-18311.webp",
     "monogramLogoUrl": "",
-    "faviconUrl": "",
+    "faviconUrl": "/uploads/site/--01-46714.webp",
     "defaultOgImageUrl": "/media/hero/home-hero-1920w.webp",
     "defaultSeoTitleEn": "Mustafa Kamshka Studio — Senior Graphic Designer & Art Director",
     "defaultSeoTitleAr": "استوديو مصطفى كمشكاة — مصمم جرافيك أول وإخراج فني",
@@ -134,7 +134,10 @@
         "url": "",
         "enabled": true
       }
-    ]
+    ],
+    "lightLogoUrl": "/uploads/site/--02-18311.webp",
+    "headerLogoHeightPx": 46,
+    "darkLogoUrl": "/uploads/site/--02-40875.webp"
   },
   "bookingConfig": {
     "studioEmail": "portfolio@mostafakamshka.online",
@@ -812,6 +815,71 @@
   "projects": [],
   "media": [
     {
+      "id": "eb234ab9-87ad-4d50-aa31-81caba5a4a2e",
+      "filename": "--01-46714.webp",
+      "url": "/uploads/site/--01-46714.webp",
+      "mimeType": "image/webp",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 38932,
+      "altEn": "لوجو سيد-01.png",
+      "altAr": "لوجو سيد-01.png",
+      "category": "logo",
+      "createdAt": "2026-12-25T17:14:08.678Z"
+    },
+    {
+      "id": "7637e99c-72ce-45a7-9a0e-205f6a6dcd21",
+      "filename": "--02-40875.webp",
+      "url": "/uploads/site/--02-40875.webp",
+      "mimeType": "image/webp",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 26348,
+      "altEn": "لوجو سيد-02.png",
+      "altAr": "لوجو سيد-02.png",
+      "category": "logo",
+      "createdAt": "2026-12-25T17:14:02.780Z"
+    },
+    {
+      "id": "c2824664-33f5-41a0-908e-91afea9f4821",
+      "filename": "--02-18311.webp",
+      "url": "/uploads/site/--02-18311.webp",
+      "mimeType": "image/webp",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 26348,
+      "altEn": "لوجو سيد-02.png",
+      "altAr": "لوجو سيد-02.png",
+      "category": "logo",
+      "createdAt": "2026-12-25T17:13:40.304Z"
+    },
+    {
+      "id": "a7314a81-ae90-494f-992a-12804e9b2a2a",
+      "filename": "--01-01012.webp",
+      "url": "/uploads/site/--01-01012.webp",
+      "mimeType": "image/webp",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 38932,
+      "altEn": "لوجو سيد-01.png",
+      "altAr": "لوجو سيد-01.png",
+      "category": "logo",
+      "createdAt": "2026-12-25T17:10:02.984Z"
+    },
+    {
+      "id": "f59db2f8-3bf5-4d9a-8a72-c3e5b9f290e4",
+      "filename": "--01-94094.webp",
+      "url": "/uploads/site/--01-94094.webp",
+      "mimeType": "image/webp",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 38932,
+      "altEn": "لوجو سيد-01.png",
+      "altAr": "لوجو سيد-01.png",
+      "category": "logo",
+      "createdAt": "2026-12-25T17:09:56.260Z"
+    },
+    {
       "id": "bc57ce0e-cbe4-42ce-b603-68bca36737d2",
       "filename": "--01-41844.webp",
       "url": "/uploads/site/--01-41844.webp",
@@ -866,6 +934,48 @@
     }
   ],
   "activity": [
+    {
+      "id": "22f7d121-1e3a-4c1f-8de9-5ed45311052d",
+      "action": "Published to GitHub",
+      "detail": "cms: update studio logo and favicon",
+      "createdAt": "2026-12-25T17:14:16.855Z"
+    },
+    {
+      "id": "2df6edf3-fa7a-4e0a-9b9d-ad73bf3b3ace",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T17:14:08.678Z"
+    },
+    {
+      "id": "a32307cd-bfa7-4690-ad75-04ac537345e8",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T17:14:02.780Z"
+    },
+    {
+      "id": "d3f710b5-6c43-40ba-9d80-4367d3f2e797",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T17:13:40.304Z"
+    },
+    {
+      "id": "7c1294bd-10b3-46ab-ab4b-75008e6c1d35",
+      "action": "Published to GitHub",
+      "detail": "cms: update studio logo and favicon",
+      "createdAt": "2026-12-25T17:10:10.559Z"
+    },
+    {
+      "id": "7ff95756-8c80-4be5-855d-78f48c640ad7",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T17:10:02.984Z"
+    },
+    {
+      "id": "62a41d1c-9240-40a5-95af-70594fd68581",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T17:09:56.260Z"
+    },
     {
       "id": "4e0b8e30-473b-423d-869c-2da1342ef72f",
       "action": "Saved Draft to GitHub",
