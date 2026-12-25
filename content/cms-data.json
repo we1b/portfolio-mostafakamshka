@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T19:40:36.972Z",
+  "updatedAt": "2026-12-25T20:38:58.717Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -815,6 +815,71 @@
   "projects": [],
   "media": [
     {
+      "id": "7f8542d7-bda8-4569-abe7-50aa8ef07e86",
+      "filename": "untitled-1-26317.webp",
+      "url": "/uploads/site/untitled-1-26317.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 82090,
+      "altEn": "Untitled-1.jpg",
+      "altAr": "Untitled-1.jpg",
+      "category": "general",
+      "createdAt": "2026-12-25T20:38:48.409Z"
+    },
+    {
+      "id": "4a4fc4a7-592e-49ff-ad39-69b607cfe8cc",
+      "filename": "untitled-1-copy-1--34025.webp",
+      "url": "/uploads/projects/untitled-1-copy-1--34025.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 124028,
+      "altEn": "Untitled-1 copy (1).jpg",
+      "altAr": "Untitled-1 copy (1).jpg",
+      "category": "project",
+      "createdAt": "2026-12-25T20:32:16.345Z"
+    },
+    {
+      "id": "530e51c7-7700-4f0e-9756-91c0cbf3b485",
+      "filename": "untitled-1-copy-20921.webp",
+      "url": "/uploads/projects/untitled-1-copy-20921.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 149196,
+      "altEn": "Untitled-1 copy.jpg",
+      "altAr": "Untitled-1 copy.jpg",
+      "category": "project",
+      "createdAt": "2026-12-25T20:32:03.201Z"
+    },
+    {
+      "id": "93fa8701-d2b0-4728-ba69-242ca46113c1",
+      "filename": "untitled-1-09369.webp",
+      "url": "/uploads/projects/untitled-1-09369.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 82090,
+      "altEn": "Untitled-1.jpg",
+      "altAr": "Untitled-1.jpg",
+      "category": "project",
+      "createdAt": "2026-12-25T20:31:51.660Z"
+    },
+    {
+      "id": "23e5b834-f1bc-45df-9a13-cf824b828d5b",
+      "filename": "264-pe-sports-club-aaa-social-media-visu-83010.webp",
+      "url": "/uploads/projects/264-pe-sports-club-aaa-social-media-visu-83010.webp",
+      "mimeType": "image/webp",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 773566,
+      "altEn": "264-pe-sports-club-aaa-social-media-visual-system-2048.jpg",
+      "altAr": "264-pe-sports-club-aaa-social-media-visual-system-2048.jpg",
+      "category": "project",
+      "createdAt": "2026-12-25T20:31:27.067Z"
+    },
+    {
       "id": "eb234ab9-87ad-4d50-aa31-81caba5a4a2e",
       "filename": "--01-46714.webp",
       "url": "/uploads/site/--01-46714.webp",
@@ -935,6 +1000,60 @@
   ],
   "activity": [
     {
+      "id": "44906d07-ff0c-4adc-980e-e2b19a53c55a",
+      "action": "Published to GitHub",
+      "detail": "cms: update designs masonry gallery",
+      "createdAt": "2026-12-25T20:38:58.717Z"
+    },
+    {
+      "id": "219288de-c0fa-4242-833d-685a0f0069ce",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T20:38:48.409Z"
+    },
+    {
+      "id": "dace960b-acf7-4d27-98be-000c27265896",
+      "action": "Published to GitHub",
+      "detail": "cms: update stacked cards",
+      "createdAt": "2026-12-25T20:38:07.135Z"
+    },
+    {
+      "id": "a80367ee-53c8-42aa-94f8-e434b22e7cc7",
+      "action": "Published to GitHub",
+      "detail": "cms: update stacked cards",
+      "createdAt": "2026-12-25T20:33:19.366Z"
+    },
+    {
+      "id": "199dd6e2-4f78-407a-8977-39f149e721b9",
+      "action": "Published to GitHub",
+      "detail": "cms: update stacked cards",
+      "createdAt": "2026-12-25T20:32:33.023Z"
+    },
+    {
+      "id": "da06511f-bdc1-412b-a7ad-859647cf7e46",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T20:32:16.345Z"
+    },
+    {
+      "id": "c2374eb5-05fb-4db9-b4d5-4406a9f9b139",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T20:32:03.201Z"
+    },
+    {
+      "id": "5174f86e-6782-4328-ba4f-8615b80dcae1",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T20:31:51.660Z"
+    },
+    {
+      "id": "4218b446-4632-4f4e-b269-479451be9fb7",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T20:31:27.067Z"
+    },
+    {
       "id": "40cb4cf0-a1d9-4847-8b38-52ebb72c6f08",
       "action": "Published to GitHub",
       "detail": "cms: update booking availability and studio email",
@@ -1047,6 +1166,42 @@
       "action": "CMS Initialized",
       "detail": "Studio CMS initialized with 7-stage methodology, bilingual pages, and Home.jpg hero photography.",
       "createdAt": "2026-12-22T21:18:50.315Z"
+    }
+  ],
+  "stackedCards": [],
+  "designs": [
+    {
+      "id": "design-1798231121559-0",
+      "imageUrl": "/uploads/site/untitled-1-copy-1--17144.webp",
+      "titleEn": "Untitled-1 copy (1)",
+      "titleAr": "Untitled-1 copy (1)",
+      "categoryEn": "Visual Design",
+      "categoryAr": "تصميم بصري",
+      "visible": true,
+      "sortOrder": 0,
+      "createdAt": "2026-12-25T20:38:41.559Z"
+    },
+    {
+      "id": "design-1798231126135-1",
+      "imageUrl": "/uploads/site/untitled-1-copy-21776.webp",
+      "titleEn": "Untitled-1 copy",
+      "titleAr": "Untitled-1 copy",
+      "categoryEn": "Visual Design",
+      "categoryAr": "تصميم بصري",
+      "visible": true,
+      "sortOrder": 1,
+      "createdAt": "2026-12-25T20:38:46.135Z"
+    },
+    {
+      "id": "design-1798231130404-2",
+      "imageUrl": "/uploads/site/untitled-1-26317.webp",
+      "titleEn": "Untitled-1",
+      "titleAr": "Untitled-1",
+      "categoryEn": "Visual Design",
+      "categoryAr": "تصميم بصري",
+      "visible": true,
+      "sortOrder": 2,
+      "createdAt": "2026-12-25T20:38:50.404Z"
     }
   ]
 }
