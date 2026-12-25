@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T16:49:03.999Z",
+  "updatedAt": "2026-12-25T17:09:56.260Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -812,6 +812,19 @@
   "projects": [],
   "media": [
     {
+      "id": "f59db2f8-3bf5-4d9a-8a72-c3e5b9f290e4",
+      "filename": "--01-94094.webp",
+      "url": "/uploads/site/--01-94094.webp",
+      "mimeType": "image/webp",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 38932,
+      "altEn": "لوجو سيد-01.png",
+      "altAr": "لوجو سيد-01.png",
+      "category": "logo",
+      "createdAt": "2026-12-25T17:09:56.260Z"
+    },
+    {
       "id": "bc57ce0e-cbe4-42ce-b603-68bca36737d2",
       "filename": "--01-41844.webp",
       "url": "/uploads/site/--01-41844.webp",
@@ -866,6 +879,12 @@
     }
   ],
   "activity": [
+    {
+      "id": "62a41d1c-9240-40a5-95af-70594fd68581",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T17:09:56.260Z"
+    },
     {
       "id": "4e0b8e30-473b-423d-869c-2da1342ef72f",
       "action": "Saved Draft to GitHub",
