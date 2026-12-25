@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T23:55:12.776Z",
+  "updatedAt": "2026-12-25T23:55:18.401Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -815,6 +815,19 @@
   "projects": [],
   "media": [
     {
+      "id": "fde218a5-24f3-464d-94d9-7020c50ffe18",
+      "filename": "untitled-1-copy-15827.webp",
+      "url": "/uploads/projects/untitled-1-copy-15827.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 149196,
+      "altEn": "Untitled-1 copy.jpg",
+      "altAr": "Untitled-1 copy.jpg",
+      "category": "project",
+      "createdAt": "2026-12-25T23:55:18.401Z"
+    },
+    {
       "id": "16bdaf1b-120e-4ef4-b7fa-daef8163d29e",
       "filename": "untitled-1-copy-1--10450.webp",
       "url": "/uploads/projects/untitled-1-copy-1--10450.webp",
@@ -1013,6 +1026,12 @@
   ],
   "activity": [
     {
+      "id": "51cbc71d-0128-46c3-9b30-9e16c279751b",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T23:55:18.401Z"
+    },
+    {
       "id": "49dedf13-3d99-40ce-acdb-e3371091acf3",
       "action": "Saved Draft to GitHub",
       "detail": "cms: register 1 uploaded image(s)",
@@ -1185,12 +1204,6 @@
       "action": "Published to GitHub",
       "detail": "cms: update booking availability and studio email",
       "createdAt": "2026-12-25T15:08:32.552Z"
-    },
-    {
-      "id": "eafa9f6c-8058-4cdc-9ca8-ccaef7fc1f59",
-      "action": "CMS Initialized",
-      "detail": "Studio CMS initialized with 7-stage methodology, bilingual pages, and Home.jpg hero photography.",
-      "createdAt": "2026-12-22T21:18:50.315Z"
     }
   ],
   "stackedCards": [],
