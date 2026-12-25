@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T17:10:02.984Z",
+  "updatedAt": "2026-12-25T17:10:10.559Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -11,9 +11,9 @@
     "philosophyEn": "Great design starts with understanding.",
     "philosophyAr": "التصميم العظيم يبدأ بالفهم.",
     "englishDisplayFont": "syne",
-    "primaryLogoUrl": "",
+    "primaryLogoUrl": "/uploads/site/--01-01012.webp",
     "monogramLogoUrl": "",
-    "faviconUrl": "",
+    "faviconUrl": "/uploads/site/--01-94094.webp",
     "defaultOgImageUrl": "/media/hero/home-hero-1920w.webp",
     "defaultSeoTitleEn": "Mustafa Kamshka Studio — Senior Graphic Designer & Art Director",
     "defaultSeoTitleAr": "استوديو مصطفى كمشكاة — مصمم جرافيك أول وإخراج فني",
@@ -134,7 +134,8 @@
         "url": "",
         "enabled": true
       }
-    ]
+    ],
+    "lightLogoUrl": "/uploads/site/--01-01012.webp"
   },
   "bookingConfig": {
     "studioEmail": "portfolio@mostafakamshka.online",
@@ -892,6 +893,12 @@
     }
   ],
   "activity": [
+    {
+      "id": "7c1294bd-10b3-46ab-ab4b-75008e6c1d35",
+      "action": "Published to GitHub",
+      "detail": "cms: update studio logo and favicon",
+      "createdAt": "2026-12-25T17:10:10.559Z"
+    },
     {
       "id": "7ff95756-8c80-4be5-855d-78f48c640ad7",
       "action": "Saved Draft to GitHub",
