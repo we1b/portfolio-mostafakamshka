@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T19:44:31.427Z",
+  "updatedAt": "2026-12-25T20:02:24.168Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -815,6 +815,19 @@
   "projects": [],
   "media": [
     {
+      "id": "48375320-8f51-4109-83fb-e46bc2ddc315",
+      "filename": "264-pe-sports-club-aaa-social-media-visu-39907.webp",
+      "url": "/uploads/projects/264-pe-sports-club-aaa-social-media-visu-39907.webp",
+      "mimeType": "image/webp",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 773566,
+      "altEn": "264-pe-sports-club-aaa-social-media-visual-system-2048.jpg",
+      "altAr": "264-pe-sports-club-aaa-social-media-visual-system-2048.jpg",
+      "category": "project",
+      "createdAt": "2026-12-25T20:02:24.168Z"
+    },
+    {
       "id": "eb234ab9-87ad-4d50-aa31-81caba5a4a2e",
       "filename": "--01-46714.webp",
       "url": "/uploads/site/--01-46714.webp",
@@ -934,6 +947,12 @@
     }
   ],
   "activity": [
+    {
+      "id": "e07604ee-c0bc-4114-9b7b-d5a7dd069774",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T20:02:24.168Z"
+    },
     {
       "id": "012f379d-4ca5-4035-a4c7-6dfbf8adcd9f",
       "action": "Published to GitHub",
