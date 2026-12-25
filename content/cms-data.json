@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T20:38:58.717Z",
+  "updatedAt": "2026-12-25T23:54:49.767Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -1000,6 +1000,12 @@
   ],
   "activity": [
     {
+      "id": "5009dcde-5647-4ff2-9e89-d55be14407fe",
+      "action": "Published to GitHub",
+      "detail": "cms: update designs masonry gallery",
+      "createdAt": "2026-12-25T23:54:49.767Z"
+    },
+    {
       "id": "44906d07-ff0c-4adc-980e-e2b19a53c55a",
       "action": "Published to GitHub",
       "detail": "cms: update designs masonry gallery",
@@ -1169,39 +1175,5 @@
     }
   ],
   "stackedCards": [],
-  "designs": [
-    {
-      "id": "design-1798231121559-0",
-      "imageUrl": "/uploads/site/untitled-1-copy-1--17144.webp",
-      "titleEn": "Untitled-1 copy (1)",
-      "titleAr": "Untitled-1 copy (1)",
-      "categoryEn": "Visual Design",
-      "categoryAr": "تصميم بصري",
-      "visible": true,
-      "sortOrder": 0,
-      "createdAt": "2026-12-25T20:38:41.559Z"
-    },
-    {
-      "id": "design-1798231126135-1",
-      "imageUrl": "/uploads/site/untitled-1-copy-21776.webp",
-      "titleEn": "Untitled-1 copy",
-      "titleAr": "Untitled-1 copy",
-      "categoryEn": "Visual Design",
-      "categoryAr": "تصميم بصري",
-      "visible": true,
-      "sortOrder": 1,
-      "createdAt": "2026-12-25T20:38:46.135Z"
-    },
-    {
-      "id": "design-1798231130404-2",
-      "imageUrl": "/uploads/site/untitled-1-26317.webp",
-      "titleEn": "Untitled-1",
-      "titleAr": "Untitled-1",
-      "categoryEn": "Visual Design",
-      "categoryAr": "تصميم بصري",
-      "visible": true,
-      "sortOrder": 2,
-      "createdAt": "2026-12-25T20:38:50.404Z"
-    }
-  ]
+  "designs": []
 }
