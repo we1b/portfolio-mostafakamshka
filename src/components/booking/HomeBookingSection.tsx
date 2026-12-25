@@ -991,6 +991,17 @@ export function HomeBookingSection({
                     : "Send Booking Request"}
               </span>
             </button>
+
+            {submitSuccess && !error && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-brand-electric/50 bg-brand-electric/15 px-4 py-3 text-xs text-brand-white">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-sky" />
+                <span>
+                  {isRtl
+                    ? "تم استلام طلب الحجز بنجاح وسيتم التواصل معك قريباً لتأكيد الموعد."
+                    : "Booking request received. We will contact you shortly to confirm your slot."}
+                </span>
+              </div>
+            )}
       </form>
     </div>
   );

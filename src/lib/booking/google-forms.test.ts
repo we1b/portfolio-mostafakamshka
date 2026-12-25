@@ -101,4 +101,29 @@ describe("Google Forms Booking Integration Helpers", () => {
       "English (en)"
     );
   });
+
+  it("propagates network errors so caller can keep form data and display error", async () => {
+    const failingFetch: typeof fetch = async () => {
+      throw new TypeError("Failed to fetch");
+    };
+
+    await assert.rejects(
+      () =>
+        submitBookingToGoogleForm(
+          SAMPLE_CONFIG,
+          {
+            fullName: "Test User",
+            whatsapp: "+20 1001234567",
+            serviceType: "Brand Identity",
+            budget: "$1,000 – $3,000",
+            dayAndTime: "2026-12-27 - 7:00 PM (Africa/Cairo)",
+            description: "",
+            clientEmail: "",
+            siteLanguage: "English (en)",
+          },
+          failingFetch
+        ),
+      /Failed to fetch/
+    );
+  });
 });
