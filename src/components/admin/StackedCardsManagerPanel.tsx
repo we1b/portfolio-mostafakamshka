@@ -64,8 +64,8 @@ export function StackedCardsManagerPanel({
             {t(`Stacked Cards (${cards.length})`, `البطاقات المتراكبة (${cards.length})`)}
           </h1>
           <FieldHelp
-            en="Curate the interactive stacked cards on the home page. When empty, published projects are used automatically."
-            ar="رتّب البطاقات التفاعلية المتراكبة في الصفحة الرئيسية. عند تركها فارغة يستخدم الموقع المشاريع المنشورة تلقائياً."
+            en="Curate the interactive stacked cards on the home page (and work/about headers). Recommended image size: 1080×1350 px (4:5 portrait ratio). When empty, published projects are used automatically."
+            ar="رتّب البطاقات التفاعلية المتراكبة في الصفحة الرئيسية وصفحتَي الأعمال وعن الاستوديو. مقاس الصورة الموصى به: 1080×1350 بكسل (نسبة طولية 4:5). عند تركها فارغة يستخدم الموقع المشاريع المنشورة تلقائياً."
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -157,7 +157,7 @@ export function StackedCardsManagerPanel({
                   <img
                     src={card.imageUrl}
                     alt={card.titleEn}
-                    className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                    className="aspect-[4/5] w-20 shrink-0 rounded-xl object-cover object-center"
                   />
                 )}
                 <div className="flex-1 space-y-2">
@@ -202,8 +202,8 @@ export function StackedCardsManagerPanel({
                 </div>
               </div>
               <FieldHelp
-                en="Cover image displayed on this stacked card."
-                ar="الصورة الرئيسية التي تظهر على هذه البطاقة."
+                en="Cover image displayed inside a 4:5 portrait frame. Recommended size: 1080×1350 px (ratio 4:5) so the full design is visible without distortion."
+                ar="الصورة الرئيسية وتظهر داخل إطار بنسبة 4:5. المقاس الموصى به: 1080×1350 بكسل (نسبة 4:5) ليظهر التصميم كاملاً بوضوح بدون شد أو قص زائد."
               />
 
               <div className="grid grid-cols-2 gap-2">

@@ -122,26 +122,19 @@ export function AnimatedStackedCards({
     <div
       ref={containerRef}
       className={cn(
-        "relative select-none",
+        "relative shrink-0 select-none",
         variant === "prominent"
-          ? "w-full max-w-[420px]"
+          ? "w-[240px] sm:w-[272px] lg:w-[296px] pe-5"
           : variant === "hero"
-            ? "w-full max-w-[300px] sm:max-w-[340px]"
-            : "w-full max-w-[360px]",
+            ? "w-[176px] sm:w-[196px] md:w-[212px] lg:w-[232px] xl:w-[248px] pe-5"
+            : "w-[228px] sm:w-[256px] lg:w-[276px] pe-4",
         className
       )}
     >
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className={cn(
-          "relative w-full",
-          variant === "prominent"
-            ? "h-[380px] sm:h-[440px]"
-            : variant === "hero"
-              ? "h-[320px] sm:h-[360px]"
-              : "h-[240px] sm:h-[260px]"
-        )}
+        className="relative aspect-[4/5] w-full"
         style={{ perspective: "1200px" }}
       >
         {activeCards.map((card, idx) => {
@@ -195,7 +188,7 @@ export function AnimatedStackedCards({
               <img
                 src={card.imageUrl}
                 alt={title}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-center"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-charcoal via-brand-charcoal/35 to-transparent" />
 
@@ -227,7 +220,7 @@ export function AnimatedStackedCards({
       </div>
 
       {activeCards.length > 1 && (
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-6 flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             {activeCards.map((c, idx) => (
               <button

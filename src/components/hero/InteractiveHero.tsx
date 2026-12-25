@@ -566,7 +566,7 @@ export function InteractiveHero({
           </div>
 
           {/* Bottom Action Bar & Stacked Cards + Scroll Cue */}
-          <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-4 lg:flex-nowrap lg:gap-6">
             <div className="flex flex-wrap items-center gap-4">
               <Magnetic>
                 <Link
@@ -594,7 +594,7 @@ export function InteractiveHero({
               </Magnetic>
             </div>
 
-            <div className="flex flex-wrap items-end gap-6">
+            <div className="flex flex-wrap items-end gap-4 sm:flex-nowrap lg:gap-6">
               {stackedCards.length > 0 && (
                 <div className="hidden sm:block">
                   <AnimatedStackedCards
