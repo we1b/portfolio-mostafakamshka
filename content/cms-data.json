@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-22T21:18:50.345Z",
+  "updatedAt": "2026-12-25T16:49:03.999Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -137,8 +137,47 @@
     ]
   },
   "bookingConfig": {
-    "studioEmail": "",
+    "studioEmail": "portfolio@mostafakamshka.online",
     "bookingClosed": false,
+    "slotDurationMinutes": 30,
+    "weeklySchedule": {
+      "0": {
+        "enabled": true,
+        "start": "19:00",
+        "end": "23:00"
+      },
+      "1": {
+        "enabled": true,
+        "start": "19:00",
+        "end": "23:00"
+      },
+      "2": {
+        "enabled": true,
+        "start": "19:00",
+        "end": "23:00"
+      },
+      "3": {
+        "enabled": true,
+        "start": "19:00",
+        "end": "23:00"
+      },
+      "4": {
+        "enabled": false,
+        "start": "19:00",
+        "end": "23:00"
+      },
+      "5": {
+        "enabled": false,
+        "start": "00:00",
+        "end": "24:00"
+      },
+      "6": {
+        "enabled": false,
+        "start": "00:00",
+        "end": "24:00"
+      }
+    },
+    "dateExceptions": [],
     "blockedDates": [],
     "blockedTimeSlots": []
   },
@@ -146,8 +185,8 @@
     "home": {
       "hero": {
         "positioningTag": {
-          "en": "Senior Graphic Designer · Creative Thinking · Brand Development · Art Direction",
-          "ar": "مصمم جرافيك أول · تفكير إبداعي · تطوير الهوية والعلامات · إخراج فني"
+          "en": "Senior Graphic Designer · Creative Thinking · Brand Development · Graphic Design Mentorship",
+          "ar": "مصمم جرافيك أول · تفكير إبداعي · تطوير الهوية والعلامات · لتوجيه والتدريب في التصميم الجرافيكي"
         },
         "scrollCue": {
           "en": "Scroll to zoom into the story",
@@ -237,8 +276,8 @@
           "ar": "٠٣ — أعمال مختارة ودراسات حالة"
         },
         "heading": {
-          "en": "Selected Design & Art Direction",
-          "ar": "مختارات التصميم والإخراج الفني"
+          "en": "Selected Creative Work",
+          "ar": "أعمال إبداعية مختارة"
         },
         "subheading": {
           "en": "Strategic brand identities, visual concepts, and campaign systems crafted around deep understanding.",
@@ -773,6 +812,45 @@
   "projects": [],
   "media": [
     {
+      "id": "bc57ce0e-cbe4-42ce-b603-68bca36737d2",
+      "filename": "--01-41844.webp",
+      "url": "/uploads/site/--01-41844.webp",
+      "mimeType": "image/webp",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 38932,
+      "altEn": "لوجو سيد-01.png",
+      "altAr": "لوجو سيد-01.png",
+      "category": "logo",
+      "createdAt": "2026-12-25T16:49:03.999Z"
+    },
+    {
+      "id": "d025cb17-a940-42de-8cf3-0b5920ef6858",
+      "filename": "--01-94429.webp",
+      "url": "/uploads/site/--01-94429.webp",
+      "mimeType": "image/webp",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 38932,
+      "altEn": "لوجو سيد-01.png",
+      "altAr": "لوجو سيد-01.png",
+      "category": "logo",
+      "createdAt": "2026-12-25T16:48:16.687Z"
+    },
+    {
+      "id": "1d627b44-8291-46a5-84a6-bd461a30b823",
+      "filename": "--01-13254.webp",
+      "url": "/uploads/site/--01-13254.webp",
+      "mimeType": "image/webp",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 38932,
+      "altEn": "لوجو سيد-01.png",
+      "altAr": "لوجو سيد-01.png",
+      "category": "logo",
+      "createdAt": "2026-12-25T16:46:55.412Z"
+    },
+    {
       "id": "media-home-hero-master",
       "filename": "home-hero-1920w.webp (from Photo web/Home.jpg)",
       "url": "/media/hero/home-hero-1920w.webp",
@@ -788,6 +866,60 @@
     }
   ],
   "activity": [
+    {
+      "id": "4e0b8e30-473b-423d-869c-2da1342ef72f",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T16:49:03.999Z"
+    },
+    {
+      "id": "e0c99077-6e04-4b85-afc9-8e9f2ea0f632",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T16:48:16.687Z"
+    },
+    {
+      "id": "2a845fb4-51c6-4a31-917c-b5071fc0576e",
+      "action": "Saved Draft to GitHub",
+      "detail": "cms: register 1 uploaded image(s)",
+      "createdAt": "2026-12-25T16:46:55.412Z"
+    },
+    {
+      "id": "cbdaa886-735d-4587-8cdc-91c311696ff8",
+      "action": "Published to GitHub",
+      "detail": "cms: update booking availability and studio email",
+      "createdAt": "2026-12-25T16:34:33.706Z"
+    },
+    {
+      "id": "b6306ac4-51c6-4d34-9be7-68b9400ff41e",
+      "action": "Published to GitHub",
+      "detail": "cms: update booking availability and studio email",
+      "createdAt": "2026-12-25T16:32:52.898Z"
+    },
+    {
+      "id": "51b5ce02-2fff-4833-98c2-2190b4c12089",
+      "action": "Published to GitHub",
+      "detail": "cms: update booking availability and studio email",
+      "createdAt": "2026-12-25T15:44:09.062Z"
+    },
+    {
+      "id": "49429643-796c-4f49-a124-036a97bb076b",
+      "action": "Published to GitHub",
+      "detail": "cms: update محتوى الصفحة الرئيسية",
+      "createdAt": "2026-12-25T15:14:47.488Z"
+    },
+    {
+      "id": "bdb3973b-d8fc-4fc4-ac8e-0002a9972136",
+      "action": "Published to GitHub",
+      "detail": "cms: update booking availability and studio email",
+      "createdAt": "2026-12-25T15:10:58.513Z"
+    },
+    {
+      "id": "ce92d293-5136-4b90-8299-90c70dca2ada",
+      "action": "Published to GitHub",
+      "detail": "cms: update booking availability and studio email",
+      "createdAt": "2026-12-25T15:08:32.552Z"
+    },
     {
       "id": "eafa9f6c-8058-4cdc-9ca8-ccaef7fc1f59",
       "action": "CMS Initialized",
