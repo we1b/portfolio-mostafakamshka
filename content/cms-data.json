@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T15:14:47.488Z",
+  "updatedAt": "2026-12-25T15:44:09.062Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -137,34 +137,34 @@
     ]
   },
   "bookingConfig": {
-    "studioEmail": "",
+    "studioEmail": "portfolio@mostafakamshka.online",
     "bookingClosed": false,
     "slotDurationMinutes": 60,
     "weeklySchedule": {
       "0": {
         "enabled": true,
-        "start": "00:00",
-        "end": "24:00"
+        "start": "19:00",
+        "end": "23:00"
       },
       "1": {
         "enabled": true,
-        "start": "00:00",
-        "end": "24:00"
+        "start": "19:00",
+        "end": "23:00"
       },
       "2": {
         "enabled": true,
-        "start": "00:00",
-        "end": "24:00"
+        "start": "19:00",
+        "end": "23:00"
       },
       "3": {
         "enabled": true,
-        "start": "00:00",
-        "end": "24:00"
+        "start": "19:00",
+        "end": "23:00"
       },
       "4": {
         "enabled": true,
-        "start": "00:00",
-        "end": "24:00"
+        "start": "19:00",
+        "end": "23:00"
       },
       "5": {
         "enabled": false,
@@ -177,7 +177,16 @@
         "end": "24:00"
       }
     },
-    "dateExceptions": [],
+    "dateExceptions": [
+      {
+        "id": "ex-1798213424798",
+        "startDate": "2026-12-25",
+        "endDate": "2027-01-20",
+        "mode": "OPEN_CUSTOM",
+        "startTime": "19:00",
+        "endTime": "22:00"
+      }
+    ],
     "blockedDates": [],
     "blockedTimeSlots": []
   },
@@ -827,6 +836,12 @@
     }
   ],
   "activity": [
+    {
+      "id": "51b5ce02-2fff-4833-98c2-2190b4c12089",
+      "action": "Published to GitHub",
+      "detail": "cms: update booking availability and studio email",
+      "createdAt": "2026-12-25T15:44:09.062Z"
+    },
     {
       "id": "49429643-796c-4f49-a124-036a97bb076b",
       "action": "Published to GitHub",
