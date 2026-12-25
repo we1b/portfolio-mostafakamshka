@@ -1168,41 +1168,7 @@
       "createdAt": "2026-12-22T21:18:50.315Z"
     }
   ],
-  "stackedCards": [
-    {
-      "id": "test-stack-0",
-      "imageUrl": "/uploads/site/untitled-1-copy-1--17144.webp",
-      "titleEn": "Untitled-1 copy (1)",
-      "titleAr": "Untitled-1 copy (1)",
-      "subtitleEn": "Visual Design",
-      "subtitleAr": "تصميم بصري",
-      "href": "/work",
-      "visible": true,
-      "sortOrder": 0
-    },
-    {
-      "id": "test-stack-1",
-      "imageUrl": "/uploads/site/untitled-1-copy-21776.webp",
-      "titleEn": "Untitled-1 copy",
-      "titleAr": "Untitled-1 copy",
-      "subtitleEn": "Visual Design",
-      "subtitleAr": "تصميم بصري",
-      "href": "/work",
-      "visible": true,
-      "sortOrder": 1
-    },
-    {
-      "id": "test-stack-2",
-      "imageUrl": "/uploads/site/untitled-1-26317.webp",
-      "titleEn": "Untitled-1",
-      "titleAr": "Untitled-1",
-      "subtitleEn": "Visual Design",
-      "subtitleAr": "تصميم بصري",
-      "href": "/work",
-      "visible": true,
-      "sortOrder": 2
-    }
-  ],
+  "stackedCards": [],
   "designs": [
     {
       "id": "design-1798231121559-0",
