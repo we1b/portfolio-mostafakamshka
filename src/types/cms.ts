@@ -346,14 +346,27 @@ export interface CmsDateException {
   label?: string;
 }
 
+export interface CmsGoogleFormConfig {
+  formResponseUrl: string;
+  entryFullName: string;
+  entryWhatsapp: string;
+  entryServiceType: string;
+  entryBudget: string;
+  entryDayAndTime: string;
+  entryDescription: string;
+  entryClientEmail: string;
+  entrySiteLanguage: string;
+}
+
 export interface CmsBookingConfig {
-  studioEmail: string;
+  studioEmail?: string;
   bookingClosed: boolean;
   slotDurationMinutes?: 30 | 60;
   weeklySchedule?: Record<CmsWeekdayKey, CmsWeeklyDayRule>;
   dateExceptions?: CmsDateException[];
   blockedDates: string[]; // YYYY-MM-DD
   blockedTimeSlots: CmsBlockedTimeSlot[];
+  googleForm?: CmsGoogleFormConfig;
 }
 
 export interface CmsDesignItem {

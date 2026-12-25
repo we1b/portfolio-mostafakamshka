@@ -1296,7 +1296,7 @@ function AdminStaticShellInner({
                 const nextStore = { ...store, bookingConfig: cfg };
                 await persistStoreToGitHub(
                   nextStore,
-                  "cms: update booking availability and studio email",
+                  "cms: update booking availability and Google Form settings",
                   false
                 );
               }}

@@ -969,6 +969,7 @@ function normalizeAndMigrateStore(raw: any): CmsStoreData {
       }
     : defaults.heroConfig;
 
+  const rawGf = raw.bookingConfig?.googleForm;
   const bookingConfig: CmsBookingConfig = {
     studioEmail:
       typeof raw.bookingConfig?.studioEmail === "string"
@@ -989,6 +990,44 @@ function normalizeAndMigrateStore(raw: any): CmsStoreData {
     blockedTimeSlots: Array.isArray(raw.bookingConfig?.blockedTimeSlots)
       ? raw.bookingConfig.blockedTimeSlots
       : [],
+    googleForm: {
+      formResponseUrl:
+        typeof rawGf?.formResponseUrl === "string"
+          ? rawGf.formResponseUrl.trim()
+          : "",
+      entryFullName:
+        typeof rawGf?.entryFullName === "string"
+          ? rawGf.entryFullName.trim()
+          : "",
+      entryWhatsapp:
+        typeof rawGf?.entryWhatsapp === "string"
+          ? rawGf.entryWhatsapp.trim()
+          : "",
+      entryServiceType:
+        typeof rawGf?.entryServiceType === "string"
+          ? rawGf.entryServiceType.trim()
+          : "",
+      entryBudget:
+        typeof rawGf?.entryBudget === "string"
+          ? rawGf.entryBudget.trim()
+          : "",
+      entryDayAndTime:
+        typeof rawGf?.entryDayAndTime === "string"
+          ? rawGf.entryDayAndTime.trim()
+          : "",
+      entryDescription:
+        typeof rawGf?.entryDescription === "string"
+          ? rawGf.entryDescription.trim()
+          : "",
+      entryClientEmail:
+        typeof rawGf?.entryClientEmail === "string"
+          ? rawGf.entryClientEmail.trim()
+          : "",
+      entrySiteLanguage:
+        typeof rawGf?.entrySiteLanguage === "string"
+          ? rawGf.entrySiteLanguage.trim()
+          : "",
+    },
   };
 
   return {

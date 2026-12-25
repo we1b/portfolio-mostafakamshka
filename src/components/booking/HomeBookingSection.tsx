@@ -10,7 +10,7 @@ import {
   ChevronRight,
   Clock,
   Globe,
-  Mail,
+  Loader2,
   Search,
   Send,
 } from "lucide-react";
@@ -20,6 +20,10 @@ import {
   computeBookingSlotsForDate,
   formatSlotLabel,
 } from "@/lib/booking/availability";
+import {
+  isGoogleFormBookingConfigured,
+  submitBookingToGoogleForm,
+} from "@/lib/booking/google-forms";
 import {
   ANTI_BOT_STORAGE_KEY,
   createEmptyGuardState,
@@ -160,21 +164,6 @@ function SocialPlatformIcon({ platform }: { platform: string }) {
   return <Globe className="h-4 w-4" aria-hidden="true" />;
 }
 
-const FALLBACK_STUDIO_EMAIL = "portfolio@mostafakamshka.online";
-
-export function buildBookingMailtoUrl(opts: {
-  recipient: string;
-  subject: string;
-  bodyLines: string[];
-}): string {
-  const cleanRecipient = (opts.recipient || "").trim().replace(/[\s?#&]/g, "");
-  const finalTo = cleanRecipient || FALLBACK_STUDIO_EMAIL;
-  const bodyText = opts.bodyLines.join("\r\n");
-  return `mailto:${finalTo}?subject=${encodeURIComponent(
-    opts.subject
-  )}&body=${encodeURIComponent(bodyText)}`;
-}
-
 export function HomeBookingSection({
   locale,
   socialLinks,
@@ -189,7 +178,6 @@ export function HomeBookingSection({
   const isRtl = locale === "ar";
 
   const config: CmsBookingConfig = bookingConfig || {
-    studioEmail: "",
     bookingClosed: false,
     blockedDates: [],
     blockedTimeSlots: [],
@@ -229,7 +217,8 @@ export function HomeBookingSection({
   const [selectedTime, setSelectedTime] = useState("");
 
   const [error, setError] = useState<string | null>(null);
-  const [lastMailtoUrl, setLastMailtoUrl] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   // Anti-bot state
   const [honeypot, setHoneypot] = useState("");
@@ -333,9 +322,12 @@ export function HomeBookingSection({
     });
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     setError(null);
+    setSubmitSuccess(false);
 
     if (config.bookingClosed) {
       setError(
@@ -392,6 +384,16 @@ export function HomeBookingSection({
       return;
     }
 
+    const slotsForDay = getAvailableSlotsForDate(selectedDate);
+    if (!slotsForDay.some((slot) => slot.value === selectedTime)) {
+      setError(
+        isRtl
+          ? "الموعد المختار لم يعد متاحاً. يرجى اختيار موعد آخر من التقويم."
+          : "The selected slot is no longer available. Please choose another time from the calendar."
+      );
+      return;
+    }
+
     if (clientEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail.trim())) {
       setError(
         isRtl
@@ -431,22 +433,14 @@ export function HomeBookingSection({
       return;
     }
 
-    const nextGuard = recordBookingAttempt(guardState, phoneKey, emailKey, nowMs);
-    setGuardState(nextGuard);
-    try {
-      window.localStorage.setItem(
-        ANTI_BOT_STORAGE_KEY,
-        JSON.stringify(nextGuard)
+    if (!isGoogleFormBookingConfigured(config.googleForm)) {
+      setError(
+        isRtl
+          ? "نموذج استقبال الطلبات غير مكتمل الإعداد حالياً. يرجى المحاولة لاحقاً أو التواصل عبر المنصات المتاحة."
+          : "The booking form destination is not configured yet. Please try again later or reach out via our social channels."
       );
-    } catch {
-      // Ignore storage errors
+      return;
     }
-    if (nextGuard.attempts.length >= HUMAN_CHECK_THRESHOLD) {
-      setShowHumanCheck(true);
-    }
-    setHumanChecked(false);
-    setChallengeInput("");
-    formMountedAtRef.current = nowMs;
 
     const serviceObj = SERVICE_OPTIONS.find((s) => s.id === serviceType);
     const budgetObj = BUDGET_OPTIONS.find((b) => b.id === budget);
@@ -455,53 +449,59 @@ export function HomeBookingSection({
     const budgetLabel = budgetObj ? (isRtl ? budgetObj.ar : budgetObj.en) : budget;
     const timeLabel = formatSlotLabel(selectedTime, isRtl);
     const formattedDate = formatDisplayDate(selectedDate, isRtl);
+    const dayAndTimeValue = `${formattedDate} (${selectedDate}) - ${timeLabel} (Africa/Cairo)`;
     const fullWhatsapp = `${selectedCountry.dial} ${whatsappNumber.trim()}`;
+    const siteLanguage = isRtl ? "Arabic (ar)" : "English (en)";
 
-    const subject = isRtl
-      ? `حجز موعد ومشروع جديد - ${name.trim()} (${selectedDate} | ${timeLabel} Africa/Cairo)`
-      : `New Project Booking - ${name.trim()} (${selectedDate} | ${timeLabel} Africa/Cairo time)`;
+    setIsSubmitting(true);
+    try {
+      await submitBookingToGoogleForm(config.googleForm!, {
+        fullName: name.trim(),
+        whatsapp: fullWhatsapp,
+        serviceType: serviceLabel,
+        budget: budgetLabel,
+        dayAndTime: dayAndTimeValue,
+        description: projectDescription.trim(),
+        clientEmail: clientEmail.trim(),
+        siteLanguage,
+      });
 
-    const bodyLines = isRtl
-      ? [
-          "مرحباً مصطفى،",
-          "",
-          "تفاصيل طلب الحجز والمشروع:",
-          `- الاسم: ${name.trim()}`,
-          `- رقم الواتساب: ${fullWhatsapp}`,
-          `- نوع المشروع / الخدمة: ${serviceLabel}`,
-          `- الميزانية التقريبية: ${budgetLabel}`,
-          `- اليوم والوقت: ${formattedDate} (${selectedDate}) - ${timeLabel} بتوقيت القاهرة (Africa/Cairo)`,
-          ...(clientEmail.trim()
-            ? [`- البريد الإلكتروني للعميل: ${clientEmail.trim()}`]
-            : []),
-          ...(projectDescription.trim()
-            ? ["", "- وصف المشروع:", projectDescription.trim()]
-            : []),
-        ]
-      : [
-          "Hello Mustafa,",
-          "",
-          "New booking & project details:",
-          `- Name: ${name.trim()}`,
-          `- WhatsApp Number: ${fullWhatsapp}`,
-          `- Project / Service Type: ${serviceLabel}`,
-          `- Approximate Budget: ${budgetLabel}`,
-          `- Day & Time: ${formattedDate} (${selectedDate}) - ${timeLabel} (Africa/Cairo time)`,
-          ...(clientEmail.trim() ? [`- Client Email: ${clientEmail.trim()}`] : []),
-          ...(projectDescription.trim()
-            ? ["", "- Project Description:", projectDescription.trim()]
-            : []),
-        ];
+      const nextGuard = recordBookingAttempt(guardState, phoneKey, emailKey, nowMs);
+      setGuardState(nextGuard);
+      try {
+        window.localStorage.setItem(
+          ANTI_BOT_STORAGE_KEY,
+          JSON.stringify(nextGuard)
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      if (nextGuard.attempts.length >= HUMAN_CHECK_THRESHOLD) {
+        setShowHumanCheck(true);
+      }
 
-    const recipient = (config.studioEmail || "").trim() || FALLBACK_STUDIO_EMAIL;
-    const mailtoUrl = buildBookingMailtoUrl({
-      recipient,
-      subject,
-      bodyLines,
-    });
-
-    setLastMailtoUrl(mailtoUrl);
-    window.location.href = mailtoUrl;
+      setName("");
+      setClientEmail("");
+      setWhatsappNumber("");
+      setServiceType("");
+      setBudget("");
+      setSelectedDate("");
+      setSelectedTime("");
+      setProjectDescription("");
+      setHumanChecked(false);
+      setChallengeInput("");
+      setHoneypot("");
+      formMountedAtRef.current = Date.now();
+      setSubmitSuccess(true);
+    } catch {
+      setError(
+        isRtl
+          ? "تعذر إرسال الطلب حالياً. تحقق من اتصال الإنترنت وحاول مرة أخرى، بياناتك ما زالت محفوظة."
+          : "Unable to send your request right now. Please check your connection and try again — your entered details have been kept."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const content = (
@@ -522,8 +522,8 @@ export function HomeBookingSection({
               </h2>
               <p className="font-body-active text-base text-brand-white/75">
                 {isRtl
-                  ? "اختر الخدمة والميزانية التقريبية والوقت المناسب لك بتوقيت القاهرة، وسيتجهّز بريدك الإلكتروني بكل التفاصيل للإرسال مباشرة."
-                  : "Fill in your project details and pick an available slot in Africa/Cairo time. Your email app will open prefilled and ready to send."}
+                  ? "اختر الخدمة والميزانية التقريبية والوقت المناسب لك بتوقيت القاهرة، ثم أرسل الطلب ليصلنا مباشرة."
+                  : "Fill in your project details and pick an available slot in Africa/Cairo time, then send your request directly."}
               </p>
             </div>
 
@@ -581,23 +581,14 @@ export function HomeBookingSection({
               </div>
             )}
 
-            {lastMailtoUrl && !error && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-electric/50 bg-brand-electric/15 px-4 py-3 text-sm text-brand-white">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-sky" />
-                  <span>
-                    {isRtl
-                      ? "تم تجهيز الرسالة في تطبيق البريد الإلكتروني. اضغط إرسال داخل التطبيق لإتمام الحجز."
-                      : "Your email app has been opened with your booking details. Press Send to complete."}
-                  </span>
-                </div>
-                <a
-                  href={lastMailtoUrl}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-electric px-3.5 py-1.5 text-xs font-semibold text-brand-white hover:bg-brand-orange"
-                >
-                  <Mail className="h-3.5 w-3.5" />
-                  <span>{isRtl ? "فتح البريد مجدداً" : "Open Email Again"}</span>
-                </a>
+            {submitSuccess && !error && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-brand-electric/50 bg-brand-electric/15 px-4 py-3 text-sm text-brand-white">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-sky" />
+                <span>
+                  {isRtl
+                    ? "تم إرسال طلبك بنجاح! سنراجع تفاصيل مشروعك والموعد المطلوب ونتواصل معك لتأكيد الحجز."
+                    : "Your request has been sent successfully! We will review your project details and requested time and reach out to confirm."}
+                </span>
               </div>
             )}
 
@@ -975,41 +966,31 @@ export function HomeBookingSection({
 
             <p className="rounded-xl border border-brand-white/10 bg-brand-white/[0.03] px-4 py-2.5 text-xs text-brand-white/75">
               {isRtl
-                ? "ملاحظة: لا يُعد الموعد مؤكداً إلا بعد رد الاستوديو على رسالتك."
-                : "Note: Your appointment is confirmed only after the studio replies to your email."}
+                ? "ملاحظة: لا يُعد الموعد مؤكداً إلا بعد تواصل الاستوديو معك وتأكيد الموعد."
+                : "Note: Your appointment is confirmed only after the studio replies to confirm your request."}
             </p>
 
             <button
               type="submit"
+              disabled={isSubmitting}
               data-cursor="open"
-              className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-brand-orange px-8 py-4 text-sm font-semibold text-brand-white transition-colors hover:bg-brand-electric"
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-brand-orange px-8 py-4 text-sm font-semibold text-brand-white transition-colors hover:bg-brand-electric disabled:cursor-not-allowed disabled:opacity-65"
             >
-              <Send className="h-4 w-4" />
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
               <span>
-                {isRtl
-                  ? "تأكيد الموعد وفتح البريد للإرسال"
-                  : "Confirm Booking & Open Email"}
+                {isSubmitting
+                  ? isRtl
+                    ? "جارٍ إرسال الطلب..."
+                    : "Sending Request..."
+                  : isRtl
+                    ? "إرسال الطلب وتأكيد الموعد"
+                    : "Send Booking Request"}
               </span>
             </button>
-
-            {lastMailtoUrl && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-electric/45 bg-brand-electric/10 px-4 py-3 text-xs text-brand-white">
-                <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-sky" />
-                  <span>
-                    {isRtl
-                      ? "إذا لم يفتح تطبيق البريد تلقائياً، اضغط لفتحه:"
-                      : "If your email app did not open automatically:"}
-                  </span>
-                </span>
-                <a
-                  href={lastMailtoUrl}
-                  className="font-semibold text-brand-sky underline hover:text-brand-orange"
-                >
-                  {isRtl ? "فتح رسالة البريد" : "Open Email Draft"}
-                </a>
-              </div>
-            )}
       </form>
     </div>
   );

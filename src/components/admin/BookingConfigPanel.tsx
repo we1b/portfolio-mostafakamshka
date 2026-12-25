@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  AlertTriangle,
   Calendar,
+  CheckCircle2,
   Clock,
+  FileSpreadsheet,
   Lock,
-  Mail,
   Plus,
   RotateCcw,
   Save,
@@ -17,11 +19,17 @@ import {
   DEFAULT_24H_WEEKLY_SCHEDULE,
   formatSlotLabel,
 } from "@/lib/booking/availability";
+import {
+  DEFAULT_GOOGLE_FORM_CONFIG,
+  isGoogleFormBookingConfigured,
+  isValidGoogleFormResponseUrl,
+} from "@/lib/booking/google-forms";
 import { FieldHelp, useAdminLang } from "./AdminLangContext";
 import { cn } from "@/lib/utils";
 import type {
   CmsBookingConfig,
   CmsDateException,
+  CmsGoogleFormConfig,
   CmsWeekdayKey,
 } from "@/types/cms";
 
@@ -43,6 +51,7 @@ const DEFAULT_BOOKING_CONFIG: CmsBookingConfig = {
   dateExceptions: [],
   blockedDates: [],
   blockedTimeSlots: [],
+  googleForm: { ...DEFAULT_GOOGLE_FORM_CONFIG },
 };
 
 function addDaysToIso(isoDate: string, days: number): string {
@@ -81,6 +90,10 @@ export function BookingConfigPanel({
     dateExceptions: initialConfig?.dateExceptions || [],
     blockedDates: initialConfig?.blockedDates || [],
     blockedTimeSlots: initialConfig?.blockedTimeSlots || [],
+    googleForm: {
+      ...DEFAULT_GOOGLE_FORM_CONFIG,
+      ...(initialConfig?.googleForm || {}),
+    },
   }));
 
   useEffect(() => {
@@ -96,8 +109,30 @@ export function BookingConfigPanel({
       dateExceptions: initialConfig.dateExceptions || [],
       blockedDates: initialConfig.blockedDates || [],
       blockedTimeSlots: initialConfig.blockedTimeSlots || [],
+      googleForm: {
+        ...DEFAULT_GOOGLE_FORM_CONFIG,
+        ...(initialConfig.googleForm || {}),
+      },
     });
   }, [initialConfig]);
+
+  const googleForm: CmsGoogleFormConfig = config.googleForm || DEFAULT_GOOGLE_FORM_CONFIG;
+
+  const updateGoogleForm = (patch: Partial<CmsGoogleFormConfig>) => {
+    setConfig((prev) => ({
+      ...prev,
+      googleForm: {
+        ...DEFAULT_GOOGLE_FORM_CONFIG,
+        ...(prev.googleForm || {}),
+        ...patch,
+      },
+    }));
+  };
+
+  const isFormUrlInvalid =
+    Boolean(googleForm.formResponseUrl.trim()) &&
+    !isValidGoogleFormResponseUrl(googleForm.formResponseUrl);
+  const isGoogleFormReady = isGoogleFormBookingConfigured(googleForm);
 
   const slotDuration: 30 | 60 =
     config.slotDurationMinutes === 60 ? 60 : 30;
@@ -274,28 +309,8 @@ export function BookingConfigPanel({
         </div>
       </div>
 
-      {/* Studio Email, Slot Length & Global Open/Close */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-brand-sky uppercase">
-            <Mail className="h-4 w-4 text-brand-orange" />
-            <span>{t("Studio Recipient Email", "البريد المستلم للحجوزات")}</span>
-          </div>
-          <FieldHelp
-            en="Prefills the visitor's email app when they submit the booking form."
-            ar="البريد الذي يُملأ تلقائياً في تطبيق البريد عند إرسال العميل لنموذج الحجز."
-          />
-          <input
-            type="email"
-            value={config.studioEmail}
-            onChange={(e) =>
-              setConfig((p) => ({ ...p, studioEmail: e.target.value }))
-            }
-            placeholder={t("studio@yourdomain.com", "studio@yourdomain.com")}
-            className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-4 py-2.5 text-sm text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
-          />
-        </div>
-
+      {/* Slot Length & Global Open/Close */}
+      <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-bold text-brand-sky uppercase">
             <Clock className="h-4 w-4 text-brand-orange" />
@@ -371,6 +386,263 @@ export function BookingConfigPanel({
               </>
             )}
           </button>
+        </div>
+      </div>
+
+      {/* Google Forms Submission Integration */}
+      <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-bold text-brand-sky uppercase">
+              <FileSpreadsheet className="h-4 w-4 text-brand-orange" />
+              <span>
+                {t(
+                  "Google Forms Direct Submission Settings",
+                  "إعدادات الإرسال المباشر إلى نماذج جوجل (Google Forms)"
+                )}
+              </span>
+            </div>
+            <FieldHelp
+              en="When a visitor clicks Send on the Contact form, all answers are submitted directly to your Google Form and saved in its linked Google Sheet without opening any email app."
+              ar="عند ضغط الزائر على إرسال في صفحة التواصل، تُرسل كل البيانات مباشرة إلى نموذج جوجل وتُحفظ في جدول Google Sheet المرتبط به دون فتح أي تطبيق بريد."
+            />
+          </div>
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold",
+              isGoogleFormReady
+                ? "border-brand-electric/50 bg-brand-electric/15 text-brand-sky"
+                : "border-brand-orange/45 bg-brand-orange/15 text-brand-orange"
+            )}
+          >
+            {isGoogleFormReady ? (
+              <>
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>{t("Google Form Connected", "النموذج مربوط وجاهز")}</span>
+              </>
+            ) : (
+              <>
+                <AlertTriangle className="h-3.5 w-3.5" />
+                <span>{t("Needs Configuration", "يحتاج استكمال الإعداد")}</span>
+              </>
+            )}
+          </span>
+        </div>
+
+        {/* 1. Google Form Response URL */}
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-brand-sky">
+            {t(
+              "1. Google Form Response URL (/formResponse) *",
+              "١. رابط استقبال الردود في نموذج جوجل (/formResponse) *"
+            )}
+          </label>
+          <FieldHelp
+            en="Open your Google Form, copy the public link ending in /viewform, and change /viewform to /formResponse (for example: https://docs.google.com/forms/d/e/.../formResponse)."
+            ar="افتح نموذج جوجل وانسخ الرابط العام ثم استبدل /viewform في نهايته بـ /formResponse (مثال: https://docs.google.com/forms/d/e/.../formResponse)."
+          />
+          <input
+            type="url"
+            dir="ltr"
+            value={googleForm.formResponseUrl}
+            onChange={(e) => updateGoogleForm({ formResponseUrl: e.target.value })}
+            placeholder="https://docs.google.com/forms/d/e/.../formResponse"
+            className={cn(
+              "w-full rounded-xl border bg-brand-charcoal px-4 py-2.5 text-sm text-brand-white placeholder:text-brand-white/35 focus:outline-none",
+              isFormUrlInvalid
+                ? "border-brand-orange focus:border-brand-orange"
+                : "border-brand-white/15 focus:border-brand-electric"
+            )}
+          />
+          {isFormUrlInvalid && (
+            <p className="text-[11px] font-semibold text-brand-orange">
+              {t(
+                "The URL must be a valid web link ending in /formResponse.",
+                "يجب أن يكون الرابط صحيحاً وينتهي بـ /formResponse."
+              )}
+            </p>
+          )}
+        </div>
+
+        {/* 2–9. Entry IDs Grid */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-brand-white">
+              {t(
+                "2. Entry ID — Full Name *",
+                "٢. معرّف الحقل (Entry ID) — الاسم الكامل *"
+              )}
+            </label>
+            <FieldHelp
+              en="Google Form field ID that stores the visitor's full name (e.g. entry.123456789). Required."
+              ar="معرّف سؤال الاسم الكامل داخل نموذج جوجل (مثال: entry.123456789). حقل مطلوب."
+            />
+            <input
+              type="text"
+              dir="ltr"
+              value={googleForm.entryFullName}
+              onChange={(e) => updateGoogleForm({ entryFullName: e.target.value })}
+              placeholder="entry.123456789"
+              className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-brand-white">
+              {t(
+                "3. Entry ID — WhatsApp Number *",
+                "٣. معرّف الحقل (Entry ID) — رقم الواتساب *"
+              )}
+            </label>
+            <FieldHelp
+              en="Google Form field ID for the full WhatsApp number including country code (e.g. entry.234567890). Required."
+              ar="معرّف سؤال رقم الواتساب بالكامل مع كود الدولة (مثال: entry.234567890). حقل مطلوب."
+            />
+            <input
+              type="text"
+              dir="ltr"
+              value={googleForm.entryWhatsapp}
+              onChange={(e) => updateGoogleForm({ entryWhatsapp: e.target.value })}
+              placeholder="entry.234567890"
+              className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-brand-white">
+              {t(
+                "4. Entry ID — Project / Service Type *",
+                "٤. معرّف الحقل (Entry ID) — نوع المشروع / الخدمة *"
+              )}
+            </label>
+            <FieldHelp
+              en="Google Form field ID for the chosen project/service type. Use a Short Answer field in Google Forms so Arabic & English values are always recorded. Required."
+              ar="معرّف سؤال نوع المشروع أو الخدمة. يُفضّل اختيار نوع إجابة قصيرة (Short Answer) في جوجل ليقبل القيم العربية والإنجليزية دائماً. حقل مطلوب."
+            />
+            <input
+              type="text"
+              dir="ltr"
+              value={googleForm.entryServiceType}
+              onChange={(e) =>
+                updateGoogleForm({ entryServiceType: e.target.value })
+              }
+              placeholder="entry.345678901"
+              className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-brand-white">
+              {t(
+                "5. Entry ID — Approximate Budget *",
+                "٥. معرّف الحقل (Entry ID) — الميزانية التقريبية *"
+              )}
+            </label>
+            <FieldHelp
+              en="Google Form field ID for the mandatory approximate budget range. Short Answer field recommended. Required."
+              ar="معرّف سؤال الميزانية التقريبية الإلزامية. يُفضّل نوع إجابة قصيرة (Short Answer). حقل مطلوب."
+            />
+            <input
+              type="text"
+              dir="ltr"
+              value={googleForm.entryBudget}
+              onChange={(e) => updateGoogleForm({ entryBudget: e.target.value })}
+              placeholder="entry.456789012"
+              className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-brand-white">
+              {t(
+                "6. Entry ID — Requested Day & Time (Africa/Cairo) *",
+                "٦. معرّف الحقل (Entry ID) — اليوم والوقت بتوقيت القاهرة *"
+              )}
+            </label>
+            <FieldHelp
+              en="Google Form field ID that receives the selected date, time, and Africa/Cairo timezone text. Short Answer field recommended. Required."
+              ar="معرّف الحقل الذي يستقبل اليوم والتاريخ والوقت ونص توقيت القاهرة Africa/Cairo. يُفضّل نوع إجابة قصيرة (Short Answer). حقل مطلوب."
+            />
+            <input
+              type="text"
+              dir="ltr"
+              value={googleForm.entryDayAndTime}
+              onChange={(e) =>
+                updateGoogleForm({ entryDayAndTime: e.target.value })
+              }
+              placeholder="entry.567890123"
+              className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-brand-white">
+              {t(
+                "7. Entry ID — Project Description",
+                "٧. معرّف الحقل (Entry ID) — وصف المشروع"
+              )}
+            </label>
+            <FieldHelp
+              en="Google Form field ID for the visitor's optional project description or notes (Paragraph field recommended)."
+              ar="معرّف حقل وصف المشروع وملاحظات العميل الاختياري (يُفضّل نوع فقرة Paragraph)."
+            />
+            <input
+              type="text"
+              dir="ltr"
+              value={googleForm.entryDescription}
+              onChange={(e) =>
+                updateGoogleForm({ entryDescription: e.target.value })
+              }
+              placeholder="entry.678901234"
+              className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-brand-white">
+              {t(
+                "8. Entry ID — Client Email",
+                "٨. معرّف الحقل (Entry ID) — البريد الإلكتروني للعميل"
+              )}
+            </label>
+            <FieldHelp
+              en="Google Form field ID for the visitor's optional email address."
+              ar="معرّف حقل البريد الإلكتروني الاختياري الخاص بالعميل."
+            />
+            <input
+              type="text"
+              dir="ltr"
+              value={googleForm.entryClientEmail}
+              onChange={(e) =>
+                updateGoogleForm({ entryClientEmail: e.target.value })
+              }
+              placeholder="entry.789012345"
+              className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-brand-white">
+              {t(
+                "9. Entry ID — Site Language",
+                "٩. معرّف الحقل (Entry ID) — لغة الموقع"
+              )}
+            </label>
+            <FieldHelp
+              en="Google Form field ID that records which site language the visitor submitted from (Arabic (ar) or English (en))."
+              ar="معرّف الحقل الذي يسجّل لغة الموقع التي أرسل منها الزائر (Arabic (ar) أو English (en))."
+            />
+            <input
+              type="text"
+              dir="ltr"
+              value={googleForm.entrySiteLanguage}
+              onChange={(e) =>
+                updateGoogleForm({ entrySiteLanguage: e.target.value })
+              }
+              placeholder="entry.890123456"
+              className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
+            />
+          </div>
         </div>
       </div>
 
