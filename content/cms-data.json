@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T20:32:33.023Z",
+  "updatedAt": "2026-12-25T20:33:19.366Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -986,6 +986,12 @@
     }
   ],
   "activity": [
+    {
+      "id": "a80367ee-53c8-42aa-94f8-e434b22e7cc7",
+      "action": "Published to GitHub",
+      "detail": "cms: update stacked cards",
+      "createdAt": "2026-12-25T20:33:19.366Z"
+    },
     {
       "id": "199dd6e2-4f78-407a-8977-39f149e721b9",
       "action": "Published to GitHub",
