@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T20:33:19.366Z",
+  "updatedAt": "2026-12-25T20:38:07.135Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -987,6 +987,12 @@
   ],
   "activity": [
     {
+      "id": "dace960b-acf7-4d27-98be-000c27265896",
+      "action": "Published to GitHub",
+      "detail": "cms: update stacked cards",
+      "createdAt": "2026-12-25T20:38:07.135Z"
+    },
+    {
       "id": "a80367ee-53c8-42aa-94f8-e434b22e7cc7",
       "action": "Published to GitHub",
       "detail": "cms: update stacked cards",
@@ -1137,39 +1143,5 @@
       "createdAt": "2026-12-22T21:18:50.315Z"
     }
   ],
-  "stackedCards": [
-    {
-      "id": "stack-1798230671383",
-      "imageUrl": "/uploads/projects/untitled-1-09369.webp",
-      "titleEn": "Featured Project",
-      "titleAr": "مشروع مختار",
-      "subtitleEn": "Brand Identity",
-      "subtitleAr": "هوية بصرية",
-      "href": "/work",
-      "visible": true,
-      "sortOrder": 0
-    },
-    {
-      "id": "stack-1798230715295",
-      "imageUrl": "/uploads/projects/untitled-1-copy-20921.webp",
-      "titleEn": "Featured Project",
-      "titleAr": "مشروع مختار",
-      "subtitleEn": "Brand Identity",
-      "subtitleAr": "هوية بصرية",
-      "href": "/work",
-      "visible": true,
-      "sortOrder": 1
-    },
-    {
-      "id": "stack-1798230723391",
-      "imageUrl": "/uploads/projects/untitled-1-copy-1--34025.webp",
-      "titleEn": "Featured Project",
-      "titleAr": "مشروع مختار",
-      "subtitleEn": "Brand Identity",
-      "subtitleAr": "هوية بصرية",
-      "href": "/work",
-      "visible": true,
-      "sortOrder": 2
-    }
-  ]
+  "stackedCards": []
 }
