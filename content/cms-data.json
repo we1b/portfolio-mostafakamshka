@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T19:26:17.735Z",
+  "updatedAt": "2026-12-25T19:40:36.972Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -934,6 +934,12 @@
     }
   ],
   "activity": [
+    {
+      "id": "40cb4cf0-a1d9-4847-8b38-52ebb72c6f08",
+      "action": "Published to GitHub",
+      "detail": "cms: update booking availability and studio email",
+      "createdAt": "2026-12-25T19:40:36.972Z"
+    },
     {
       "id": "bf5d332b-8170-424e-a794-78c8ba74a59a",
       "action": "Published to GitHub",
