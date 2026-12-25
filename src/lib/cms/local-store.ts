@@ -7,6 +7,7 @@ import heroAssets from "@/data/hero-assets.json";
 import { DEFAULT_HERO_EXPERIENCE } from "@/data/default-hero-config";
 import type {
   CmsActivityEntry,
+  CmsBookingConfig,
   CmsCategory,
   CmsGlobalSettings,
   CmsMediaItem,
@@ -931,6 +932,7 @@ function normalizeAndMigrateStore(raw: any): CmsStoreData {
         servicesEn: Array.isArray(p.servicesEn) ? p.servicesEn : [],
         servicesAr: Array.isArray(p.servicesAr) ? p.servicesAr : [],
         coverImageUrl: p.coverImageUrl || "",
+        behanceUrl: p.behanceUrl || "",
         blocks: Array.isArray(p.blocks) ? p.blocks : [],
         seoTitleEn: p.seoTitleEn || "",
         seoTitleAr: p.seoTitleAr || "",
@@ -967,10 +969,38 @@ function normalizeAndMigrateStore(raw: any): CmsStoreData {
       }
     : defaults.heroConfig;
 
+  const bookingConfig: CmsBookingConfig = {
+    studioEmail:
+      typeof raw.bookingConfig?.studioEmail === "string"
+        ? raw.bookingConfig.studioEmail.trim()
+        : "",
+    bookingClosed: Boolean(raw.bookingConfig?.bookingClosed),
+    slotDurationMinutes:
+      raw.bookingConfig?.slotDurationMinutes === 60 ? 60 : 30,
+    ...(raw.bookingConfig?.weeklySchedule
+      ? { weeklySchedule: raw.bookingConfig.weeklySchedule }
+      : {}),
+    dateExceptions: Array.isArray(raw.bookingConfig?.dateExceptions)
+      ? raw.bookingConfig.dateExceptions
+      : [],
+    blockedDates: Array.isArray(raw.bookingConfig?.blockedDates)
+      ? raw.bookingConfig.blockedDates
+      : [],
+    blockedTimeSlots: Array.isArray(raw.bookingConfig?.blockedTimeSlots)
+      ? raw.bookingConfig.blockedTimeSlots
+      : [],
+  };
+
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     updatedAt: raw.updatedAt || defaults.updatedAt,
     globalSettings,
+    bookingConfig,
+    ...(Array.isArray(raw.designs) ? { designs: raw.designs } : {}),
+    ...(Array.isArray(raw.stackedCards)
+      ? { stackedCards: raw.stackedCards }
+      : {}),
+    ...(Array.isArray(raw.mentors) ? { mentors: raw.mentors } : {}),
     pages,
     heroConfig,
     categories: migratedCategories,

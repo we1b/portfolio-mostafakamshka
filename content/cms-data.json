@@ -140,7 +140,7 @@
     "darkLogoUrl": "/uploads/site/--02-40875.webp"
   },
   "bookingConfig": {
-    "studioEmail": "portfolio@mostafakamshka.online",
+    "studioEmail": "test-studio@example.com",
     "bookingClosed": false,
     "slotDurationMinutes": 30,
     "weeklySchedule": {
@@ -180,7 +180,15 @@
         "end": "24:00"
       }
     },
-    "dateExceptions": [],
+    "dateExceptions": [
+      {
+        "id": "test-closed-day",
+        "startDate": "2027-01-12",
+        "endDate": "2027-01-12",
+        "mode": "CLOSED",
+        "label": "Test Closed Day"
+      }
+    ],
     "blockedDates": [],
     "blockedTimeSlots": []
   },

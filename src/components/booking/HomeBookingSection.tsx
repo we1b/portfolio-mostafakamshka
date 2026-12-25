@@ -160,6 +160,21 @@ function SocialPlatformIcon({ platform }: { platform: string }) {
   return <Globe className="h-4 w-4" aria-hidden="true" />;
 }
 
+const FALLBACK_STUDIO_EMAIL = "portfolio@mostafakamshka.online";
+
+export function buildBookingMailtoUrl(opts: {
+  recipient: string;
+  subject: string;
+  bodyLines: string[];
+}): string {
+  const cleanRecipient = (opts.recipient || "").trim().replace(/[\s?#&]/g, "");
+  const finalTo = cleanRecipient || FALLBACK_STUDIO_EMAIL;
+  const bodyText = opts.bodyLines.join("\r\n");
+  return `mailto:${finalTo}?subject=${encodeURIComponent(
+    opts.subject
+  )}&body=${encodeURIComponent(bodyText)}`;
+}
+
 export function HomeBookingSection({
   locale,
   socialLinks,
@@ -443,45 +458,47 @@ export function HomeBookingSection({
     const fullWhatsapp = `${selectedCountry.dial} ${whatsappNumber.trim()}`;
 
     const subject = isRtl
-      ? `حجز موعد ومشروع جديد — ${name.trim()} (${selectedDate} | ${timeLabel} بتوقيت القاهرة Africa/Cairo)`
-      : `New Project Booking — ${name.trim()} (${selectedDate} | ${timeLabel} Africa/Cairo time)`;
+      ? `حجز موعد ومشروع جديد - ${name.trim()} (${selectedDate} | ${timeLabel} Africa/Cairo)`
+      : `New Project Booking - ${name.trim()} (${selectedDate} | ${timeLabel} Africa/Cairo time)`;
 
     const bodyLines = isRtl
       ? [
           "مرحباً مصطفى،",
           "",
           "تفاصيل طلب الحجز والمشروع:",
-          `• الاسم: ${name.trim()}`,
-          `• رقم الواتساب: ${fullWhatsapp}`,
-          `• نوع المشروع / الخدمة: ${serviceLabel}`,
-          `• الميزانية التقريبية: ${budgetLabel}`,
-          `• اليوم والوقت: ${formattedDate} (${selectedDate}) — ${timeLabel} بتوقيت القاهرة (Africa/Cairo time)`,
+          `- الاسم: ${name.trim()}`,
+          `- رقم الواتساب: ${fullWhatsapp}`,
+          `- نوع المشروع / الخدمة: ${serviceLabel}`,
+          `- الميزانية التقريبية: ${budgetLabel}`,
+          `- اليوم والوقت: ${formattedDate} (${selectedDate}) - ${timeLabel} بتوقيت القاهرة (Africa/Cairo)`,
           ...(clientEmail.trim()
-            ? [`• البريد الإلكتروني للعميل: ${clientEmail.trim()}`]
+            ? [`- البريد الإلكتروني للعميل: ${clientEmail.trim()}`]
             : []),
           ...(projectDescription.trim()
-            ? ["", "• وصف المشروع:", projectDescription.trim()]
+            ? ["", "- وصف المشروع:", projectDescription.trim()]
             : []),
         ]
       : [
           "Hello Mustafa,",
           "",
           "New booking & project details:",
-          `• Name: ${name.trim()}`,
-          `• WhatsApp Number: ${fullWhatsapp}`,
-          `• Project / Service Type: ${serviceLabel}`,
-          `• Approximate Budget: ${budgetLabel}`,
-          `• Day & Time: ${formattedDate} (${selectedDate}) — ${timeLabel} (Africa/Cairo time)`,
-          ...(clientEmail.trim() ? [`• Client Email: ${clientEmail.trim()}`] : []),
+          `- Name: ${name.trim()}`,
+          `- WhatsApp Number: ${fullWhatsapp}`,
+          `- Project / Service Type: ${serviceLabel}`,
+          `- Approximate Budget: ${budgetLabel}`,
+          `- Day & Time: ${formattedDate} (${selectedDate}) - ${timeLabel} (Africa/Cairo time)`,
+          ...(clientEmail.trim() ? [`- Client Email: ${clientEmail.trim()}`] : []),
           ...(projectDescription.trim()
-            ? ["", "• Project Description:", projectDescription.trim()]
+            ? ["", "- Project Description:", projectDescription.trim()]
             : []),
         ];
 
-    const recipient = (config.studioEmail || "").trim();
-    const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
+    const recipient = (config.studioEmail || "").trim() || FALLBACK_STUDIO_EMAIL;
+    const mailtoUrl = buildBookingMailtoUrl({
+      recipient,
+      subject,
+      bodyLines,
+    });
 
     setLastMailtoUrl(mailtoUrl);
     window.location.href = mailtoUrl;
@@ -974,6 +991,25 @@ export function HomeBookingSection({
                   : "Confirm Booking & Open Email"}
               </span>
             </button>
+
+            {lastMailtoUrl && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-electric/45 bg-brand-electric/10 px-4 py-3 text-xs text-brand-white">
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-sky" />
+                  <span>
+                    {isRtl
+                      ? "إذا لم يفتح تطبيق البريد تلقائياً، اضغط لفتحه:"
+                      : "If your email app did not open automatically:"}
+                  </span>
+                </span>
+                <a
+                  href={lastMailtoUrl}
+                  className="font-semibold text-brand-sky underline hover:text-brand-orange"
+                >
+                  {isRtl ? "فتح رسالة البريد" : "Open Email Draft"}
+                </a>
+              </div>
+            )}
       </form>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
   Clock,
@@ -82,6 +82,22 @@ export function BookingConfigPanel({
     blockedDates: initialConfig?.blockedDates || [],
     blockedTimeSlots: initialConfig?.blockedTimeSlots || [],
   }));
+
+  useEffect(() => {
+    if (!initialConfig) return;
+    setConfig({
+      ...DEFAULT_BOOKING_CONFIG,
+      ...initialConfig,
+      slotDurationMinutes:
+        initialConfig.slotDurationMinutes === 60 ? 60 : 30,
+      weeklySchedule:
+        initialConfig.weeklySchedule ||
+        structuredClone(DEFAULT_24H_WEEKLY_SCHEDULE),
+      dateExceptions: initialConfig.dateExceptions || [],
+      blockedDates: initialConfig.blockedDates || [],
+      blockedTimeSlots: initialConfig.blockedTimeSlots || [],
+    });
+  }, [initialConfig]);
 
   const slotDuration: 30 | 60 =
     config.slotDurationMinutes === 60 ? 60 : 30;
