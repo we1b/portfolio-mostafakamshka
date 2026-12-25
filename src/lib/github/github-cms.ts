@@ -43,6 +43,7 @@ async function ghFetch(
 ): Promise<Response> {
   return fetch(`https://api.github.com${path}`, {
     ...init,
+    cache: "no-store",
     headers: {
       Accept: "application/vnd.github+json",
       Authorization: `Bearer ${token}`,
@@ -50,6 +51,23 @@ async function ghFetch(
       ...(init.headers || {}),
     },
   });
+}
+
+function appendCacheBuster(path: string): string {
+  const sep = path.includes("?") ? "&" : "?";
+  return `${path}${sep}_t=${Date.now()}`;
+}
+
+function isShaMismatch(status: number, message: string): boolean {
+  return (
+    status === 409 ||
+    (status === 422 && /does not match/i.test(message)) ||
+    /does not match/i.test(message)
+  );
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export async function verifyGitHubToken(token: string): Promise<{
@@ -62,7 +80,8 @@ export async function verifyGitHubToken(token: string): Promise<{
     if (!userRes.ok) {
       return {
         ok: false,
-        error: "Invalid or expired GitHub token. Please check your Fine-Grained PAT.",
+        error:
+          "Invalid or expired GitHub token. Please check your Fine-Grained PAT.",
       };
     }
     const user = (await userRes.json()) as { login?: string };
@@ -115,16 +134,35 @@ function fromBase64Utf8(b64: string): string {
   return new TextDecoder().decode(bytes);
 }
 
+export async function fetchLatestFileSha(
+  token: string,
+  repoPath: string
+): Promise<string | undefined> {
+  const res = await ghFetch(
+    appendCacheBuster(
+      `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${repoPath}?ref=${GITHUB_BRANCH}`
+    ),
+    token
+  );
+  if (!res.ok) return undefined;
+  const data = (await res.json()) as { sha?: string };
+  return data.sha;
+}
+
 export async function readCmsFromGitHub(token: string): Promise<{
   store: CmsStoreData;
   sha: string;
 }> {
   const res = await ghFetch(
-    `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${CMS_FILE_PATH}?ref=${GITHUB_BRANCH}`,
+    appendCacheBuster(
+      `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${CMS_FILE_PATH}?ref=${GITHUB_BRANCH}`
+    ),
     token
   );
   if (!res.ok) {
-    throw new Error(`Failed to read ${CMS_FILE_PATH} from GitHub (${res.status})`);
+    throw new Error(
+      `Failed to read ${CMS_FILE_PATH} from GitHub (${res.status})`
+    );
   }
   const data = (await res.json()) as { content: string; sha: string };
   const jsonText = fromBase64Utf8(data.content);
@@ -134,52 +172,65 @@ export async function readCmsFromGitHub(token: string): Promise<{
   };
 }
 
+/**
+ * Commits content/cms-data.json to GitHub.
+ * - Always fetches a fresh uncached SHA before PUT.
+ * - If GitHub returns a SHA mismatch ("does not match <sha>" / 409),
+ *   waits briefly, refetches the latest SHA, and retries ONCE preserving all edits.
+ */
 export async function commitCmsToGitHub(
   token: string,
   store: CmsStoreData,
   commitMessage: string,
   isDraftOnly: boolean
-): Promise<{ commitSha: string; message: string }> {
-  // Fetch latest SHA to prevent conflicts
-  let currentSha: string | undefined;
-  const headRes = await ghFetch(
-    `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${CMS_FILE_PATH}?ref=${GITHUB_BRANCH}`,
-    token
-  );
-  if (headRes.ok) {
-    const headData = (await headRes.json()) as { sha: string };
-    currentSha = headData.sha;
-  }
+): Promise<{ commitSha: string; message: string; retried: boolean }> {
+  const finalMsg = isDraftOnly ? `${commitMessage} [skip ci]` : commitMessage;
+  const contentB64 = toBase64Utf8(JSON.stringify(store, null, 2));
 
-  const finalMsg = isDraftOnly
-    ? `${commitMessage} [skip ci]`
-    : commitMessage;
-
-  const res = await ghFetch(
-    `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${CMS_FILE_PATH}`,
-    token,
-    {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: finalMsg,
-        content: toBase64Utf8(JSON.stringify(store, null, 2)),
-        branch: GITHUB_BRANCH,
-        ...(currentSha ? { sha: currentSha } : {}),
-      }),
+  const attemptPut = async (sha?: string) => {
+    const res = await ghFetch(
+      `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${CMS_FILE_PATH}`,
+      token,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: finalMsg,
+          content: contentB64,
+          branch: GITHUB_BRANCH,
+          ...(sha ? { sha } : {}),
+        }),
+      }
+    );
+    if (res.ok) {
+      const result = (await res.json()) as { commit?: { sha?: string } };
+      return { ok: true as const, commitSha: result.commit?.sha || "" };
     }
-  );
-
-  if (!res.ok) {
     const err = (await res.json().catch(() => ({}))) as { message?: string };
-    throw new Error(err.message || `GitHub commit failed (${res.status})`);
+    return {
+      ok: false as const,
+      status: res.status,
+      message: err.message || `GitHub commit failed (${res.status})`,
+    };
+  };
+
+  const initialSha = await fetchLatestFileSha(token, CMS_FILE_PATH);
+  const first = await attemptPut(initialSha);
+  if (first.ok) {
+    return { commitSha: first.commitSha, message: finalMsg, retried: false };
   }
 
-  const result = (await res.json()) as { commit?: { sha?: string } };
-  return {
-    commitSha: result.commit?.sha || "",
-    message: finalMsg,
-  };
+  if (isShaMismatch(first.status, first.message)) {
+    await sleep(350);
+    const freshSha = await fetchLatestFileSha(token, CMS_FILE_PATH);
+    const second = await attemptPut(freshSha);
+    if (second.ok) {
+      return { commitSha: second.commitSha, message: finalMsg, retried: true };
+    }
+    throw new Error(second.message);
+  }
+
+  throw new Error(first.message);
 }
 
 export async function optimizeImageInBrowser(file: File): Promise<{
@@ -252,48 +303,63 @@ export async function uploadImageToGitHub(
   base64Content: string,
   commitMessage: string
 ): Promise<{ url: string; sha: string }> {
-  // Check if file already exists to get sha for replacement
-  let existingSha: string | undefined;
-  const checkRes = await ghFetch(
-    `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${repoPath}?ref=${GITHUB_BRANCH}`,
-    token
-  );
-  if (checkRes.ok) {
-    const existing = (await checkRes.json()) as { sha?: string };
-    existingSha = existing.sha;
-  }
-
-  const res = await ghFetch(
-    `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${repoPath}`,
-    token,
-    {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: `${commitMessage} [skip ci]`,
-        content: base64Content,
-        branch: GITHUB_BRANCH,
-        ...(existingSha ? { sha: existingSha } : {}),
-      }),
+  const attemptPut = async (sha?: string) => {
+    const res = await ghFetch(
+      `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${repoPath}`,
+      token,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: `${commitMessage} [skip ci]`,
+          content: base64Content,
+          branch: GITHUB_BRANCH,
+          ...(sha ? { sha } : {}),
+        }),
+      }
+    );
+    if (res.ok) {
+      const data = (await res.json()) as { content?: { sha?: string } };
+      return {
+        ok: true as const,
+        url: `/${repoPath.replace(/^public\//, "")}`,
+        sha: data.content?.sha || "",
+      };
     }
-  );
-
-  if (!res.ok) {
     const err = (await res.json().catch(() => ({}))) as { message?: string };
-    throw new Error(err.message || `Failed to upload ${repoPath}`);
+    return {
+      ok: false as const,
+      status: res.status,
+      message: err.message || `Failed to upload ${repoPath}`,
+    };
+  };
+
+  const existingSha = await fetchLatestFileSha(token, repoPath);
+  const first = await attemptPut(existingSha);
+  if (first.ok) {
+    return { url: first.url, sha: first.sha };
   }
 
-  const data = (await res.json()) as { content?: { sha?: string } };
-  // Public URL relative to site root (served from GitHub Pages out/uploads/...)
-  const publicUrl = `/${repoPath.replace(/^public\//, "")}`;
-  return { url: publicUrl, sha: data.content?.sha || "" };
+  if (isShaMismatch(first.status, first.message)) {
+    await sleep(300);
+    const freshSha = await fetchLatestFileSha(token, repoPath);
+    const second = await attemptPut(freshSha);
+    if (second.ok) {
+      return { url: second.url, sha: second.sha };
+    }
+    throw new Error(second.message);
+  }
+
+  throw new Error(first.message);
 }
 
 export async function fetchLatestWorkflowRuns(
   token: string
 ): Promise<GitHubWorkflowRun[]> {
   const res = await ghFetch(
-    `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/runs?per_page=3`,
+    appendCacheBuster(
+      `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/runs?per_page=3`
+    ),
     token
   );
   if (!res.ok) return [];

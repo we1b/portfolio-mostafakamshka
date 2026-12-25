@@ -36,6 +36,11 @@ import { StackedCardsManagerPanel } from "./StackedCardsManagerPanel";
 import { MentorsManagerPanel } from "./MentorsManagerPanel";
 import { SeoManagerPanel } from "./SeoManagerPanel";
 import { InquiriesCrmPanel } from "./InquiriesCrmPanel";
+import {
+  BulkMediaQueue,
+  type BulkCommitResult,
+  type StagedMediaItem,
+} from "./BulkMediaQueue";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
 import {
   clearStoredGitHubToken,
@@ -231,12 +236,26 @@ function AdminStaticShellInner({
       if (isDraftOnly) {
         setNotice({
           type: "success",
-          message: `Draft saved to GitHub (${res.commitSha.slice(0, 7)}) without triggering a public build.`,
+          message: t(
+            `Draft saved to GitHub (${res.commitSha.slice(0, 7)}) — no rebuild triggered.${
+              res.retried ? " (Auto-retried after SHA refresh.)" : ""
+            }`,
+            `تم حفظ المسودة على GitHub (${res.commitSha.slice(0, 7)}) — بدون إعادة بناء الموقع.${
+              res.retried ? " (تمت إعادة المحاولة تلقائياً بعد تحديث SHA.)" : ""
+            }`
+          ),
         });
       } else {
         setNotice({
           type: "success",
-          message: `Committed to GitHub (${res.commitSha.slice(0, 7)}). GitHub Actions deployment triggered!`,
+          message: t(
+            `Published to GitHub (${res.commitSha.slice(0, 7)}). Build triggered — live site updates in ~2–4 minutes.${
+              res.retried ? " (Auto-retried after SHA refresh.)" : ""
+            }`,
+            `تم النشر على GitHub (${res.commitSha.slice(0, 7)}). بدأ البناء — سيظهر التعديل على الموقع خلال ~٢–٤ دقائق.${
+              res.retried ? " (تمت إعادة المحاولة تلقائياً بعد تحديث SHA.)" : ""
+            }`
+          ),
         });
         window.setTimeout(() => refreshWorkflowStatus(token), 2500);
       }
@@ -250,6 +269,99 @@ function AdminStaticShellInner({
             : "Failed to commit changes to GitHub.",
       });
       return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCommitBulkBatch = async (
+    items: StagedMediaItem[],
+    isDraftOnly: boolean,
+    onProgress: (index: number, total: number, filename: string) => void
+  ): Promise<BulkCommitResult> => {
+    if (!token || items.length === 0) {
+      return { succeeded: 0, failedIds: [], errors: {} };
+    }
+
+    setBusy(true);
+    setNotice(null);
+
+    const newMediaItems = [...store.media];
+    const failedIds: string[] = [];
+    const errors: Record<string, string> = {};
+    let succeeded = 0;
+
+    try {
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        const file = item.file;
+        onProgress(i + 1, items.length, file.name);
+
+        if (file.size > 25 * 1024 * 1024) {
+          failedIds.push(item.id);
+          errors[item.id] = t(
+            "File exceeds 25 MB limit.",
+            "حجم الملف يتجاوز ٢٥ ميجا."
+          );
+          continue;
+        }
+
+        try {
+          const opt = await optimizeImageInBrowser(file);
+          const cleanName =
+            file.name
+              .replace(/\.[^.]+$/, "")
+              .toLowerCase()
+              .replace(/[^a-z0-9-_]+/g, "-")
+              .slice(0, 40) || "artwork";
+          const uniqueName = `${cleanName}-${Date.now().toString().slice(-5)}-${i}.webp`;
+          const folder =
+            item.category === "project"
+              ? "public/uploads/projects"
+              : "public/uploads/site";
+          const repoPath = `${folder}/${uniqueName}`;
+
+          const uploaded = await uploadImageToGitHub(
+            token,
+            repoPath,
+            opt.base64,
+            `cms: upload ${uniqueName}`
+          );
+
+          newMediaItems.unshift({
+            id: crypto.randomUUID(),
+            filename: uniqueName,
+            url: uploaded.url,
+            mimeType: opt.mimeType,
+            width: opt.width,
+            height: opt.height,
+            bytes: opt.bytes,
+            altEn: item.title || file.name,
+            altAr: item.title || file.name,
+            category: item.category,
+            createdAt: new Date().toISOString(),
+          });
+          succeeded += 1;
+        } catch (err) {
+          failedIds.push(item.id);
+          errors[item.id] =
+            err instanceof Error ? err.message : t("Upload failed", "فشل الرفع");
+        }
+      }
+
+      if (succeeded > 0) {
+        const nextStore: CmsStoreData = {
+          ...store,
+          media: newMediaItems,
+        };
+        await persistStoreToGitHub(
+          nextStore,
+          `cms: bulk ${isDraftOnly ? "save draft" : "publish"} ${succeeded} image(s)`,
+          isDraftOnly
+        );
+      }
+
+      return { succeeded, failedIds, errors };
     } finally {
       setBusy(false);
     }
@@ -586,12 +698,12 @@ function AdminStaticShellInner({
               >
                 <GitCommit className="h-3.5 w-3.5 text-brand-orange" />
                 <span>
-                  Deploy:{" "}
+                  {t("Deploy: ", "النشر: ")}
                   {latestRun.status === "completed"
                     ? latestRun.conclusion === "success"
-                      ? "Live"
-                      : "Failed"
-                    : "Building..."}
+                      ? t("Live", "مباشر")
+                      : t("Failed", "فشل")
+                    : t("Building (~2–4 min)...", "جاري البناء (~٢–٤ دقائق)...")}
                 </span>
               </a>
             )}
@@ -620,7 +732,7 @@ function AdminStaticShellInner({
               className="inline-flex items-center gap-1.5 rounded-full border border-brand-orange/45 bg-brand-orange/15 px-3.5 py-2 text-xs font-semibold text-brand-orange hover:bg-brand-orange hover:text-brand-white"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Sign Out</span>
+              <span>{t("Sign Out", "تسجيل الخروج")}</span>
             </button>
           </div>
         </div>
@@ -1224,27 +1336,28 @@ function AdminStaticShellInner({
 
           {activeTab === "media" && (
             <div className="space-y-5">
-              <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-bold">
-                  Media Library ({store.media.length})
-                </h1>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand-electric px-4 py-2 text-xs font-semibold hover:bg-brand-orange">
-                  <Upload className="h-3.5 w-3.5" />
-                  <span>Upload Images</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={async (e) => {
-                      if (e.target.files?.length) {
-                        await handleUploadFiles(e.target.files, "general");
-                        e.target.value = "";
-                      }
-                    }}
-                  />
-                </label>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h1 className="text-2xl font-bold">
+                    {t(
+                      `Media Library (${store.media.length})`,
+                      `مكتبة الصور (${store.media.length})`
+                    )}
+                  </h1>
+                  <p className="mt-1 text-xs text-brand-white/65">
+                    {t(
+                      "Draft saves to GitHub without rebuilding. Publish triggers GitHub Actions (~2–4 min).",
+                      "الحفظ كمسودة يحفظ على GitHub بدون بناء. النشر يبدأ GitHub Actions (حوالي ٢–٤ دقائق)."
+                    )}
+                  </p>
+                </div>
               </div>
+
+              <BulkMediaQueue
+                busy={busy}
+                defaultCategory="general"
+                onCommitBatch={handleCommitBulkBatch}
+              />
 
               <div className="grid gap-4 sm:grid-cols-3">
                 {store.media.map((m) => (
