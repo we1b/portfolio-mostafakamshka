@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, GripVertical, Plus, Save, Trash2, Upload } from "lucide-react";
+import { FieldHelp, useAdminLang } from "./AdminLangContext";
 import type { CmsStackedCardItem } from "@/types/cms";
 
 export function StackedCardsManagerPanel({
@@ -18,6 +19,7 @@ export function StackedCardsManagerPanel({
   ) => Promise<string | null>;
   onSaveCards: (cards: CmsStackedCardItem[]) => Promise<void>;
 }) {
+  const { t } = useAdminLang();
   const [cards, setCards] = useState<CmsStackedCardItem[]>(
     [...(initialCards || [])].sort((a, b) => a.sortOrder - b.sortOrder)
   );
@@ -56,11 +58,15 @@ export function StackedCardsManagerPanel({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-            Hero & Showcase 3D Stack
+            {t("Hero & Showcase 3D Stack", "مجموعة البطاقات المتراكبة ثلاثية الأبعاد")}
           </p>
           <h1 className="mt-1 text-2xl font-bold">
-            Stacked Cards ({cards.length})
+            {t(`Stacked Cards (${cards.length})`, `البطاقات المتراكبة (${cards.length})`)}
           </h1>
+          <FieldHelp
+            en="Curate the interactive stacked cards on the home page. When empty, published projects are used automatically."
+            ar="رتّب البطاقات التفاعلية المتراكبة في الصفحة الرئيسية. عند تركها فارغة يستخدم الموقع المشاريع المنشورة تلقائياً."
+          />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -69,7 +75,7 @@ export function StackedCardsManagerPanel({
             className="inline-flex items-center gap-1.5 rounded-full bg-brand-electric px-4 py-2 text-xs font-semibold text-brand-white hover:bg-brand-orange"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add Card</span>
+            <span>{t("Add Card", "إضافة بطاقة")}</span>
           </button>
           <button
             type="button"
@@ -78,16 +84,17 @@ export function StackedCardsManagerPanel({
             className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
-            <span>Save & Publish Stacked Cards</span>
+            <span>{t("Save & Publish Stacked Cards", "حفظ ونشر البطاقات")}</span>
           </button>
         </div>
       </div>
 
       {cards.length === 0 ? (
         <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-10 text-center text-sm text-brand-white/65">
-          No custom stacked cards configured yet. When empty, the site falls
-          back to your published projects automatically. Click &ldquo;Add
-          Card&rdquo; to curate custom cards.
+          {t(
+            'No custom stacked cards configured yet. When empty, the site falls back to your published projects automatically. Click "Add Card" to curate custom cards.',
+            'لم يتم تخصيص بطاقات متراكبة بعد. عند تركها فارغة يعرض الموقع مشاريعك المنشورة تلقائياً. اضغط "إضافة بطاقة" للتخصيص.'
+          )}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -103,7 +110,7 @@ export function StackedCardsManagerPanel({
               <div className="flex items-center justify-between text-xs text-brand-white/60">
                 <span className="inline-flex cursor-grab items-center gap-1.5 font-semibold">
                   <GripVertical className="h-4 w-4 text-brand-sky" />
-                  <span>Card #{idx + 1} (Drag to reorder)</span>
+                  <span>{t(`Card #${idx + 1} (Drag to reorder)`, `بطاقة #${idx + 1} (اسحب للترتيب)`)}</span>
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -119,16 +126,18 @@ export function StackedCardsManagerPanel({
                   >
                     {card.visible ? (
                       <span className="inline-flex items-center gap-1 text-brand-sky">
-                        <Eye className="h-3 w-3" /> Visible
+                        <Eye className="h-3 w-3" /> {t("Visible", "ظاهرة")}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-brand-white/50">
-                        <EyeOff className="h-3 w-3" /> Hidden
+                        <EyeOff className="h-3 w-3" /> {t("Hidden", "مخفية")}
                       </span>
                     )}
                   </button>
                   <button
                     type="button"
+                    aria-label={t("Delete card", "حذف البطاقة")}
+                    title={t("Delete card", "حذف البطاقة")}
                     onClick={() =>
                       setCards((prev) =>
                         prev
@@ -164,12 +173,12 @@ export function StackedCardsManagerPanel({
                         )
                       )
                     }
-                    placeholder="Image URL (/media/...)"
+                    placeholder={t("Image URL (/media/...)", "رابط الصورة (/media/...)")}
                     className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                   />
                   <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-brand-white/20 px-3 py-1 text-[11px] font-semibold text-brand-white hover:border-brand-sky">
                     <Upload className="h-3 w-3" />
-                    <span>Upload Card Image</span>
+                    <span>{t("Upload Card Image", "رفع صورة البطاقة")}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -192,6 +201,10 @@ export function StackedCardsManagerPanel({
                   </label>
                 </div>
               </div>
+              <FieldHelp
+                en="Cover image displayed on this stacked card."
+                ar="الصورة الرئيسية التي تظهر على هذه البطاقة."
+              />
 
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -204,7 +217,7 @@ export function StackedCardsManagerPanel({
                       )
                     )
                   }
-                  placeholder="Title (EN)"
+                  placeholder={t("Title (EN)", "العنوان (إنجليزي)")}
                   className="rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                 />
                 <input
@@ -218,7 +231,7 @@ export function StackedCardsManagerPanel({
                       )
                     )
                   }
-                  placeholder="العنوان (عربي)"
+                  placeholder={t("Title (AR)", "العنوان (عربي)")}
                   className="rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                 />
                 <input
@@ -233,7 +246,7 @@ export function StackedCardsManagerPanel({
                       )
                     )
                   }
-                  placeholder="Subtitle (EN)"
+                  placeholder={t("Subtitle (EN)", "العنوان الفرعي (إنجليزي)")}
                   className="rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                 />
                 <input
@@ -249,24 +262,34 @@ export function StackedCardsManagerPanel({
                       )
                     )
                   }
-                  placeholder="العنوان الفرعي"
+                  placeholder={t("Subtitle (AR)", "العنوان الفرعي (عربي)")}
                   className="rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                 />
               </div>
-
-              <input
-                type="text"
-                value={card.href}
-                onChange={(e) =>
-                  setCards((prev) =>
-                    prev.map((c) =>
-                      c.id === card.id ? { ...c, href: e.target.value } : c
-                    )
-                  )
-                }
-                placeholder="Link URL (e.g. /work/project-slug or /work)"
-                className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
+              <FieldHelp
+                en="Card title and category subtitle in English and Arabic."
+                ar="عنوان البطاقة والوصف الفرعي بالإنجليزية والعربية."
               />
+
+              <div>
+                <input
+                  type="text"
+                  value={card.href}
+                  onChange={(e) =>
+                    setCards((prev) =>
+                      prev.map((c) =>
+                        c.id === card.id ? { ...c, href: e.target.value } : c
+                      )
+                    )
+                  }
+                  placeholder={t("Link URL (e.g. /work/project-slug or /work)", "رابط البطاقة (مثال: /work/project-slug)")}
+                  className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
+                />
+                <FieldHelp
+                  en="Destination path opened when a visitor clicks this card."
+                  ar="الرابط الذي ينتقل إليه الزائر عند الضغط على هذه البطاقة."
+                />
+              </div>
             </div>
           ))}
         </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, GripVertical, Plus, Save, Trash2, Upload } from "lucide-react";
+import { FieldHelp, useAdminLang } from "./AdminLangContext";
 import type { CmsMentorItem } from "@/types/cms";
 
 export function MentorsManagerPanel({
@@ -18,6 +19,7 @@ export function MentorsManagerPanel({
   ) => Promise<string | null>;
   onSaveMentors: (mentors: CmsMentorItem[]) => Promise<void>;
 }) {
+  const { t } = useAdminLang();
   const [items, setItems] = useState<CmsMentorItem[]>(
     [...(initialMentors || [])].sort((a, b) => a.sortOrder - b.sortOrder)
   );
@@ -55,11 +57,15 @@ export function MentorsManagerPanel({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-            About Page Section
+            {t("About Page Section", "قسم في صفحة من أنا")}
           </p>
           <h1 className="mt-1 text-2xl font-bold">
-            People I Learned From ({items.length})
+            {t(`People I Learned From (${items.length})`, `أشخاص تعلمت منهم (${items.length})`)}
           </h1>
+          <FieldHelp
+            en="Add mentors or teachers who shaped your craft. This section stays hidden on the About page until at least one visible mentor exists."
+            ar="أضف الأشخاص أو المعلمين الذين أثّروا في مسيرتك. يظل هذا القسم مخفياً في صفحة من أنا حتى تفعيل معلم واحد على الأقل."
+          />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -68,7 +74,7 @@ export function MentorsManagerPanel({
             className="inline-flex items-center gap-1.5 rounded-full bg-brand-electric px-4 py-2 text-xs font-semibold text-brand-white hover:bg-brand-orange"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add Mentor</span>
+            <span>{t("Add Mentor", "إضافة معلم")}</span>
           </button>
           <button
             type="button"
@@ -77,16 +83,17 @@ export function MentorsManagerPanel({
             className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
-            <span>Save & Publish Mentors</span>
+            <span>{t("Save & Publish Mentors", "حفظ ونشر المعلمين")}</span>
           </button>
         </div>
       </div>
 
       {items.length === 0 ? (
         <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-10 text-center text-sm text-brand-white/65">
-          No mentors added yet. The &ldquo;People I Learned From&rdquo; section
-          stays hidden on the public About page until you add at least one
-          visible mentor.
+          {t(
+            'No mentors added yet. The "People I Learned From" section stays hidden on the public About page until you add at least one visible mentor.',
+            'لم تتم إضافة أي معلمين بعد. يظل قسم "أشخاص تعلمت منهم" مخفياً في صفحة من أنا حتى تضيف معلماً واحداً ظاهراً على الأقل.'
+          )}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -102,7 +109,7 @@ export function MentorsManagerPanel({
               <div className="flex items-center justify-between text-xs text-brand-white/60">
                 <span className="inline-flex cursor-grab items-center gap-1.5 font-semibold">
                   <GripVertical className="h-4 w-4 text-brand-sky" />
-                  <span>Mentor #{idx + 1} (Drag to reorder)</span>
+                  <span>{t(`Mentor #${idx + 1} (Drag to reorder)`, `معلم #${idx + 1} (اسحب للترتيب)`)}</span>
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -118,16 +125,18 @@ export function MentorsManagerPanel({
                   >
                     {mentor.visible ? (
                       <span className="inline-flex items-center gap-1 text-brand-sky">
-                        <Eye className="h-3 w-3" /> Visible
+                        <Eye className="h-3 w-3" /> {t("Visible", "ظاهر")}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-brand-white/50">
-                        <EyeOff className="h-3 w-3" /> Hidden
+                        <EyeOff className="h-3 w-3" /> {t("Hidden", "مخفي")}
                       </span>
                     )}
                   </button>
                   <button
                     type="button"
+                    aria-label={t("Delete mentor", "حذف المعلم")}
+                    title={t("Delete mentor", "حذف المعلم")}
                     onClick={() =>
                       setItems((prev) =>
                         prev
@@ -146,7 +155,7 @@ export function MentorsManagerPanel({
                 {mentor.imageUrl && (
                   <img
                     src={mentor.imageUrl}
-                    alt={mentor.nameEn || "Mentor"}
+                    alt={mentor.nameEn || t("Mentor", "معلم")}
                     className="h-20 w-20 shrink-0 rounded-xl object-cover"
                   />
                 )}
@@ -163,12 +172,12 @@ export function MentorsManagerPanel({
                         )
                       )
                     }
-                    placeholder="Photo URL (/media/...)"
+                    placeholder={t("Photo URL (/media/...)", "رابط الصورة (/media/...)")}
                     className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                   />
                   <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-brand-white/20 px-3 py-1 text-[11px] font-semibold text-brand-white hover:border-brand-sky">
                     <Upload className="h-3 w-3" />
-                    <span>Upload Photo</span>
+                    <span>{t("Upload Photo", "رفع صورة")}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -191,6 +200,10 @@ export function MentorsManagerPanel({
                   </label>
                 </div>
               </div>
+              <FieldHelp
+                en="Portrait image for this mentor card."
+                ar="الصورة الشخصية التي تظهر في بطاقة هذا المعلم."
+              />
 
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -203,7 +216,7 @@ export function MentorsManagerPanel({
                       )
                     )
                   }
-                  placeholder="Mentor Name (EN)"
+                  placeholder={t("Mentor Name (EN)", "اسم المعلم (إنجليزي)")}
                   className="rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                 />
                 <input
@@ -217,10 +230,14 @@ export function MentorsManagerPanel({
                       )
                     )
                   }
-                  placeholder="اسم المعلّم (عربي)"
+                  placeholder={t("Mentor Name (AR)", "اسم المعلم (عربي)")}
                   className="rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                 />
               </div>
+              <FieldHelp
+                en="Mentor's display name in English and Arabic."
+                ar="اسم المعلم الظاهر في النسختين الإنجليزية والعربية."
+              />
 
               <textarea
                 rows={2}
@@ -234,7 +251,7 @@ export function MentorsManagerPanel({
                     )
                   )
                 }
-                placeholder="What I learned from them (EN)"
+                placeholder={t("What I learned from them (EN)", "ماذا تعلمت منه (بالإنجليزية)")}
                 className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
               />
               <textarea
@@ -250,8 +267,12 @@ export function MentorsManagerPanel({
                     )
                   )
                 }
-                placeholder="ماذا تعلمت منه (عربي)"
+                placeholder={t("What I learned from them (AR)", "ماذا تعلمت منه (بالعربية)")}
                 className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
+              />
+              <FieldHelp
+                en="Short quote or key lesson displayed under the mentor's name."
+                ar="ملخص قصير أو درس مستفاد يظهر أسفل اسم المعلم."
               />
             </div>
           ))}

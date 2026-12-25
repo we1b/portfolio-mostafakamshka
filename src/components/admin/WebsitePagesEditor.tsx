@@ -10,6 +10,7 @@ import {
   Upload,
 } from "lucide-react";
 import { BilingualField, TextInput } from "./BilingualField";
+import { FieldHelp, useAdminLang } from "./AdminLangContext";
 import { cn } from "@/lib/utils";
 import type {
   CmsCategory,
@@ -60,6 +61,7 @@ export function WebsitePagesEditor({
   onSaveSection,
   onOpenHeroPhotosTab,
 }: WebsitePagesEditorProps) {
+  const { t } = useAdminLang();
   const [subTab, setSubTab] = useState<PageSubTab>("home");
 
   const [homeForm, setHomeForm] = useState(pages.home);
@@ -71,23 +73,27 @@ export function WebsitePagesEditor({
   const [categoriesForm, setCategoriesForm] = useState(categories);
 
   const tabs: Array<{ id: PageSubTab; label: string }> = [
-    { id: "home", label: "Home Page" },
-    { id: "work", label: "Work & Categories" },
-    { id: "about", label: "About Page" },
-    { id: "methodology", label: "Methodology (7 Stages)" },
-    { id: "contact", label: "Contact Page" },
-    { id: "global", label: "Global Settings & Logos" },
+    { id: "home", label: t("Home Page", "الصفحة الرئيسية") },
+    { id: "work", label: t("Work & Categories", "الأعمال والتصنيفات") },
+    { id: "about", label: t("About Page", "صفحة من أنا") },
+    { id: "methodology", label: t("Methodology (7 Stages)", "المنهجية (٧ مراحل)") },
+    { id: "contact", label: t("Contact Page", "صفحة التواصل") },
+    { id: "global", label: t("Global Settings & Logos", "الإعدادات العامة والشعارات") },
   ];
 
   return (
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-          Complete Website Content Management
+          {t("Complete Website Content Management", "إدارة محتوى صفحات الموقع بالكامل")}
         </p>
         <h1 className="mt-1 text-2xl font-bold text-brand-white">
-          Website Pages & Global Settings
+          {t("Website Pages & Global Settings", "صفحات الموقع والإعدادات العامة")}
         </h1>
+        <FieldHelp
+          en="Edit bilingual text, sections, categories, social links, and global SEO settings across every public page."
+          ar="عدّل النصوص والأقسام والتصنيفات وروابط السوشيال ميديا وإعدادات السيو لكل صفحات الموقع."
+        />
       </div>
 
       {/* Page Selector Pills */}
@@ -120,27 +126,34 @@ export function WebsitePagesEditor({
               onClick={onOpenHeroPhotosTab}
               className="rounded-full border border-brand-electric/50 bg-brand-indigo/40 px-4 py-2 text-xs font-semibold text-brand-sky hover:bg-brand-electric hover:text-brand-white"
             >
-              Manage Hero Photography & Image Sequence →
+              {t(
+                "Manage Hero Photography & Image Sequence →",
+                "إدارة صور الهيرو وتسلسل المشاهد ←"
+              )}
             </button>
 
             <button
               type="button"
               disabled={busy}
               onClick={() =>
-                onSaveSection("pageHome", homeForm, "Home Page Content")
+                onSaveSection("pageHome", homeForm, t("Home Page Content", "محتوى الصفحة الرئيسية"))
               }
               className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-2.5 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Save Home Page</span>
+              <span>{t("Save Home Page", "حفظ الصفحة الرئيسية")}</span>
             </button>
           </div>
 
           {/* Hero Text & CTAs */}
           <div className="space-y-4 rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-6">
             <h2 className="text-sm font-bold text-brand-sky">
-              Hero Headings, Scroll Acts & CTAs
+              {t("Hero Headings, Scroll Acts & CTAs", "عناوين الهيرو ومشاهد التمرير والأزرار")}
             </h2>
+            <FieldHelp
+              en="Controls the main headlines, scroll-triggered story acts, and primary action buttons at the top of the home page."
+              ar="يتحكم في العناوين الرئيسية ومشاهد التمرير وأزرار الإجراءات في أعلى الصفحة الرئيسية."
+            />
             <BilingualField
               label="Top Positioning Strip"
               value={homeForm.hero.positioningTag}
@@ -503,14 +516,18 @@ export function WebsitePagesEditor({
               className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-2.5 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Save Work Page</span>
+              <span>{t("Save Work Page", "حفظ صفحة الأعمال")}</span>
             </button>
           </div>
 
           <div className="space-y-4 rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-6">
             <h2 className="text-sm font-bold text-brand-sky">
-              Work Archive Heading & Display Options
+              {t("Work Archive Heading & Display Options", "عنوان صفحة الأعمال وخيارات العرض")}
             </h2>
+            <FieldHelp
+              en="Sets the title, intro, and filter button text for the public Work archive."
+              ar="يحدد العنوان والوصف ونص زر تصفية الكل في صفحة الأعمال."
+            />
             <BilingualField
               label="Eyebrow"
               value={workForm.eyebrow}
@@ -749,7 +766,7 @@ export function WebsitePagesEditor({
               className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-2.5 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Save About Page</span>
+              <span>{t("Save About Page", "حفظ صفحة من أنا")}</span>
             </button>
           </div>
 
@@ -966,7 +983,7 @@ export function WebsitePagesEditor({
               className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-2.5 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Save Methodology Page</span>
+              <span>{t("Save Methodology Page", "حفظ صفحة المنهجية")}</span>
             </button>
           </div>
 
@@ -1153,7 +1170,7 @@ export function WebsitePagesEditor({
               className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-2.5 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Save Contact Page</span>
+              <span>{t("Save Contact Page", "حفظ صفحة التواصل")}</span>
             </button>
           </div>
 
@@ -1238,15 +1255,19 @@ export function WebsitePagesEditor({
               className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-2.5 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Save Global Settings</span>
+              <span>{t("Save Global Settings", "حفظ الإعدادات العامة")}</span>
             </button>
           </div>
 
           {/* Studio Logos, Monogram, Favicon & Default Social Image */}
           <div className="space-y-4 rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-6">
             <h2 className="text-sm font-bold text-brand-sky">
-              Studio Logo, Monogram, Favicon & Social Share Image
+              {t("Studio Logo, Monogram, Favicon & Social Share Image", "شعار الاستوديو والأيقونة وصورة المشاركة")}
             </h2>
+            <FieldHelp
+              en="Global brand assets and default metadata used across all pages."
+              ar="الأصول البصرية العامة وبيانات الميتا الافتراضية المستخدمة في كل صفحات الموقع."
+            />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {(
                 [

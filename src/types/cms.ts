@@ -328,9 +328,30 @@ export interface CmsBlockedTimeSlot {
   time: string; // HH:mm in Africa/Cairo (e.g. "20:00", "20:30", "21:00", "21:30")
 }
 
+export type CmsWeekdayKey = "0" | "1" | "2" | "3" | "4" | "5" | "6";
+
+export interface CmsWeeklyDayRule {
+  enabled: boolean;
+  start: string; // "HH:mm" (e.g. "00:00")
+  end: string;   // "HH:mm" (e.g. "24:00")
+}
+
+export interface CmsDateException {
+  id: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string;   // YYYY-MM-DD (same as startDate for single day)
+  mode: "CLOSED" | "OPEN_CUSTOM";
+  startTime?: string; // "HH:mm" when mode === "OPEN_CUSTOM"
+  endTime?: string;   // "HH:mm" when mode === "OPEN_CUSTOM"
+  label?: string;
+}
+
 export interface CmsBookingConfig {
   studioEmail: string;
   bookingClosed: boolean;
+  slotDurationMinutes?: 30 | 60;
+  weeklySchedule?: Record<CmsWeekdayKey, CmsWeeklyDayRule>;
+  dateExceptions?: CmsDateException[];
   blockedDates: string[]; // YYYY-MM-DD
   blockedTimeSlots: CmsBlockedTimeSlot[];
 }

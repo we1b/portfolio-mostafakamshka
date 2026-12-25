@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, GripVertical, Save, Trash2, Upload } from "lucide-react";
+import { FieldHelp, useAdminLang } from "./AdminLangContext";
 import type { CmsDesignItem } from "@/types/cms";
 
 export function DesignsManagerPanel({
@@ -18,6 +19,7 @@ export function DesignsManagerPanel({
   ) => Promise<string | null>;
   onSaveDesigns: (designs: CmsDesignItem[]) => Promise<void>;
 }) {
+  const { t } = useAdminLang();
   const [items, setItems] = useState<CmsDesignItem[]>(
     [...(initialDesigns || [])].sort((a, b) => a.sortOrder - b.sortOrder)
   );
@@ -66,16 +68,20 @@ export function DesignsManagerPanel({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-            Pinterest Masonry Gallery
+            {t("Masonry Artworks Gallery", "معرض الأعمال البصرية")}
           </p>
           <h1 className="mt-1 text-2xl font-bold">
-            Designs Gallery ({items.length})
+            {t(`Designs Gallery (${items.length})`, `معرض التصاميم (${items.length})`)}
           </h1>
+          <FieldHelp
+            en="Upload standalone posters or visual designs, drag cards to reorder, and toggle visibility before publishing."
+            ar="ارفع التصاميم المستقلة، واسحب البطاقات لإعادة الترتيب، وتحكم في الظهور قبل النشر."
+          />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand-electric px-4 py-2 text-xs font-semibold text-brand-white hover:bg-brand-orange">
             <Upload className="h-3.5 w-3.5" />
-            <span>Upload Designs</span>
+            <span>{t("Upload Designs", "رفع تصاميم")}</span>
             <input
               type="file"
               accept="image/*"
@@ -96,15 +102,17 @@ export function DesignsManagerPanel({
             className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
-            <span>Save & Publish Designs</span>
+            <span>{t("Save & Publish Designs", "حفظ ونشر التصاميم")}</span>
           </button>
         </div>
       </div>
 
       {items.length === 0 ? (
         <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-10 text-center text-sm text-brand-white/65">
-          No handmade designs uploaded yet. Click &ldquo;Upload Designs&rdquo;
-          to add portrait or landscape artworks.
+          {t(
+            'No handmade designs uploaded yet. Click "Upload Designs" to add portrait or landscape artworks.',
+            'لم يتم رفع أي تصاميم بعد. اضغط على "رفع تصاميم" لإضافة أعمال رأسية أو أفقية.'
+          )}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -120,7 +128,7 @@ export function DesignsManagerPanel({
               <div className="flex items-center justify-between text-xs text-brand-white/60">
                 <span className="inline-flex cursor-grab items-center gap-1.5 font-semibold">
                   <GripVertical className="h-4 w-4 text-brand-sky" />
-                  <span>#{idx + 1} (Drag to reorder)</span>
+                  <span>{t(`#${idx + 1} (Drag to reorder)`, `#${idx + 1} (اسحب للترتيب)`)}</span>
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -136,16 +144,18 @@ export function DesignsManagerPanel({
                   >
                     {item.visible ? (
                       <span className="inline-flex items-center gap-1 text-brand-sky">
-                        <Eye className="h-3 w-3" /> Visible
+                        <Eye className="h-3 w-3" /> {t("Visible", "ظاهر")}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-brand-white/50">
-                        <EyeOff className="h-3 w-3" /> Hidden
+                        <EyeOff className="h-3 w-3" /> {t("Hidden", "مخفي")}
                       </span>
                     )}
                   </button>
                   <button
                     type="button"
+                    aria-label={t("Delete design", "حذف التصميم")}
+                    title={t("Delete design", "حذف التصميم")}
                     onClick={() =>
                       setItems((prev) =>
                         prev
@@ -169,66 +179,86 @@ export function DesignsManagerPanel({
               </div>
 
               <div className="grid gap-2">
-                <input
-                  type="text"
-                  value={item.titleEn}
-                  onChange={(e) =>
-                    setItems((prev) =>
-                      prev.map((d) =>
-                        d.id === item.id ? { ...d, titleEn: e.target.value } : d
-                      )
-                    )
-                  }
-                  placeholder="Title (EN)"
-                  className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
-                />
-                <input
-                  type="text"
-                  dir="rtl"
-                  value={item.titleAr}
-                  onChange={(e) =>
-                    setItems((prev) =>
-                      prev.map((d) =>
-                        d.id === item.id ? { ...d, titleAr: e.target.value } : d
-                      )
-                    )
-                  }
-                  placeholder="العنوان (عربي)"
-                  className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
-                />
-                <div className="grid grid-cols-2 gap-2">
+                <div>
                   <input
                     type="text"
-                    value={item.categoryEn}
+                    value={item.titleEn}
                     onChange={(e) =>
                       setItems((prev) =>
                         prev.map((d) =>
-                          d.id === item.id
-                            ? { ...d, categoryEn: e.target.value }
-                            : d
+                          d.id === item.id ? { ...d, titleEn: e.target.value } : d
                         )
                       )
                     }
-                    placeholder="Category (EN)"
+                    placeholder={t("Title (English)", "العنوان (بالإنجليزية)")}
                     className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                   />
+                  <FieldHelp
+                    en="Artwork title shown on the English site."
+                    ar="عنوان التصميم الذي يظهر في النسخة الإنجليزية."
+                  />
+                </div>
+                <div>
                   <input
                     type="text"
                     dir="rtl"
-                    value={item.categoryAr}
+                    value={item.titleAr}
                     onChange={(e) =>
                       setItems((prev) =>
                         prev.map((d) =>
-                          d.id === item.id
-                            ? { ...d, categoryAr: e.target.value }
-                            : d
+                          d.id === item.id ? { ...d, titleAr: e.target.value } : d
                         )
                       )
                     }
-                    placeholder="التصنيف"
+                    placeholder={t("Title (Arabic)", "العنوان (بالعربية)")}
                     className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                   />
+                  <FieldHelp
+                    en="Artwork title shown on the Arabic site."
+                    ar="عنوان التصميم الذي يظهر في النسخة العربية."
+                  />
                 </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <input
+                      type="text"
+                      value={item.categoryEn}
+                      onChange={(e) =>
+                        setItems((prev) =>
+                          prev.map((d) =>
+                            d.id === item.id
+                              ? { ...d, categoryEn: e.target.value }
+                              : d
+                          )
+                        )
+                      }
+                      placeholder={t("Category (EN)", "التصنيف (إنجليزي)")}
+                      className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
+                    />
+                  </div>
+                  <div>
+                    <input
+                      type="text"
+                      dir="rtl"
+                      value={item.categoryAr}
+                      onChange={(e) =>
+                        setItems((prev) =>
+                          prev.map((d) =>
+                            d.id === item.id
+                              ? { ...d, categoryAr: e.target.value }
+                              : d
+                          )
+                        )
+                      }
+                      placeholder={t("Category (AR)", "التصنيف (عربي)")}
+                      className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
+                    />
+                  </div>
+                </div>
+                <FieldHelp
+                  en="Category badge displayed under the artwork in both languages."
+                  ar="اسم التصنيف الذي يظهر أسفل التصميم باللغتين."
+                />
               </div>
             </div>
           ))}

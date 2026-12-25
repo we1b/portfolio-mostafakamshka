@@ -16,17 +16,17 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
+  buildAllTimeOptions,
+  computeBookingSlotsForDate,
+  formatSlotLabel,
+} from "@/lib/booking/availability";
+import {
   ALL_COUNTRY_DIAL_CODES,
   type CountryDialCode,
 } from "@/data/country-codes";
 import type { CmsBookingConfig, CmsSocialLink } from "@/types/cms";
 
-export const BOOKING_TIME_SLOTS = [
-  { value: "20:00", en: "8:00 PM", ar: "٨:٠٠ مساءً" },
-  { value: "20:30", en: "8:30 PM", ar: "٨:٣٠ مساءً" },
-  { value: "21:00", en: "9:00 PM", ar: "٩:٠٠ مساءً" },
-  { value: "21:30", en: "9:30 PM", ar: "٩:٣٠ مساءً" },
-] as const;
+export const BOOKING_TIME_SLOTS = buildAllTimeOptions(30);
 
 const SERVICE_OPTIONS = [
   { id: "consultation", en: "Consultation", ar: "استشارة إبداعية" },
@@ -233,24 +233,8 @@ export function HomeBookingSection({
     );
   }, [countrySearch]);
 
-  const blockedDatesSet = useMemo(
-    () => new Set(config.blockedDates || []),
-    [config.blockedDates]
-  );
-
   const getAvailableSlotsForDate = (isoDate: string) => {
-    if (config.bookingClosed) return [];
-    if (!isoDate || isoDate <= todayCairo) return [];
-    if (getWeekdayFromIsoDate(isoDate) === 1) return []; // Mondays unavailable
-    if (blockedDatesSet.has(isoDate)) return [];
-
-    const blockedTimesForDay = new Set(
-      (config.blockedTimeSlots || [])
-        .filter((s) => s.date === isoDate)
-        .map((s) => s.time)
-    );
-
-    return BOOKING_TIME_SLOTS.filter((slot) => !blockedTimesForDay.has(slot.value));
+    return computeBookingSlotsForDate(isoDate, config, todayCairo);
   };
 
   const isDateBookable = (isoDate: string) => {
@@ -354,11 +338,10 @@ export function HomeBookingSection({
 
     const serviceObj = SERVICE_OPTIONS.find((s) => s.id === serviceType);
     const budgetObj = BUDGET_OPTIONS.find((b) => b.id === budget);
-    const timeObj = BOOKING_TIME_SLOTS.find((t) => t.value === selectedTime);
 
     const serviceLabel = serviceObj ? (isRtl ? serviceObj.ar : serviceObj.en) : serviceType;
     const budgetLabel = budgetObj ? (isRtl ? budgetObj.ar : budgetObj.en) : budget;
-    const timeLabel = timeObj ? (isRtl ? timeObj.ar : timeObj.en) : selectedTime;
+    const timeLabel = formatSlotLabel(selectedTime, isRtl);
     const formattedDate = formatDisplayDate(selectedDate, isRtl);
     const fullWhatsapp = `${selectedCountry.dial} ${whatsappNumber.trim()}`;
 
@@ -459,14 +442,14 @@ export function HomeBookingSection({
                 <Clock className="h-4 w-4 text-brand-orange" />
                 <span>
                   {isRtl
-                    ? "مواعيد الحجز: ٨:٠٠ م – ١٠:٠٠ م (توقيت القاهرة Africa/Cairo)"
-                    : "Booking Hours: 8:00 PM – 10:00 PM (Africa/Cairo time)"}
+                    ? "مواعيد الحجز حسب التوفر (توقيت القاهرة Africa/Cairo)"
+                    : "Availability in Africa/Cairo time"}
                 </span>
               </div>
               <p className="mt-2">
                 {isRtl
-                  ? "أيام الإثنين غير متاحة. الحجز متاح بدءاً من الغد ولا يشمل اليوم الحالي."
-                  : "Mondays are unavailable. Same-day and past dates cannot be booked."}
+                  ? "الأيام والأوقات المتاحة تظهر مباشرة في التقويم. الحجز متاح بدءاً من الغد ولا يشمل اليوم الحالي."
+                  : "Available days and hours are shown live on the calendar. Same-day and past dates cannot be booked."}
               </p>
             </div>
           </div>
@@ -774,7 +757,7 @@ export function HomeBookingSection({
                             : "No available slots on this date."}
                         </p>
                       )}
-                      <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
+                      <div className="grid max-h-72 grid-cols-2 gap-2 overflow-y-auto pr-1 md:grid-cols-1">
                         {availableTimesForSelectedDate.map((slot) => {
                           const active = selectedTime === slot.value;
                           return (

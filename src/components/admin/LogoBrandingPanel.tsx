@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Image as ImageIcon, RotateCcw, Save, Upload } from "lucide-react";
+import { FieldHelp, useAdminLang } from "./AdminLangContext";
 import type { CmsGlobalSettings } from "@/types/cms";
 
 export function LogoBrandingPanel({
@@ -18,6 +19,7 @@ export function LogoBrandingPanel({
   ) => Promise<string | null>;
   onSaveGlobalSettings: (next: CmsGlobalSettings) => Promise<void>;
 }) {
+  const { t } = useAdminLang();
   const [form, setForm] = useState<CmsGlobalSettings>(globalSettings);
 
   const handleUploadField = async (
@@ -43,9 +45,15 @@ export function LogoBrandingPanel({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-            Brand Identity & Site Icons
+            {t("Brand Identity & Site Icons", "الهوية البصرية وأيقونات الموقع")}
           </p>
-          <h1 className="mt-1 text-2xl font-bold">Logo & Favicon</h1>
+          <h1 className="mt-1 text-2xl font-bold">
+            {t("Logo & Favicon", "الشعار وأيقونة الموقع")}
+          </h1>
+          <FieldHelp
+            en="Manage your header/footer logos, browser tab favicon, and social sharing preview image."
+            ar="تحكم في شعار الهيدر والفوتر وأيقونة التبويب وصورة المشاركة على السوشيال ميديا."
+          />
         </div>
         <button
           type="button"
@@ -54,7 +62,7 @@ export function LogoBrandingPanel({
           className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
         >
           <Save className="h-3.5 w-3.5" />
-          <span>Save & Publish Logo Settings</span>
+          <span>{t("Save & Publish Logo Settings", "حفظ ونشر إعدادات الشعار")}</span>
         </button>
       </div>
 
@@ -62,13 +70,13 @@ export function LogoBrandingPanel({
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-brand-white/15 bg-brand-charcoal p-5 space-y-3">
           <p className="text-[11px] font-semibold tracking-wider text-brand-sky uppercase">
-            Dark Header / Footer Preview
+            {t("Dark Header / Footer Preview", "معاينة على خلفية داكنة (الهيدر والفوتر)")}
           </p>
           <div className="flex items-center justify-between rounded-xl border border-brand-white/10 bg-brand-charcoal px-4 py-3">
             {lightPreview ? (
               <img
                 src={lightPreview}
-                alt="Light logo preview"
+                alt={t("Light logo preview", "معاينة الشعار الفاتح")}
                 style={{ height: `${heightPx}px` }}
                 className="w-auto max-w-[200px] object-contain"
               />
@@ -83,20 +91,20 @@ export function LogoBrandingPanel({
               </div>
             )}
             <span className="text-[11px] text-brand-white/50">
-              {heightPx}px height
+              {t(`${heightPx}px height`, `الارتفاع ${heightPx} بكسل`)}
             </span>
           </div>
         </div>
 
         <div className="rounded-2xl border border-brand-white/15 bg-brand-white p-5 space-y-3 text-brand-charcoal">
           <p className="text-[11px] font-semibold tracking-wider text-brand-indigo uppercase">
-            Light Surface Preview
+            {t("Light Surface Preview", "معاينة على خلفية فاتحة")}
           </p>
           <div className="flex items-center justify-between rounded-xl border border-brand-charcoal/10 bg-brand-white px-4 py-3">
             {darkPreview ? (
               <img
                 src={darkPreview}
-                alt="Dark logo preview"
+                alt={t("Dark logo preview", "معاينة الشعار الداكن")}
                 style={{ height: `${heightPx}px` }}
                 className="w-auto max-w-[200px] object-contain"
               />
@@ -111,22 +119,26 @@ export function LogoBrandingPanel({
               </div>
             )}
             <span className="text-[11px] text-brand-charcoal/55">
-              {heightPx}px height
+              {t(`${heightPx}px height`, `الارتفاع ${heightPx} بكسل`)}
             </span>
           </div>
         </div>
       </div>
 
       {/* Header Display Size */}
-      <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 space-y-3">
+      <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-brand-sky uppercase">
-            Header Display Size
+            {t("Header Display Size", "حجم الشعار في الهيدر")}
           </span>
           <span className="font-mono text-xs font-semibold text-brand-white">
             {heightPx}px
           </span>
         </div>
+        <FieldHelp
+          en="Adjusts the rendered height of the logo in the top navigation bar (24px–64px)."
+          ar="يحدد ارتفاع الشعار الظاهر في شريط التنقل العلوي (من ٢٤ إلى ٦٤ بكسل)."
+        />
         <input
           type="range"
           min={24}
@@ -149,7 +161,7 @@ export function LogoBrandingPanel({
         <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-brand-sky uppercase">
-              Light Logo (Dark Backgrounds)
+              {t("Light Logo (Dark Backgrounds)", "الشعار الفاتح (للخلفيات الداكنة)")}
             </span>
             {lightPreview && (
               <button
@@ -164,10 +176,14 @@ export function LogoBrandingPanel({
                 className="inline-flex items-center gap-1 text-[11px] text-brand-white/70 hover:text-brand-orange"
               >
                 <RotateCcw className="h-3 w-3" />
-                <span>Clear</span>
+                <span>{t("Clear", "مسح")}</span>
               </button>
             )}
           </div>
+          <FieldHelp
+            en="Used in the dark header and footer. Leave empty to keep the default MK badge."
+            ar="يظهر في الهيدر والفوتر الداكن. اتركه فارغاً لاستخدام شارة MK الافتراضية."
+          />
           <input
             type="text"
             value={lightPreview}
@@ -178,12 +194,12 @@ export function LogoBrandingPanel({
                 primaryLogoUrl: e.target.value,
               }))
             }
-            placeholder="Empty = keep default MK badge"
+            placeholder={t("Empty = keep default MK badge", "فارغ = الإبقاء على شارة MK")}
             className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3 py-2 text-xs text-brand-white"
           />
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand-electric px-4 py-2 text-xs font-semibold text-brand-white hover:bg-brand-orange">
             <Upload className="h-3.5 w-3.5" />
-            <span>Upload Light Logo</span>
+            <span>{t("Upload Light Logo", "رفع الشعار الفاتح")}</span>
             <input
               type="file"
               accept="image/*"
@@ -201,7 +217,7 @@ export function LogoBrandingPanel({
         <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-brand-sky uppercase">
-              Dark Logo (Light Backgrounds)
+              {t("Dark Logo (Light Backgrounds)", "الشعار الداكن (للخلفيات الفاتحة)")}
             </span>
             {darkPreview && (
               <button
@@ -210,22 +226,26 @@ export function LogoBrandingPanel({
                 className="inline-flex items-center gap-1 text-[11px] text-brand-white/70 hover:text-brand-orange"
               >
                 <RotateCcw className="h-3 w-3" />
-                <span>Clear</span>
+                <span>{t("Clear", "مسح")}</span>
               </button>
             )}
           </div>
+          <FieldHelp
+            en="Used on light surfaces when needed. Leave empty to keep the default MK badge."
+            ar="يظهر على الأقسام ذات الخلفية الفاتحة. اتركه فارغاً لاستخدام شارة MK."
+          />
           <input
             type="text"
             value={darkPreview}
             onChange={(e) =>
               setForm((p) => ({ ...p, darkLogoUrl: e.target.value }))
             }
-            placeholder="Empty = keep default MK badge"
+            placeholder={t("Empty = keep default MK badge", "فارغ = الإبقاء على شارة MK")}
             className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3 py-2 text-xs text-brand-white"
           />
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand-electric px-4 py-2 text-xs font-semibold text-brand-white hover:bg-brand-orange">
             <Upload className="h-3.5 w-3.5" />
-            <span>Upload Dark Logo</span>
+            <span>{t("Upload Dark Logo", "رفع الشعار الداكن")}</span>
             <input
               type="file"
               accept="image/*"
@@ -245,13 +265,17 @@ export function LogoBrandingPanel({
         <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-brand-sky uppercase">
             <ImageIcon className="h-4 w-4 text-brand-orange" />
-            <span>Favicon / Search-Result Site Icon</span>
+            <span>{t("Favicon / Browser Tab Icon", "أيقونة التبويب (Favicon)")}</span>
           </div>
+          <FieldHelp
+            en="Small square icon shown in browser tabs and search results."
+            ar="الأيقونة المربعة الصغيرة التي تظهر في تبويب المتصفح ونتائج البحث."
+          />
           <div className="flex items-center gap-3">
             {form.faviconUrl && (
               <img
                 src={form.faviconUrl}
-                alt="Favicon"
+                alt={t("Favicon", "أيقونة الموقع")}
                 className="h-10 w-10 rounded-lg border border-brand-white/15 bg-brand-charcoal object-contain p-1"
               />
             )}
@@ -267,7 +291,7 @@ export function LogoBrandingPanel({
           </div>
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-brand-white/20 px-4 py-2 text-xs font-semibold text-brand-white hover:border-brand-sky">
             <Upload className="h-3.5 w-3.5" />
-            <span>Upload Site Icon</span>
+            <span>{t("Upload Site Icon", "رفع أيقونة الموقع")}</span>
             <input
               type="file"
               accept="image/*"
@@ -284,8 +308,12 @@ export function LogoBrandingPanel({
         <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-brand-sky uppercase">
             <ImageIcon className="h-4 w-4 text-brand-orange" />
-            <span>Social Sharing Preview (OG Image)</span>
+            <span>{t("Social Sharing Preview (OG Image)", "صورة المشاركة على السوشيال ميديا")}</span>
           </div>
+          <FieldHelp
+            en="Default thumbnail shown when sharing links on WhatsApp, LinkedIn, or X."
+            ar="الصورة الافتراضية التي تظهر عند مشاركة رابط الموقع على واتساب أو لينكدإن."
+          />
           <input
             type="text"
             value={form.defaultOgImageUrl}
@@ -297,7 +325,7 @@ export function LogoBrandingPanel({
           />
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-brand-white/20 px-4 py-2 text-xs font-semibold text-brand-white hover:border-brand-sky">
             <Upload className="h-3.5 w-3.5" />
-            <span>Upload Social Preview Image</span>
+            <span>{t("Upload Social Preview Image", "رفع صورة المشاركة")}</span>
             <input
               type="file"
               accept="image/*"
