@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T20:38:43.950Z",
+  "updatedAt": "2026-12-25T20:38:48.409Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -815,17 +815,17 @@
   "projects": [],
   "media": [
     {
-      "id": "44bd959e-811e-4a1e-98c0-ac755494eddc",
-      "filename": "untitled-1-copy-21776.webp",
-      "url": "/uploads/site/untitled-1-copy-21776.webp",
+      "id": "7f8542d7-bda8-4569-abe7-50aa8ef07e86",
+      "filename": "untitled-1-26317.webp",
+      "url": "/uploads/site/untitled-1-26317.webp",
       "mimeType": "image/webp",
       "width": 1080,
       "height": 1350,
-      "bytes": 149196,
-      "altEn": "Untitled-1 copy.jpg",
-      "altAr": "Untitled-1 copy.jpg",
+      "bytes": 82090,
+      "altEn": "Untitled-1.jpg",
+      "altAr": "Untitled-1.jpg",
       "category": "general",
-      "createdAt": "2026-12-25T20:38:43.950Z"
+      "createdAt": "2026-12-25T20:38:48.409Z"
     },
     {
       "id": "4a4fc4a7-592e-49ff-ad39-69b607cfe8cc",
@@ -1000,10 +1000,10 @@
   ],
   "activity": [
     {
-      "id": "a8a20bba-a473-4477-8331-0696a3c75ce4",
+      "id": "219288de-c0fa-4242-833d-685a0f0069ce",
       "action": "Saved Draft to GitHub",
       "detail": "cms: register 1 uploaded image(s)",
-      "createdAt": "2026-12-25T20:38:43.950Z"
+      "createdAt": "2026-12-25T20:38:48.409Z"
     },
     {
       "id": "dace960b-acf7-4d27-98be-000c27265896",
