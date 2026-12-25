@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T16:32:52.898Z",
+  "updatedAt": "2026-12-25T16:34:33.706Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -162,7 +162,7 @@
         "end": "23:00"
       },
       "4": {
-        "enabled": true,
+        "enabled": false,
         "start": "19:00",
         "end": "23:00"
       },
@@ -177,16 +177,7 @@
         "end": "24:00"
       }
     },
-    "dateExceptions": [
-      {
-        "id": "ex-1798213424798",
-        "startDate": "2026-12-25",
-        "endDate": "2027-01-20",
-        "mode": "OPEN_CUSTOM",
-        "startTime": "19:00",
-        "endTime": "22:00"
-      }
-    ],
+    "dateExceptions": [],
     "blockedDates": [],
     "blockedTimeSlots": []
   },
@@ -836,6 +827,12 @@
     }
   ],
   "activity": [
+    {
+      "id": "cbdaa886-735d-4587-8cdc-91c311696ff8",
+      "action": "Published to GitHub",
+      "detail": "cms: update booking availability and studio email",
+      "createdAt": "2026-12-25T16:34:33.706Z"
+    },
     {
       "id": "b6306ac4-51c6-4d34-9be7-68b9400ff41e",
       "action": "Published to GitHub",
