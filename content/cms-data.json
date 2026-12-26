@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T23:55:18.401Z",
+  "updatedAt": "2026-12-26T00:22:09.058Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -182,7 +182,18 @@
     },
     "dateExceptions": [],
     "blockedDates": [],
-    "blockedTimeSlots": []
+    "blockedTimeSlots": [],
+    "googleForm": {
+      "formResponseUrl": "https://docs.google.com/forms/d/e/1FAIpQLScHBLgV8FjLRJ0VxTrcOZZ0SOaFzFhSjU3erI5yBVQ2Iq1NJw/formResponse",
+      "entryFullName": "entry.1067207624",
+      "entryWhatsapp": "entry.534634273",
+      "entryServiceType": "entry.1960410360",
+      "entryBudget": "entry.248469585",
+      "entryDayAndTime": "entry.408632046",
+      "entryDescription": "entry.192025622",
+      "entryClientEmail": "entry.1610565788",
+      "entrySiteLanguage": "entry.393451316"
+    }
   },
   "pages": {
     "home": {
@@ -1026,6 +1037,12 @@
   ],
   "activity": [
     {
+      "id": "03e9bdfe-b840-49e4-9a6e-053014021a88",
+      "action": "Published to GitHub",
+      "detail": "cms: update booking availability and Google Form settings",
+      "createdAt": "2026-12-26T00:22:09.058Z"
+    },
+    {
       "id": "51cbc71d-0128-46c3-9b30-9e16c279751b",
       "action": "Saved Draft to GitHub",
       "detail": "cms: register 1 uploaded image(s)",
@@ -1198,12 +1215,6 @@
       "action": "Published to GitHub",
       "detail": "cms: update booking availability and studio email",
       "createdAt": "2026-12-25T15:10:58.513Z"
-    },
-    {
-      "id": "ce92d293-5136-4b90-8299-90c70dca2ada",
-      "action": "Published to GitHub",
-      "detail": "cms: update booking availability and studio email",
-      "createdAt": "2026-12-25T15:08:32.552Z"
     }
   ],
   "stackedCards": [],
