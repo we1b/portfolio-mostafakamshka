@@ -33,6 +33,7 @@ import { BookingConfigPanel } from "./BookingConfigPanel";
 import { LogoBrandingPanel } from "./LogoBrandingPanel";
 import { DesignsManagerPanel } from "./DesignsManagerPanel";
 import { StackedCardsManagerPanel } from "./StackedCardsManagerPanel";
+import { HeroFloatingManagerPanel } from "./HeroFloatingManagerPanel";
 import { MentorsManagerPanel } from "./MentorsManagerPanel";
 import { SeoManagerPanel } from "./SeoManagerPanel";
 import { InquiriesCrmPanel } from "./InquiriesCrmPanel";
@@ -66,6 +67,7 @@ import type {
 
 type AdminTab =
   | "overview"
+  | "hero"
   | "projects"
   | "drafts"
   | "published"
@@ -745,6 +747,7 @@ function AdminStaticShellInner({
             {(
               [
                 ["overview", t("Overview", "نظرة عامة"), LayoutDashboard],
+                ["hero", t("Hero & Floating Cards", "صورة الهيرو والكروت العائمة"), Layers, (store.heroConfig.floatingCards || []).length],
                 ["projects", t("All Projects", "كل المشاريع"), FolderKanban, totalProjects],
                 ["drafts", t("Drafts", "المسودات"), Edit3, draftCount],
                 ["published", t("Published", "المنشورة"), CheckCircle2, publishedCount],
@@ -791,6 +794,11 @@ function AdminStaticShellInner({
         {/* Main Panel */}
         <main className="space-y-6 lg:col-span-9">
           <div className="rounded-xl border border-brand-white/10 bg-brand-white/[0.02] px-4 py-2.5 text-xs text-brand-white/70">
+            {activeTab === "hero" &&
+              t(
+                "Upload the main home hero photo, adjust face focal position with live preview, and manage up to 6 floating cards around it.",
+                "ارفع صورة الهيرو الرئيسية، اضبط نقطة تركيز الوجه مع المعاينة الحية، واختر حتى ٦ كروت عائمة حولها."
+              )}
             {activeTab === "overview" &&
               t(
                 "You see a quick summary of your projects, images, and latest publish status here.",
@@ -1215,6 +1223,25 @@ function AdminStaticShellInner({
             </>
           )}
 
+          {activeTab === "hero" && (
+            <HeroFloatingManagerPanel
+              initialHeroConfig={store.heroConfig}
+              heroCopy={store.pages.home.hero}
+              designs={store.designs || []}
+              projects={store.projects}
+              media={store.media}
+              busy={busy}
+              onUploadSingle={handleUploadSingle}
+              onSaveHeroConfig={async (nextHeroConfig) => {
+                await persistStoreToGitHub(
+                  { ...store, heroConfig: nextHeroConfig },
+                  "cms: update hero image and floating cards",
+                  false
+                );
+              }}
+            />
+          )}
+
           {activeTab === "showcase" && (
             <div className="space-y-6">
               <h1 className="text-2xl font-bold">
@@ -1330,7 +1357,7 @@ function AdminStaticShellInner({
               busy={busy}
               onUploadSingle={handleUploadSingle}
               onSaveSection={handleSaveSection}
-              onOpenHeroPhotosTab={() => setActiveTab("media")}
+              onOpenHeroPhotosTab={() => setActiveTab("hero")}
             />
           )}
 

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import type { HeroExperienceConfig, HeroSceneConfig } from "@/types/hero";
 import type { CmsHomePageContent, CmsStackedCardItem } from "@/types/cms";
 import { AnimatedStackedCards } from "@/components/motion/AnimatedStackedCards";
+import { FloatingHeroCards } from "./FloatingHeroCards";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -381,13 +382,23 @@ export function InteractiveHero({
         <div className="absolute inset-0 z-0 overflow-hidden">
           {reducedMotion ? (
             <div className="relative h-full w-full">
-              <img
-                src={activeReducedScene.imageUrl}
-                alt={
-                  isRtl ? activeReducedScene.altAr : activeReducedScene.altEn
-                }
-                className="h-full w-full object-cover object-top"
-              />
+              {(() => {
+                const comp = isRtl
+                  ? activeReducedScene.compositionAr
+                  : activeReducedScene.compositionEn;
+                return (
+                  <img
+                    src={activeReducedScene.imageUrl}
+                    alt={
+                      isRtl ? activeReducedScene.altAr : activeReducedScene.altEn
+                    }
+                    className="h-full w-full object-cover"
+                    style={{
+                      objectPosition: `${comp.focalX}% ${comp.focalY}%`,
+                    }}
+                  />
+                );
+              })()}
             </div>
           ) : (
             activeScenes.map((scene, idx) => {
@@ -473,8 +484,16 @@ export function InteractiveHero({
           }}
         />
 
+        {/* FLOATING FEATURED DESIGN CARDS (Lazy-Loaded, Parallax + Gentle Drift) */}
+        <FloatingHeroCards
+          cards={heroConfig.floatingCards}
+          locale={locale}
+          reducedMotion={reducedMotion}
+          stageRef={stageRef}
+        />
+
         {/* EDITORIAL FOREGROUND CONTENT GRID */}
-        <div className="relative z-20 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 pt-24 pb-8 sm:px-10 lg:px-16 lg:pt-28 lg:pb-12">
+        <div className="pointer-events-none relative z-20 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 pt-24 pb-8 sm:px-10 lg:px-16 lg:pt-28 lg:pb-12">
           {/* Clean Top Positioning Strip (Dev SCROLL/CAM telemetry removed) */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-white/15 pb-4">
             <div className="flex items-center gap-3">
@@ -488,7 +507,7 @@ export function InteractiveHero({
           {/* Center-Start Scroll-Synchronized Narrative Beats */}
           <div className="relative my-auto flex min-h-[300px] w-full max-w-2xl items-center py-6 lg:min-h-[360px]">
             {reducedMotion ? (
-              <div className="w-full space-y-5 rounded-2xl border border-brand-white/15 bg-brand-charcoal/80 p-6 backdrop-blur-md sm:p-8">
+              <div className="pointer-events-auto w-full space-y-5 rounded-2xl border border-brand-white/15 bg-brand-charcoal/80 p-6 backdrop-blur-md sm:p-8">
                 <p className="text-xs font-semibold tracking-widest text-brand-orange uppercase">
                   {t("reducedMotionNote")}
                 </p>
@@ -566,7 +585,7 @@ export function InteractiveHero({
           </div>
 
           {/* Bottom Action Bar & Stacked Cards + Scroll Cue */}
-          <div className="flex flex-wrap items-end justify-between gap-4 lg:flex-nowrap lg:gap-6">
+          <div className="pointer-events-auto flex flex-wrap items-end justify-between gap-4 lg:flex-nowrap lg:gap-6">
             <div className="flex flex-wrap items-center gap-4">
               <Magnetic>
                 <Link

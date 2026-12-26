@@ -208,6 +208,25 @@ html[lang="ar"] .font-body-active {
   outline-offset: 3px;
 }
 
+@keyframes hero-float-drift {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(var(--float-rot, 0deg));
+  }
+  33% {
+    transform: translate3d(var(--float-dx, 5px), calc(var(--float-dy, -8px) * 0.7), 0)
+      rotate(calc(var(--float-rot, 0deg) + 1.2deg));
+  }
+  66% {
+    transform: translate3d(calc(var(--float-dx, 5px) * -0.7), var(--float-dy, -8px), 0)
+      rotate(calc(var(--float-rot, 0deg) - 1.1deg));
+  }
+}
+
+.animate-hero-float {
+  animation: hero-float-drift var(--float-dur, 7s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
 /* Reduced Motion Guarantee */
 @media (prefers-reduced-motion: reduce) {
   *,

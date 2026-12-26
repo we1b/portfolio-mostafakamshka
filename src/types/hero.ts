@@ -70,6 +70,20 @@ export interface HeroSceneConfig {
   compositionAr: LocaleSceneComposition;
 }
 
+export interface HeroFloatingCardItem {
+  id: string;
+  sourceType: "design" | "project" | "custom";
+  sourceId?: string;
+  imageUrl: string;
+  titleEn: string;
+  titleAr: string;
+  subtitleEn?: string;
+  subtitleAr?: string;
+  href?: string;
+  visible: boolean;
+  sortOrder: number;
+}
+
 export interface HeroExperienceConfig {
   scrollDistanceVh: number;
   scrubSmoothness: number;
@@ -77,4 +91,5 @@ export interface HeroExperienceConfig {
   showTelemetryHud: boolean;
   scenes: HeroSceneConfig[];
   textBeats: HeroTextBeat[];
+  floatingCards?: HeroFloatingCardItem[];
 }
