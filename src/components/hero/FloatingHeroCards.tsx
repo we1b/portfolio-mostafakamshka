@@ -20,9 +20,9 @@ interface FloatingSlotPreset {
 const FLOATING_SLOT_PRESETS: FloatingSlotPreset[] = [
   {
     ltrClass:
-      "top-[18%] left-[4.5%] w-[52px] sm:w-[68px] md:left-auto md:top-[16%] md:right-[2.5%] md:w-[104px] lg:w-[122px] xl:w-[136px]",
+      "bottom-[5.5%] left-[5%] w-[64px] sm:w-[76px] md:bottom-auto md:left-auto md:top-[16%] md:right-[2.5%] md:w-[104px] lg:w-[122px] xl:w-[136px]",
     rtlClass:
-      "top-[18%] left-[4.5%] w-[52px] sm:w-[68px] md:top-[16%] md:left-[2.5%] md:w-[104px] lg:w-[122px] xl:w-[136px]",
+      "bottom-[5.5%] right-[5%] w-[64px] sm:w-[76px] md:bottom-auto md:right-auto md:top-[16%] md:left-[2.5%] md:w-[104px] lg:w-[122px] xl:w-[136px]",
     depth: 0.9,
     rotateDeg: 4.5,
     floatDurationSec: 6.4,
@@ -32,9 +32,9 @@ const FLOATING_SLOT_PRESETS: FloatingSlotPreset[] = [
   },
   {
     ltrClass:
-      "bottom-[10.5%] right-[5%] w-[54px] sm:w-[70px] md:bottom-auto md:top-[40%] md:right-[2%] md:w-[112px] lg:w-[128px] xl:w-[144px]",
+      "bottom-[7%] left-[42%] w-[64px] sm:w-[76px] md:bottom-auto md:left-auto md:top-[43%] md:right-[2%] md:w-[112px] lg:w-[128px] xl:w-[144px]",
     rtlClass:
-      "bottom-[10.5%] left-[5%] w-[54px] sm:w-[70px] md:bottom-auto md:top-[40%] md:left-[2%] md:w-[112px] lg:w-[128px] xl:w-[144px]",
+      "bottom-[7%] right-[42%] w-[64px] sm:w-[76px] md:bottom-auto md:right-auto md:top-[43%] md:left-[2%] md:w-[112px] lg:w-[128px] xl:w-[144px]",
     depth: 1.4,
     rotateDeg: -5.5,
     floatDurationSec: 7.8,
@@ -44,9 +44,9 @@ const FLOATING_SLOT_PRESETS: FloatingSlotPreset[] = [
   },
   {
     ltrClass:
-      "bottom-[24.5%] right-[5%] w-[50px] sm:w-[66px] md:bottom-auto md:top-[15.5%] md:right-[15%] md:w-[92px] lg:w-[108px] xl:w-[120px]",
+      "bottom-[5.5%] right-[5%] w-[64px] sm:w-[76px] md:bottom-auto md:top-[15%] md:right-[15%] md:w-[92px] lg:w-[108px] xl:w-[120px]",
     rtlClass:
-      "bottom-[24.5%] left-[5%] w-[50px] sm:w-[66px] md:bottom-auto md:top-[15.5%] md:left-[15%] md:w-[92px] lg:w-[108px] xl:w-[120px]",
+      "bottom-[5.5%] left-[5%] w-[64px] sm:w-[76px] md:bottom-auto md:top-[15%] md:left-[15%] md:w-[92px] lg:w-[108px] xl:w-[120px]",
     depth: 0.72,
     rotateDeg: 3.2,
     floatDurationSec: 8.5,
@@ -56,9 +56,9 @@ const FLOATING_SLOT_PRESETS: FloatingSlotPreset[] = [
   },
   {
     ltrClass:
-      "hidden md:block md:top-[15.5%] md:left-[44%] md:w-[92px] lg:w-[106px] xl:w-[118px]",
+      "hidden md:block md:bottom-[7%] md:left-[44%] md:w-[94px] lg:w-[108px] xl:w-[120px]",
     rtlClass:
-      "hidden md:block md:top-[15.5%] md:left-[38%] md:w-[92px] lg:w-[106px] xl:w-[118px]",
+      "hidden md:block md:top-[15%] md:left-[34%] md:w-[94px] lg:w-[108px] xl:w-[120px]",
     depth: 1.55,
     rotateDeg: -4,
     floatDurationSec: 6.9,
@@ -68,9 +68,9 @@ const FLOATING_SLOT_PRESETS: FloatingSlotPreset[] = [
   },
   {
     ltrClass:
-      "hidden md:block md:bottom-[4.5%] md:left-[47%] md:w-[94px] lg:w-[110px] xl:w-[122px]",
+      "hidden md:block md:bottom-[7%] md:left-[18%] md:w-[94px] lg:w-[110px] xl:w-[122px]",
     rtlClass:
-      "hidden md:block md:bottom-[4.5%] md:left-[44%] md:w-[94px] lg:w-[110px] xl:w-[122px]",
+      "hidden md:block md:bottom-[7%] md:left-[36%] md:w-[94px] lg:w-[110px] xl:w-[122px]",
     depth: 1.1,
     rotateDeg: 5,
     floatDurationSec: 8.1,
@@ -80,9 +80,9 @@ const FLOATING_SLOT_PRESETS: FloatingSlotPreset[] = [
   },
   {
     ltrClass:
-      "hidden lg:block lg:top-[63%] lg:right-[2.5%] lg:w-[116px] xl:w-[128px]",
+      "hidden lg:block lg:top-[67%] lg:right-[2.5%] lg:w-[116px] xl:w-[128px]",
     rtlClass:
-      "hidden lg:block lg:top-[63%] lg:left-[2.5%] lg:w-[116px] xl:w-[128px]",
+      "hidden lg:block lg:top-[67%] lg:left-[2.5%] lg:w-[116px] xl:w-[128px]",
     depth: 1.25,
     rotateDeg: -3.5,
     floatDurationSec: 7.3,

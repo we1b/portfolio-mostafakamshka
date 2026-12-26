@@ -5,7 +5,8 @@ import enMessages from "@/i18n/messages/en.json";
 import arMessages from "@/i18n/messages/ar.json";
 import heroAssets from "@/data/hero-assets.json";
 import { DEFAULT_HERO_EXPERIENCE } from "@/data/default-hero-config";
-import type { HeroExperienceConfig } from "@/types/hero";
+import { clampFloatingCardsList } from "@/lib/hero/floating-cards";
+import type { HeroExperienceConfig, HeroFloatingCardItem } from "@/types/hero";
 import type {
   CmsActivityEntry,
   CmsBookingConfig,
@@ -486,6 +487,19 @@ function buildDefaultPages(): CmsWebsitePages {
         en: "New brand identity, art direction, and visual campaign case studies are currently being prepared for publication.",
         ar: "يتم حالياً تجهيز ونشر دراسات الحالة الخاصة بمشاريع الهوية البصرية والإخراج الفني والحملات الإبداعية.",
       },
+      headerVisual: {
+        imageUrl: "/uploads/site/hero-editorial-1920w.webp",
+        highResImageUrl: "/uploads/site/hero-editorial-2560w.webp",
+        mobileImageUrl: "/uploads/site/hero-editorial-1280w.webp",
+        altEn:
+          "Mustafa Kamshka seated in his cobalt-blue studio beside brushed mustard calligraphy reading MUSTAFA and STRATEGIC VISUAL THINKER.",
+        altAr:
+          "مصطفى كمشكاة جالساً في الاستوديو الأزرق بجوار كتابة فنية لاسمه مصطفى كمفكر بصري استراتيجي.",
+        focalX: 65,
+        focalY: 22,
+        mobileFocalY: 20,
+        floatingCards: [],
+      },
     },
     about: {
       eyebrow: {
@@ -861,6 +875,57 @@ function normalizeAndMigrateStore(raw: any): CmsStoreData {
     work: {
       ...defaults.pages.work,
       ...(raw.pages?.work || {}),
+      headerVisual: (() => {
+        const hv = raw.pages?.work?.headerVisual;
+        const defHv = defaults.pages.work.headerVisual!;
+        const rawCards = Array.isArray(hv?.floatingCards)
+          ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (hv.floatingCards as any[])
+              .filter(
+                (c) => c && typeof c.imageUrl === "string" && c.imageUrl.trim()
+              )
+              .map(
+                (c, idx: number): HeroFloatingCardItem => ({
+                  id: String(c.id || `work-float-${idx}`),
+                  sourceType:
+                    c.sourceType === "project" || c.sourceType === "custom"
+                      ? c.sourceType
+                      : "design",
+                  ...(c.sourceId ? { sourceId: String(c.sourceId) } : {}),
+                  imageUrl: String(c.imageUrl).trim(),
+                  titleEn: typeof c.titleEn === "string" ? c.titleEn : "",
+                  titleAr: typeof c.titleAr === "string" ? c.titleAr : "",
+                  ...(typeof c.subtitleEn === "string"
+                    ? { subtitleEn: c.subtitleEn }
+                    : {}),
+                  ...(typeof c.subtitleAr === "string"
+                    ? { subtitleAr: c.subtitleAr }
+                    : {}),
+                  ...(typeof c.href === "string" && c.href.trim()
+                    ? { href: c.href.trim() }
+                    : {}),
+                  visible: typeof c.visible === "boolean" ? c.visible : true,
+                  sortOrder: typeof c.sortOrder === "number" ? c.sortOrder : idx,
+                })
+              )
+              .sort((a, b) => a.sortOrder - b.sortOrder)
+          : defHv.floatingCards;
+        return {
+          ...defHv,
+          ...(hv || {}),
+          imageUrl:
+            typeof hv?.imageUrl === "string" && hv.imageUrl.trim()
+              ? hv.imageUrl.trim()
+              : defHv.imageUrl,
+          focalX: typeof hv?.focalX === "number" ? hv.focalX : defHv.focalX,
+          focalY: typeof hv?.focalY === "number" ? hv.focalY : defHv.focalY,
+          mobileFocalY:
+            typeof hv?.mobileFocalY === "number"
+              ? hv.mobileFocalY
+              : defHv.mobileFocalY,
+          floatingCards: clampFloatingCardsList(rawCards),
+        };
+      })(),
     },
     about: {
       ...defaults.pages.about,
@@ -962,49 +1027,13 @@ function normalizeAndMigrateStore(raw: any): CmsStoreData {
       }))
     : defaults.categories;
 
-  const rawFloatingCards: HeroExperienceConfig["floatingCards"] = Array.isArray(
-    raw.heroConfig?.floatingCards
-  )
-    ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (raw.heroConfig.floatingCards as any[])
-        .filter(
-          (c) => c && typeof c.imageUrl === "string" && c.imageUrl.trim()
-        )
-        .slice(0, 6)
-        .map((c, idx: number) => ({
-          id: String(c.id || `hero-float-${idx}`),
-          sourceType: (
-            c.sourceType === "project" || c.sourceType === "custom"
-              ? c.sourceType
-              : "design"
-          ) as "design" | "project" | "custom",
-          ...(c.sourceId ? { sourceId: String(c.sourceId) } : {}),
-          imageUrl: String(c.imageUrl).trim(),
-          titleEn: typeof c.titleEn === "string" ? c.titleEn : "",
-          titleAr: typeof c.titleAr === "string" ? c.titleAr : "",
-          ...(typeof c.subtitleEn === "string"
-            ? { subtitleEn: c.subtitleEn }
-            : {}),
-          ...(typeof c.subtitleAr === "string"
-            ? { subtitleAr: c.subtitleAr }
-            : {}),
-          ...(typeof c.href === "string" && c.href.trim()
-            ? { href: c.href.trim() }
-            : {}),
-          visible: typeof c.visible === "boolean" ? c.visible : true,
-          sortOrder: typeof c.sortOrder === "number" ? c.sortOrder : idx,
-        }))
-        .sort((a, b) => a.sortOrder - b.sortOrder)
-    : [];
-
   const heroConfig = raw.heroConfig
     ? {
         ...defaults.heroConfig,
         ...raw.heroConfig,
         showTelemetryHud: false,
-        floatingCards: rawFloatingCards,
       }
-    : { ...defaults.heroConfig, floatingCards: [] };
+    : defaults.heroConfig;
 
   const rawGf = raw.bookingConfig?.googleForm;
   const bookingConfig: CmsBookingConfig = {

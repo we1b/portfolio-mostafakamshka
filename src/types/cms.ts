@@ -1,4 +1,4 @@
-import type { HeroExperienceConfig } from "./hero";
+import type { HeroExperienceConfig, HeroFloatingCardItem } from "./hero";
 
 export type ProjectPublishStatus = "DRAFT" | "PUBLISHED";
 
@@ -216,6 +216,19 @@ export interface CmsHomePageContent {
   };
 }
 
+export interface CmsWorkHeaderVisualConfig {
+  imageUrl: string;
+  highResImageUrl?: string;
+  mobileImageUrl?: string;
+  blurDataURL?: string;
+  altEn: string;
+  altAr: string;
+  focalX: number;
+  focalY: number;
+  mobileFocalY: number;
+  floatingCards: HeroFloatingCardItem[];
+}
+
 export interface CmsWorkPageContent {
   eyebrow: BilingualPair;
   heading: BilingualPair;
@@ -225,6 +238,7 @@ export interface CmsWorkPageContent {
   showInteractiveShowcase: boolean;
   emptyStateHeading: BilingualPair;
   emptyStateBody: BilingualPair;
+  headerVisual?: CmsWorkHeaderVisualConfig;
 }
 
 export interface CmsAboutPageContent {

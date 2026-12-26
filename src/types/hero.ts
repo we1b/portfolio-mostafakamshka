@@ -91,5 +91,4 @@ export interface HeroExperienceConfig {
   showTelemetryHud: boolean;
   scenes: HeroSceneConfig[];
   textBeats: HeroTextBeat[];
-  floatingCards?: HeroFloatingCardItem[];
 }

@@ -426,6 +426,59 @@
       "emptyStateBody": {
         "en": "New brand identity, art direction, and visual campaign case studies are currently being prepared for publication.",
         "ar": "يتم حالياً تجهيز ونشر دراسات الحالة الخاصة بمشاريع الهوية البصرية والإخراج الفني والحملات الإبداعية."
+      },
+      "headerVisual": {
+        "imageUrl": "/uploads/site/hero-editorial-1920w.webp",
+        "highResImageUrl": "/uploads/site/hero-editorial-2560w.webp",
+        "mobileImageUrl": "/uploads/site/hero-editorial-1280w.webp",
+        "blurDataURL": "data:image/webp;base64,UklGRgABAABXRUJQVlA4IPQAAADwBgCdASogABIAPsFOo0yno6MiMBgIAPAYCWYAnTKDfZ9Sk3+I30MFHBhI27PT4Kwnv9eXekyzCCyaeoYJg4bAAP71eU2/tuizrjv7WTYliITlQd3+lM3YMEHdN+noClu0FU8kHTxC9zp+dJO8qbaQ/eYXKCzJi6L6aK6wdlYRXSBJRodi4a7CROvDh1d26cHfVtJ9yxwr01pGoAXt6B+OzzNHVXlFNnqVQ9nGJjZuAWwEk2cNCwtWN8b4LqDwEMyXNKQPmU0qLn4hS/rjaDj0G1tv1yf0MzCDShvTr60K4pISmLOI2tFdCTMGG0J160BXR0QA",
+        "altEn": "Mustafa Kamshka seated in his cobalt-blue studio beside brushed mustard calligraphy reading MUSTAFA and STRATEGIC VISUAL THINKER.",
+        "altAr": "مصطفى كمشكاة جالساً في الاستوديو الأزرق بجوار كتابة فنية لاسمه مصطفى كمفكر بصري استراتيجي.",
+        "focalX": 65,
+        "focalY": 22,
+        "mobileFocalY": 20,
+        "floatingCards": [
+          {
+            "id": "float-seed-1",
+            "sourceType": "design",
+            "imageUrl": "/uploads/site/untitled-1-26317.webp",
+            "titleEn": "Visual Direction Artwork",
+            "titleAr": "عمل توجيه بصري",
+            "href": "/work",
+            "visible": true,
+            "sortOrder": 0
+          },
+          {
+            "id": "float-seed-2",
+            "sourceType": "design",
+            "imageUrl": "/uploads/projects/untitled-1-copy-20921.webp",
+            "titleEn": "Social Campaign Design",
+            "titleAr": "تصميم حملة سوشيال ميديا",
+            "href": "/work",
+            "visible": true,
+            "sortOrder": 1
+          },
+          {
+            "id": "float-seed-3",
+            "sourceType": "design",
+            "imageUrl": "/uploads/projects/untitled-1-copy-1--34025.webp",
+            "titleEn": "Digital Brand Visual",
+            "titleAr": "تصميم بصري للعلامة",
+            "href": "/work",
+            "visible": true,
+            "sortOrder": 2
+          },
+          {
+            "id": "float-seed-4",
+            "sourceType": "design",
+            "imageUrl": "/uploads/projects/264-pe-sports-club-aaa-social-media-visu-83010.webp",
+            "titleEn": "PE Sports Visual System",
+            "titleAr": "نظام بصري متكامل",
+            "href": "/work",
+            "visible": true,
+            "sortOrder": 3
+          }
+        ]
       }
     },
     "about": {
@@ -689,14 +742,14 @@
     "scenes": [
       {
         "id": "scene-standing-master",
-        "title": "Editorial Hero — Strategic Visual Thinker",
+        "title": "Studio Standing Tableau (Home.jpg)",
         "poseType": "STANDING",
-        "imageUrl": "/uploads/site/hero-editorial-1920w.webp",
-        "highResImageUrl": "/uploads/site/hero-editorial-2560w.webp",
-        "mobileImageUrl": "/uploads/site/hero-editorial-1280w.webp",
-        "blurDataURL": "data:image/webp;base64,UklGRgABAABXRUJQVlA4IPQAAADwBgCdASogABIAPsFOo0yno6MiMBgIAPAYCWYAnTKDfZ9Sk3+I30MFHBhI27PT4Kwnv9eXekyzCCyaeoYJg4bAAP71eU2/tuizrjv7WTYliITlQd3+lM3YMEHdN+noClu0FU8kHTxC9zp+dJO8qbaQ/eYXKCzJi6L6aK6wdlYRXSBJRodi4a7CROvDh1d26cHfVtJ9yxwr01pGoAXt6B+OzzNHVXlFNnqVQ9nGJjZuAWwEk2cNCwtWN8b4LqDwEMyXNKQPmU0qLn4hS/rjaDj0G1tv1yf0MzCDShvTr60K4pISmLOI2tFdCTMGG0J160BXR0QA",
-        "altEn": "Mustafa Kamshka seated in his cobalt-blue studio beside brushed mustard calligraphy reading MUSTAFA and STRATEGIC VISUAL THINKER.",
-        "altAr": "مصطفى كمشكاة جالساً في الاستوديو الأزرق بجوار كتابة فنية لاسمه مصطفى كمفكر بصري استراتيجي.",
+        "imageUrl": "/media/hero/home-hero-1920w.webp",
+        "highResImageUrl": "/media/hero/home-hero-3840w.webp",
+        "mobileImageUrl": "/media/hero/home-hero-1280w.webp",
+        "blurDataURL": "data:image/webp;base64,UklGRh4BAABXRUJQVlA4IBIBAAAwBgCdASogABIAPsFOoEqnpCMhsAgA8BgJagCdMtU11oK8AIHwZfMtJA4o1pMT7S8TjLJZCFlqHXjAAP7y158BXcgSzbwdmqazWQ/2P3hOdGF4xuXdD2ZK2pmGUQSJ7mALQrBEBuoylrHT7mJZfNPMq6xCRf0YQ5PbkYz1xabRy0pVn0T6PVtgtLb3BSMzlmT8HrHsMmXIj3/W7qFEIK/wthxBTClT8RopugOjSXlsSnqs/HwYlmLIVa2zpi41KSX/zZI0+eiXu8iKz+jsL8G/mo2aLFsEnL0poz3Tl8vy2SOjFHDDe9LfKCjHTbq2otz9690Wgid60VxPfUn6Ts471/ZTCGtm88cpozRH1vySciAA",
+        "altEn": "Mustafa Kamshka standing in his creative studio surrounded by vintage CRT monitors and yellow concept direction tape reading IDEA, CREATIVE DIRECTION, and ART DIRECTION.",
+        "altAr": "مصطفى كمشكاة في الاستوديو الإبداعي محاطاً بشاشات كلاسيكية وأشرطة مفاهيمية تحمل عبارات الفكرة والتوجيه الإبداعي والإخراج الفني.",
         "enabled": true,
         "isInitial": true,
         "sortOrder": 0,
@@ -706,19 +759,19 @@
         "zoomTo": 2.95,
         "transitionDuration": 0.22,
         "compositionEn": {
-          "focalX": 65,
-          "focalY": 22,
-          "panXPercent": -4,
-          "panYPercent": 2,
-          "mobileFocalY": 20,
+          "focalX": 50,
+          "focalY": 14.5,
+          "panXPercent": 18,
+          "panYPercent": 3,
+          "mobileFocalY": 16,
           "textSide": "start"
         },
         "compositionAr": {
-          "focalX": 65,
-          "focalY": 22,
-          "panXPercent": -12,
-          "panYPercent": 2,
-          "mobileFocalY": 20,
+          "focalX": 50,
+          "focalY": 14.5,
+          "panXPercent": -18,
+          "panYPercent": 3,
+          "mobileFocalY": 16,
           "textSide": "start"
         }
       }
@@ -762,48 +815,6 @@
         "titleAr": "أفكار مصاغة لتدوم.",
         "subtitleEn": "From foundational brand architecture to expressive visual campaigns — crafted with clarity, purpose, and distinct personality.",
         "subtitleAr": "من البنية التأسيسية للهوية البصرية إلى الحملات الإبداعية المعبرة — بصياغة متزنة، ورسالة واضحة، وشخصية متفردة."
-      }
-    ],
-    "floatingCards": [
-      {
-        "id": "float-seed-1",
-        "sourceType": "design",
-        "imageUrl": "/uploads/site/untitled-1-26317.webp",
-        "titleEn": "Visual Direction Artwork",
-        "titleAr": "عمل توجيه بصري",
-        "href": "/work",
-        "visible": true,
-        "sortOrder": 0
-      },
-      {
-        "id": "float-seed-2",
-        "sourceType": "design",
-        "imageUrl": "/uploads/projects/untitled-1-copy-20921.webp",
-        "titleEn": "Social Campaign Design",
-        "titleAr": "تصميم حملة سوشيال ميديا",
-        "href": "/work",
-        "visible": true,
-        "sortOrder": 1
-      },
-      {
-        "id": "float-seed-3",
-        "sourceType": "design",
-        "imageUrl": "/uploads/projects/untitled-1-copy-1--34025.webp",
-        "titleEn": "Digital Brand Visual",
-        "titleAr": "تصميم بصري للعلامة",
-        "href": "/work",
-        "visible": true,
-        "sortOrder": 2
-      },
-      {
-        "id": "float-seed-4",
-        "sourceType": "design",
-        "imageUrl": "/uploads/projects/264-pe-sports-club-aaa-social-media-visu-83010.webp",
-        "titleEn": "PE Sports Visual System",
-        "titleAr": "نظام بصري متكامل",
-        "href": "/work",
-        "visible": true,
-        "sortOrder": 3
       }
     ]
   },

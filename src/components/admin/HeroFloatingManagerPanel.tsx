@@ -27,47 +27,58 @@ import {
 import { cn } from "@/lib/utils";
 import type {
   CmsDesignItem,
-  CmsHomePageContent,
   CmsMediaCategory,
   CmsMediaItem,
   CmsProject,
+  CmsWorkHeaderVisualConfig,
+  CmsWorkPageContent,
 } from "@/types/cms";
-import type {
-  HeroExperienceConfig,
-  HeroFloatingCardItem,
-  HeroSceneConfig,
-} from "@/types/hero";
+import type { HeroFloatingCardItem } from "@/types/hero";
+
+const DEFAULT_WORK_HEADER_VISUAL: CmsWorkHeaderVisualConfig = {
+  imageUrl: "/uploads/site/hero-editorial-1920w.webp",
+  highResImageUrl: "/uploads/site/hero-editorial-2560w.webp",
+  mobileImageUrl: "/uploads/site/hero-editorial-1280w.webp",
+  altEn:
+    "Mustafa Kamshka seated in his cobalt-blue studio beside brushed mustard calligraphy.",
+  altAr:
+    "مصطفى كمشكاة جالساً في الاستوديو الأزرق بجوار كتابة فنية لاسمه مصطفى.",
+  focalX: 65,
+  focalY: 22,
+  mobileFocalY: 20,
+  floatingCards: [],
+};
 
 const PREVIEW_SLOT_CLASSES_LTR = [
   "top-[16%] right-[3%] w-[10.5%] rotate-[4.5deg]",
-  "top-[40%] right-[2.5%] w-[11%] -rotate-[5.5deg]",
-  "top-[15.5%] right-[15%] w-[9.5%] rotate-[3deg]",
-  "top-[15.5%] left-[44%] w-[9.5%] -rotate-[4deg]",
-  "bottom-[6%] left-[47%] w-[9.5%] rotate-[5deg]",
-  "top-[63%] right-[3%] w-[10%] -rotate-[3.5deg]",
+  "top-[43%] right-[2.5%] w-[11%] -rotate-[5.5deg]",
+  "top-[15%] right-[16%] w-[9.5%] rotate-[3deg]",
+  "bottom-[7%] left-[44%] w-[9.5%] -rotate-[4deg]",
+  "bottom-[7%] left-[18%] w-[9.5%] rotate-[5deg]",
+  "top-[67%] right-[3%] w-[10%] -rotate-[3.5deg]",
 ];
 
 const PREVIEW_SLOT_CLASSES_RTL = [
   "top-[16%] left-[3%] w-[10.5%] rotate-[4.5deg]",
-  "top-[40%] left-[2.5%] w-[11%] -rotate-[5.5deg]",
-  "top-[15.5%] left-[15%] w-[9.5%] rotate-[3deg]",
-  "top-[15.5%] left-[38%] w-[9.5%] -rotate-[4deg]",
-  "bottom-[6%] left-[44%] w-[9.5%] rotate-[5deg]",
-  "top-[63%] left-[3%] w-[10%] -rotate-[3.5deg]",
+  "top-[43%] left-[2.5%] w-[11%] -rotate-[5.5deg]",
+  "top-[15%] left-[16%] w-[9.5%] rotate-[3deg]",
+  "top-[15%] left-[34%] w-[9.5%] -rotate-[4deg]",
+  "bottom-[7%] left-[36%] w-[9.5%] rotate-[5deg]",
+  "top-[67%] left-[3%] w-[10%] -rotate-[3.5deg]",
 ];
 
 export function HeroFloatingManagerPanel({
-  initialHeroConfig,
-  heroCopy,
+  initialWorkHeaderVisual,
+  workCopy,
   designs,
   projects,
   media,
   busy,
   onUploadSingle,
-  onSaveHeroConfig,
+  onSaveWorkHeaderVisual,
 }: {
-  initialHeroConfig: HeroExperienceConfig;
-  heroCopy: CmsHomePageContent["hero"];
+  initialWorkHeaderVisual?: CmsWorkHeaderVisualConfig;
+  workCopy: CmsWorkPageContent;
   designs: CmsDesignItem[];
   projects: CmsProject[];
   media: CmsMediaItem[];
@@ -76,12 +87,14 @@ export function HeroFloatingManagerPanel({
     file: File,
     category: CmsMediaCategory
   ) => Promise<string | null>;
-  onSaveHeroConfig: (nextConfig: HeroExperienceConfig) => Promise<void>;
+  onSaveWorkHeaderVisual: (nextVisual: CmsWorkHeaderVisualConfig) => Promise<void>;
 }) {
   const { isAr, t } = useAdminLang();
-  const [heroConfig, setHeroConfig] = useState<HeroExperienceConfig>(
-    () => structuredClone(initialHeroConfig)
-  );
+  const [visual, setVisual] = useState<CmsWorkHeaderVisualConfig>(() => ({
+    ...DEFAULT_WORK_HEADER_VISUAL,
+    ...(initialWorkHeaderVisual || {}),
+    floatingCards: [...(initialWorkHeaderVisual?.floatingCards || [])],
+  }));
   const [previewLang, setPreviewLang] = useState<"en" | "ar">(
     isAr ? "ar" : "en"
   );
@@ -94,53 +107,34 @@ export function HeroFloatingManagerPanel({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    setHeroConfig(structuredClone(initialHeroConfig));
-  }, [initialHeroConfig]);
+    setVisual({
+      ...DEFAULT_WORK_HEADER_VISUAL,
+      ...(initialWorkHeaderVisual || {}),
+      floatingCards: [...(initialWorkHeaderVisual?.floatingCards || [])],
+    });
+  }, [initialWorkHeaderVisual]);
 
-  const primaryScene: HeroSceneConfig = heroConfig.scenes[0];
-  const floatingCards: HeroFloatingCardItem[] = heroConfig.floatingCards || [];
+  const floatingCards: HeroFloatingCardItem[] = visual.floatingCards || [];
   const visiblePreviewCards = resolveVisibleFloatingCards(floatingCards);
   const atCardLimit = floatingCards.length >= MAX_HERO_FLOATING_CARDS;
 
-  const updatePrimaryScene = (patch: Partial<HeroSceneConfig>) => {
-    setHeroConfig((prev) => ({
-      ...prev,
-      scenes: prev.scenes.map((scene, idx) =>
-        idx === 0 ? { ...scene, ...patch } : scene
-      ),
-    }));
-  };
-
-  const updatePrimaryComposition = (
-    patch: Partial<HeroSceneConfig["compositionEn"]>
-  ) => {
-    setHeroConfig((prev) => ({
-      ...prev,
-      scenes: prev.scenes.map((scene, idx) =>
-        idx === 0
-          ? {
-              ...scene,
-              compositionEn: { ...scene.compositionEn, ...patch },
-              compositionAr: { ...scene.compositionAr, ...patch },
-            }
-          : scene
-      ),
-    }));
+  const updateVisual = (patch: Partial<CmsWorkHeaderVisualConfig>) => {
+    setVisual((prev) => ({ ...prev, ...patch }));
   };
 
   const setFloatingCards = (
     updater: (prev: HeroFloatingCardItem[]) => HeroFloatingCardItem[]
   ) => {
-    setHeroConfig((prev) => ({
+    setVisual((prev) => ({
       ...prev,
       floatingCards: clampFloatingCardsList(updater(prev.floatingCards || [])),
     }));
   };
 
-  const handleUploadHeroPhoto = async (file: File) => {
+  const handleUploadHeaderPhoto = async (file: File) => {
     const url = await onUploadSingle(file, "hero");
     if (!url) return;
-    updatePrimaryScene({
+    updateVisual({
       imageUrl: url,
       highResImageUrl: url,
       mobileImageUrl: url,
@@ -270,7 +264,6 @@ export function HeroFloatingManagerPanel({
   };
 
   const previewIsRtl = previewLang === "ar";
-  const comp = primaryScene.compositionEn;
 
   return (
     <div className="space-y-8">
@@ -279,50 +272,50 @@ export function HeroFloatingManagerPanel({
         <div>
           <p className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
             {t(
-              "Home Hero Visual Experience",
-              "الواجهة الرئيسية للهيرو والكروت العائمة"
+              "Work Page Visual Header & Floating Cards",
+              "الواجهة البصرية لصفحة الأعمال والكروت العائمة"
             )}
           </p>
           <h1 className="mt-1 text-2xl font-bold text-brand-white">
             {t(
-              "Hero Image & Floating Design Cards",
-              "صورة الهيرو وكروت التصاميم العائمة"
+              "Work Header Image & Floating Design Cards",
+              "صورة واجهة صفحة الأعمال والكروت العائمة"
             )}
           </h1>
           <FieldHelp
-            en="Upload your main hero photograph, check focal framing with live preview, and pick up to 6 floating design cards around it."
-            ar="ارفع صورة الهيرو الرئيسية، راجع التموضع في المعاينة الحية، واختر حتى ٦ كروت من تصاميمك أو مشاريعك لتطفو حولها."
+            en="Upload your personal-branding header photo for the Work page, preview it live with the Work headline, and pick up to 6 floating design cards around it. Your Home Hero remains untouched."
+            ar="ارفع صورتك الشخصية لواجهة صفحة الأعمال (Work)، عاينها مباشرة مع العنوان، واختر حتى ٦ كروت من تصاميمك أو مشاريعك لتطفو حولها. صورة الواجهة الرئيسية (Home) تظل كما هي تماماً."
           />
         </div>
 
         <button
           type="button"
           disabled={busy}
-          onClick={() => onSaveHeroConfig(heroConfig)}
+          onClick={() => onSaveWorkHeaderVisual(visual)}
           className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-2.5 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
         >
           <Save className="h-3.5 w-3.5" />
           <span>
-            {t("Save & Publish Hero", "حفظ ونشر الهيرو")}
+            {t("Save & Publish Work Header", "حفظ ونشر واجهة الأعمال")}
           </span>
         </button>
       </div>
 
-      {/* SECTION 1: HERO PHOTOGRAPH UPLOAD + FOCAL POINT + LIVE PREVIEW */}
+      {/* SECTION 1: WORK HEADER PHOTOGRAPH UPLOAD + FOCAL POINT + LIVE PREVIEW */}
       <div className="grid gap-6 xl:grid-cols-12">
         <div className="space-y-4 rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 xl:col-span-5">
           <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-brand-sky uppercase">
             <ImageIcon className="h-4 w-4 text-brand-orange" />
-            <span>{t("Hero Image Settings", "إعدادات صورة الهيرو")}</span>
+            <span>{t("Work Header Image Settings", "إعدادات صورة صفحة الأعمال")}</span>
           </div>
 
           <div className="space-y-2">
             <label className="block text-xs font-semibold text-brand-white">
-              {t("Upload Hero Photograph", "رفع صورة الهيرو الرئيسية")}
+              {t("Upload Work Header Photograph", "رفع صورة واجهة صفحة الأعمال")}
             </label>
             <FieldHelp
-              en="Upload a high-resolution studio photo (JPG, PNG, or WebP). It is compressed automatically into fast WebP for instant loading."
-              ar="ارفع صورة الاستوديو عالية الجودة (JPG أو PNG أو WebP). يتم ضغطها تلقائياً إلى WebP لسرعة التحميل."
+              en="Upload your editorial studio photo (JPG, PNG, or WebP). It is compressed automatically into fast WebP for instant loading at the top of the Work page."
+              ar="ارفع صورة الاستوديو عالية الجودة (JPG أو PNG أو WebP). يتم ضغطها تلقائياً إلى WebP وتظهر في أعلى صفحة الأعمال."
             />
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand-electric px-4 py-2 text-xs font-semibold text-brand-white hover:bg-brand-orange">
@@ -330,7 +323,7 @@ export function HeroFloatingManagerPanel({
                 <span>
                   {busy
                     ? t("Uploading & Compressing...", "جاري الرفع والضغط...")
-                    : t("Upload Hero Image", "رفع صورة الهيرو")}
+                    : t("Upload Work Header Image", "رفع صورة صفحة الأعمال")}
                 </span>
                 <input
                   type="file"
@@ -339,7 +332,7 @@ export function HeroFloatingManagerPanel({
                   className="hidden"
                   onChange={async (e) => {
                     const f = e.target.files?.[0];
-                    if (f) await handleUploadHeroPhoto(f);
+                    if (f) await handleUploadHeaderPhoto(f);
                     e.target.value = "";
                   }}
                 />
@@ -349,18 +342,18 @@ export function HeroFloatingManagerPanel({
 
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-brand-white">
-              {t("Hero Image URL", "رابط صورة الهيرو")}
+              {t("Work Header Image URL", "رابط صورة واجهة الأعمال")}
             </label>
             <FieldHelp
-              en="Path to the currently active hero image. Updates automatically when you upload above, or select an image below."
-              ar="مسار صورة الهيرو الحالية. يتحدث تلقائياً بعد الرفع أو يمكنك اختيار صورة من المكتبة بالأسفل."
+              en="Path to the currently active Work page header photo. Updates automatically on upload, or choose an image below."
+              ar="مسار الصورة الحالية في أعلى صفحة الأعمال. يتحدث تلقائياً بعد الرفع أو يمكنك اختيار صورة من المكتبة."
             />
             <input
               type="text"
               dir="ltr"
-              value={primaryScene.imageUrl}
+              value={visual.imageUrl}
               onChange={(e) =>
-                updatePrimaryScene({
+                updateVisual({
                   imageUrl: e.target.value,
                   highResImageUrl: e.target.value,
                   mobileImageUrl: e.target.value,
@@ -380,8 +373,8 @@ export function HeroFloatingManagerPanel({
                 )}
               </label>
               <FieldHelp
-                en="Click any previously uploaded image to preview it as the hero background."
-                ar="اضغط على أي صورة مرفوعة مسبقاً لتجربتها كخلفية للهيرو."
+                en="Click any previously uploaded image to preview it as the Work page header background."
+                ar="اضغط على أي صورة مرفوعة مسبقاً لتجربتها في أعلى صفحة الأعمال."
               />
               <div className="flex max-h-24 gap-2 overflow-x-auto pb-1">
                 {media.slice(0, 12).map((m) => (
@@ -389,7 +382,7 @@ export function HeroFloatingManagerPanel({
                     key={m.id}
                     type="button"
                     onClick={() =>
-                      updatePrimaryScene({
+                      updateVisual({
                         imageUrl: m.url,
                         highResImageUrl: m.url,
                         mobileImageUrl: m.url,
@@ -397,7 +390,7 @@ export function HeroFloatingManagerPanel({
                     }
                     className={cn(
                       "relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border transition-all",
-                      primaryScene.imageUrl === m.url
+                      visual.imageUrl === m.url
                         ? "border-brand-orange ring-2 ring-brand-orange/50"
                         : "border-brand-white/15 opacity-75 hover:opacity-100"
                     )}
@@ -423,7 +416,7 @@ export function HeroFloatingManagerPanel({
                 <button
                   type="button"
                   onClick={() =>
-                    updatePrimaryComposition({
+                    updateVisual({
                       focalX: 65,
                       focalY: 22,
                       mobileFocalY: 20,
@@ -436,7 +429,7 @@ export function HeroFloatingManagerPanel({
                 <button
                   type="button"
                   onClick={() =>
-                    updatePrimaryComposition({
+                    updateVisual({
                       focalX: 50,
                       focalY: 16,
                       mobileFocalY: 16,
@@ -449,36 +442,36 @@ export function HeroFloatingManagerPanel({
               </div>
             </div>
             <FieldHelp
-              en="Keeps your face properly centered when the screen resizes or scrolls, especially on mobile portrait view."
-              ar="يحافظ على ظهور وجهك بوضوح عند اختلاف مقاسات الشاشة والموبايل أو أثناء التمرير."
+              en="Keeps your face properly centered when the screen resizes, especially on mobile portrait view."
+              ar="يحافظ على ظهور وجهك بوضوح عند اختلاف مقاسات الشاشة والموبايل."
             />
             <div className="grid grid-cols-2 gap-3 text-xs">
               <label className="space-y-1">
                 <span className="text-brand-white/75">
-                  {t(`Horizontal X (${comp.focalX}%)`, `الأفقي X (${comp.focalX}%)`)}
+                  {t(`Horizontal X (${visual.focalX}%)`, `الأفقي X (${visual.focalX}%)`)}
                 </span>
                 <input
                   type="range"
                   min={15}
                   max={85}
-                  value={comp.focalX}
+                  value={visual.focalX}
                   onChange={(e) =>
-                    updatePrimaryComposition({ focalX: Number(e.target.value) })
+                    updateVisual({ focalX: Number(e.target.value) })
                   }
                   className="w-full accent-brand-orange"
                 />
               </label>
               <label className="space-y-1">
                 <span className="text-brand-white/75">
-                  {t(`Vertical Y (${comp.focalY}%)`, `الرأسي Y (${comp.focalY}%)`)}
+                  {t(`Vertical Y (${visual.focalY}%)`, `الرأسي Y (${visual.focalY}%)`)}
                 </span>
                 <input
                   type="range"
                   min={5}
                   max={60}
-                  value={comp.focalY}
+                  value={visual.focalY}
                   onChange={(e) =>
-                    updatePrimaryComposition({
+                    updateVisual({
                       focalY: Number(e.target.value),
                       mobileFocalY: Number(e.target.value),
                     })
@@ -496,8 +489,8 @@ export function HeroFloatingManagerPanel({
               </span>
               <input
                 type="text"
-                value={primaryScene.altEn}
-                onChange={(e) => updatePrimaryScene({ altEn: e.target.value })}
+                value={visual.altEn}
+                onChange={(e) => updateVisual({ altEn: e.target.value })}
                 className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3 py-2 text-xs text-brand-white"
               />
             </label>
@@ -508,14 +501,14 @@ export function HeroFloatingManagerPanel({
               <input
                 type="text"
                 dir="rtl"
-                value={primaryScene.altAr}
-                onChange={(e) => updatePrimaryScene({ altAr: e.target.value })}
+                value={visual.altAr}
+                onChange={(e) => updateVisual({ altAr: e.target.value })}
                 className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3 py-2 text-xs text-brand-white"
               />
             </label>
           </div>
           <FieldHelp
-            en="Describes the hero photo for search engines and screen readers in both languages."
+            en="Describes the Work header image for search engines and screen readers in both languages."
             ar="وصف الصورة لمحركات البحث وقارئات الشاشة باللغتين."
           />
         </div>
@@ -526,14 +519,14 @@ export function HeroFloatingManagerPanel({
             <div>
               <span className="text-xs font-bold tracking-wider text-brand-sky uppercase">
                 {t(
-                  "Live Hero & Floating Cards Preview",
-                  "معاينة حية للهيرو والكروت العائمة"
+                  "Live Work Header & Floating Cards Preview",
+                  "معاينة حية لواجهة الأعمال والكروت العائمة"
                 )}
               </span>
               <p className="text-[11px] text-brand-white/60">
                 {t(
-                  "Instant preview of unsaved hero photo, headline, and floating cards.",
-                  "معاينة فورية لصورة الهيرو والعنوان والكروت العائمة قبل الحفظ."
+                  "Instant preview of unsaved Work header image, headline, and floating cards.",
+                  "معاينة فورية لصورة واجهة الأعمال والعنوان والكروت العائمة قبل الحفظ."
                 )}
               </p>
             </div>
@@ -602,23 +595,25 @@ export function HeroFloatingManagerPanel({
                 "relative overflow-hidden rounded-xl border border-brand-white/15 bg-brand-charcoal shadow-2xl",
                 previewDevice === "desktop"
                   ? "aspect-[16/9] w-full"
-                  : "aspect-[9/16] w-[260px]"
+                  : "aspect-[9/14] w-[260px]"
               )}
             >
-              {primaryScene.imageUrl ? (
+              {visual.imageUrl ? (
                 <img
-                  src={primaryScene.imageUrl}
-                  alt={previewIsRtl ? primaryScene.altAr : primaryScene.altEn}
+                  src={visual.imageUrl}
+                  alt={previewIsRtl ? visual.altAr : visual.altEn}
                   className="h-full w-full object-cover"
                   style={{
-                    objectPosition: `${comp.focalX}% ${
-                      previewDevice === "mobile" ? comp.mobileFocalY : comp.focalY
+                    objectPosition: `${visual.focalX}% ${
+                      previewDevice === "mobile"
+                        ? visual.mobileFocalY
+                        : visual.focalY
                     }%`,
                   }}
                 />
               ) : (
                 <div className="flex h-full items-center justify-center text-xs text-brand-white/40">
-                  {t("No hero image selected", "لم يتم اختيار صورة هيرو")}
+                  {t("No image selected", "لم يتم اختيار صورة")}
                 </div>
               )}
 
@@ -626,8 +621,8 @@ export function HeroFloatingManagerPanel({
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background: previewIsRtl
-                    ? "linear-gradient(270deg, rgba(24,26,33,0.85) 0%, rgba(24,39,107,0.45) 45%, rgba(24,26,33,0.12) 80%)"
-                    : "linear-gradient(90deg, rgba(24,26,33,0.85) 0%, rgba(24,39,107,0.45) 45%, rgba(24,26,33,0.12) 80%)",
+                    ? "linear-gradient(270deg, rgba(24,26,33,0.9) 0%, rgba(24,39,107,0.55) 45%, rgba(24,26,33,0.14) 80%)"
+                    : "linear-gradient(90deg, rgba(24,26,33,0.9) 0%, rgba(24,39,107,0.55) 45%, rgba(24,26,33,0.14) 80%)",
                 }}
               />
 
@@ -638,14 +633,16 @@ export function HeroFloatingManagerPanel({
                     ? idx >= 3
                       ? "hidden"
                       : idx === 0
-                        ? "top-[18%] left-[4.5%] w-[16%]"
+                        ? previewIsRtl
+                          ? "bottom-[6%] right-[5%] w-[18%]"
+                          : "bottom-[6%] left-[5%] w-[18%]"
                         : idx === 1
                           ? previewIsRtl
-                            ? "bottom-[10.5%] left-[5%] w-[16%]"
-                            : "bottom-[10.5%] right-[5%] w-[16%]"
+                            ? "bottom-[7%] right-[42%] w-[18%]"
+                            : "bottom-[7%] left-[42%] w-[18%]"
                           : previewIsRtl
-                            ? "bottom-[24.5%] left-[5%] w-[15%]"
-                            : "bottom-[24.5%] right-[5%] w-[15%]"
+                            ? "bottom-[6%] left-[5%] w-[18%]"
+                            : "bottom-[6%] right-[5%] w-[18%]"
                     : previewIsRtl
                       ? PREVIEW_SLOT_CLASSES_RTL[idx % PREVIEW_SLOT_CLASSES_RTL.length]
                       : PREVIEW_SLOT_CLASSES_LTR[idx % PREVIEW_SLOT_CLASSES_LTR.length];
@@ -667,32 +664,20 @@ export function HeroFloatingManagerPanel({
                 );
               })}
 
-              {/* Headline Preview */}
-              <div className="relative z-10 flex h-full flex-col justify-between p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-[9px] font-semibold text-brand-sky uppercase">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" />
-                  <span className="truncate">
-                    {previewIsRtl
-                      ? heroCopy.positioningTag.ar
-                      : heroCopy.positioningTag.en}
-                  </span>
-                </div>
-                <div className="my-auto max-w-[55%]">
-                  <p className="text-[9px] font-semibold text-brand-sky">
-                    {previewIsRtl
-                      ? heroCopy.act1Eyebrow.ar
-                      : heroCopy.act1Eyebrow.en}
+              {/* Work Headline Preview */}
+              <div className="relative z-10 flex h-full flex-col justify-start p-5 pt-7 md:justify-center">
+                <div className="max-w-[55%]">
+                  <p className="text-[9px] font-semibold tracking-wider text-brand-sky uppercase">
+                    {previewIsRtl ? workCopy.eyebrow.ar : workCopy.eyebrow.en}
                   </p>
-                  <p className="font-display-active mt-1 text-base leading-tight font-bold text-brand-white sm:text-xl">
-                    {previewIsRtl ? heroCopy.act1Title.ar : heroCopy.act1Title.en}
+                  <p className="font-display-active mt-1.5 text-base leading-tight font-bold text-brand-white sm:text-xl">
+                    {previewIsRtl ? workCopy.heading.ar : workCopy.heading.en}
                   </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-brand-orange px-2.5 py-1 text-[9px] font-semibold text-brand-white">
+                  <p className="mt-2 line-clamp-3 text-[10px] text-brand-white/75">
                     {previewIsRtl
-                      ? heroCopy.ctaPrimaryLabel.ar
-                      : heroCopy.ctaPrimaryLabel.en}
-                  </span>
+                      ? workCopy.description.ar
+                      : workCopy.description.en}
+                  </p>
                 </div>
               </div>
             </div>
@@ -700,18 +685,14 @@ export function HeroFloatingManagerPanel({
         </div>
       </div>
 
-      {/* SECTION 2: FLOATING CARDS PICKER (DESIGNS + PROJECTS, MAX 6, ORDER + VISIBILITY) */}
+      {/* SECTION 2: FLOATING CARDS PICKER (DESIGNS + PROJECTS + MEDIA, MAX 6, ORDER + VISIBILITY) */}
       <div className="grid gap-6 xl:grid-cols-12">
-        {/* Left: Choose from Existing Designs / Projects */}
         <div className="space-y-4 rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 xl:col-span-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-brand-sky uppercase">
               <Sparkles className="h-4 w-4 text-brand-orange" />
               <span>
-                {t(
-                  "Pick Designs & Projects",
-                  "اختر من التصاميم والمشاريع"
-                )}
+                {t("Pick Designs & Projects", "اختر من التصاميم والمشاريع")}
               </span>
             </div>
             <span
@@ -727,8 +708,8 @@ export function HeroFloatingManagerPanel({
           </div>
 
           <FieldHelp
-            en="Select up to 6 designs or projects to float softly around your hero photo. Images are lazy-loaded automatically."
-            ar="اختر حتى ٦ تصاميم أو مشاريع لتطفو بهدوء حول صورة الهيرو. الصور تُحمّل تدريجياً (Lazy-load) لعدم إبطاء الصفحة."
+            en="Select up to 6 designs, projects, or media artworks to float softly around the Work page header photo. Images are lazy-loaded automatically."
+            ar="اختر حتى ٦ تصاميم أو مشاريع أو صور لتطفو بهدوء حول صورة واجهة صفحة الأعمال. الصور تُحمّل تدريجياً (Lazy-load) لعدم إبطاء الصفحة."
           />
 
           <div className="flex flex-wrap gap-2 border-b border-brand-white/10 pb-3">
@@ -834,67 +815,67 @@ export function HeroFloatingManagerPanel({
             )
           ) : pickerTab === "projects" ? (
             projects.length === 0 ? (
-            <p className="text-xs text-brand-white/55">
-              {t("No projects created yet.", "لا توجد مشاريع مضافة بعد.")}
-            </p>
-          ) : (
-            <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-              {projects.map((proj) => {
-                const added = floatingCards.some(
-                  (c) => c.sourceType === "project" && c.sourceId === proj.id
-                );
-                const thumb =
-                  proj.coverImageUrl || proj.showcaseImages[0] || "";
-                return (
-                  <div
-                    key={proj.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-brand-white/10 bg-brand-charcoal/80 p-2.5"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      {thumb && (
-                        <img
-                          src={thumb}
-                          alt={proj.titleEn}
-                          className="aspect-[4/5] w-10 shrink-0 rounded-lg object-cover"
-                        />
-                      )}
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-brand-white">
-                          {isAr ? proj.titleAr : proj.titleEn}
-                        </p>
-                        <p className="truncate text-[10px] text-brand-sky">
-                          {isAr ? proj.categoryAr : proj.categoryEn} · {proj.status}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={added || atCardLimit || !thumb}
-                      onClick={() => addFromProject(proj)}
-                      className={cn(
-                        "inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold",
-                        added
-                          ? "border border-brand-electric/40 bg-brand-electric/15 text-brand-sky"
-                          : "bg-brand-orange text-brand-white hover:bg-brand-electric disabled:opacity-40"
-                      )}
+              <p className="text-xs text-brand-white/55">
+                {t("No projects created yet.", "لا توجد مشاريع مضافة بعد.")}
+              </p>
+            ) : (
+              <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                {projects.map((proj) => {
+                  const added = floatingCards.some(
+                    (c) => c.sourceType === "project" && c.sourceId === proj.id
+                  );
+                  const thumb =
+                    proj.coverImageUrl || proj.showcaseImages[0] || "";
+                  return (
+                    <div
+                      key={proj.id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-brand-white/10 bg-brand-charcoal/80 p-2.5"
                     >
-                      {added ? (
-                        <>
-                          <Check className="h-3 w-3" />
-                          <span>{t("Added", "مضاف")}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="h-3 w-3" />
-                          <span>{t("Add", "إضافة")}</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )
+                      <div className="flex min-w-0 items-center gap-3">
+                        {thumb && (
+                          <img
+                            src={thumb}
+                            alt={proj.titleEn}
+                            className="aspect-[4/5] w-10 shrink-0 rounded-lg object-cover"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold text-brand-white">
+                            {isAr ? proj.titleAr : proj.titleEn}
+                          </p>
+                          <p className="truncate text-[10px] text-brand-sky">
+                            {isAr ? proj.categoryAr : proj.categoryEn} · {proj.status}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={added || atCardLimit || !thumb}
+                        onClick={() => addFromProject(proj)}
+                        className={cn(
+                          "inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold",
+                          added
+                            ? "border border-brand-electric/40 bg-brand-electric/15 text-brand-sky"
+                            : "bg-brand-orange text-brand-white hover:bg-brand-electric disabled:opacity-40"
+                        )}
+                      >
+                        {added ? (
+                          <>
+                            <Check className="h-3 w-3" />
+                            <span>{t("Added", "مضاف")}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-3 w-3" />
+                            <span>{t("Add", "إضافة")}</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )
           ) : (
             <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
               {media
@@ -989,23 +970,23 @@ export function HeroFloatingManagerPanel({
               <Layers className="h-4 w-4 text-brand-orange" />
               <span>
                 {t(
-                  `Active Hero Floating Cards (${floatingCards.length} / ${MAX_HERO_FLOATING_CARDS})`,
-                  `الكروت العائمة المختارة (${floatingCards.length} / ${MAX_HERO_FLOATING_CARDS})`
+                  `Active Work Header Floating Cards (${floatingCards.length} / ${MAX_HERO_FLOATING_CARDS})`,
+                  `الكروت العائمة في صفحة الأعمال (${floatingCards.length} / ${MAX_HERO_FLOATING_CARDS})`
                 )}
               </span>
             </div>
           </div>
 
           <FieldHelp
-            en="Drag cards or use arrows to set their order around the hero image. Toggle the eye button to show or hide any card without removing it."
-            ar="اسحب الكروت أو استخدم الأسهم لتحديد ترتيبها حول صورة الهيرو. اضغط زر العين لإظهار أو إخفاء أي كارت بدون حذفه."
+            en="Drag cards or use arrows to set their order around the Work page header photo. Toggle the eye button to show or hide any card without removing it."
+            ar="اسحب الكروت أو استخدم الأسهم لتحديد ترتيبها حول صورة واجهة صفحة الأعمال. اضغط زر العين لإظهار أو إخفاء أي كارت بدون حذفه."
           />
 
           {floatingCards.length === 0 ? (
             <div className="rounded-xl border border-dashed border-brand-white/20 p-10 text-center text-xs text-brand-white/60">
               {t(
-                "No floating cards chosen yet. Pick designs or projects from the panel beside this one.",
-                "لم يتم اختيار كروت عائمة بعد. اختر من التصاميم أو المشاريع من القائمة المجاورة."
+                "No floating cards chosen yet. Pick designs, projects, or media artworks from the panel beside this one.",
+                "لم يتم اختيار كروت عائمة بعد. اختر من التصاميم أو المشاريع أو الصور من القائمة المجاورة."
               )}
             </div>
           ) : (
