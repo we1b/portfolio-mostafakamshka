@@ -216,6 +216,12 @@ export interface CmsHomePageContent {
   };
 }
 
+export interface CmsWorkCoverflowAnimationConfig {
+  flipSpeedMs: number;
+  scrollDistanceVh: number;
+  pauseCooldownMs: number;
+}
+
 export interface CmsWorkHeaderVisualConfig {
   imageUrl: string;
   highResImageUrl?: string;
@@ -227,6 +233,7 @@ export interface CmsWorkHeaderVisualConfig {
   focalY: number;
   mobileFocalY: number;
   floatingCards: HeroFloatingCardItem[];
+  coverflowAnimation?: CmsWorkCoverflowAnimationConfig;
 }
 
 export interface CmsWorkPageContent {

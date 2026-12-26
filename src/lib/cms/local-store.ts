@@ -499,6 +499,11 @@ function buildDefaultPages(): CmsWebsitePages {
         focalY: 22,
         mobileFocalY: 20,
         floatingCards: [],
+        coverflowAnimation: {
+          flipSpeedMs: 700,
+          scrollDistanceVh: 135,
+          pauseCooldownMs: 900,
+        },
       },
     },
     about: {
@@ -924,6 +929,20 @@ function normalizeAndMigrateStore(raw: any): CmsStoreData {
               ? hv.mobileFocalY
               : defHv.mobileFocalY,
           floatingCards: clampFloatingCardsList(rawCards),
+          coverflowAnimation: {
+            flipSpeedMs:
+              typeof hv?.coverflowAnimation?.flipSpeedMs === "number"
+                ? Math.max(200, Math.min(2000, hv.coverflowAnimation.flipSpeedMs))
+                : 700,
+            scrollDistanceVh:
+              typeof hv?.coverflowAnimation?.scrollDistanceVh === "number"
+                ? Math.max(95, Math.min(260, hv.coverflowAnimation.scrollDistanceVh))
+                : 135,
+            pauseCooldownMs:
+              typeof hv?.coverflowAnimation?.pauseCooldownMs === "number"
+                ? Math.max(0, Math.min(4000, hv.coverflowAnimation.pauseCooldownMs))
+                : 900,
+          },
         };
       })(),
     },

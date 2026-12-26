@@ -11,19 +11,39 @@ import {
 import { ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import type { CmsStackedCardItem } from "@/types/cms";
+import type {
+  CmsStackedCardItem,
+  CmsWorkCoverflowAnimationConfig,
+} from "@/types/cms";
+
+export const DEFAULT_WORK_COVERFLOW_ANIMATION: CmsWorkCoverflowAnimationConfig = {
+  flipSpeedMs: 700,
+  scrollDistanceVh: 135,
+  pauseCooldownMs: 900,
+};
 
 interface WorkCoverflowShowcaseProps {
   cards: CmsStackedCardItem[];
   locale: string;
+  animationConfig?: CmsWorkCoverflowAnimationConfig;
 }
 
 export function WorkCoverflowShowcase({
   cards,
   locale,
+  animationConfig,
 }: WorkCoverflowShowcaseProps) {
   const isRtl = locale === "ar";
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
+
+  const flipSpeedMs =
+    animationConfig?.flipSpeedMs ?? DEFAULT_WORK_COVERFLOW_ANIMATION.flipSpeedMs;
+  const scrollDistanceVh =
+    animationConfig?.scrollDistanceVh ??
+    DEFAULT_WORK_COVERFLOW_ANIMATION.scrollDistanceVh;
+  const pauseCooldownMs =
+    animationConfig?.pauseCooldownMs ??
+    DEFAULT_WORK_COVERFLOW_ANIMATION.pauseCooldownMs;
 
   const displayCards = useMemo(
     () =>
@@ -38,6 +58,7 @@ export function WorkCoverflowShowcase({
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef<{ x: number; y: number; active: boolean }>({
     x: 0,
     y: 0,
@@ -53,7 +74,7 @@ export function WorkCoverflowShowcase({
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  // Scroll-driven automatic flip through the 3 cards as visitor scrolls
+  // Scroll-driven automatic flip starting immediately below header with zero blank gap
   useEffect(() => {
     if (reducedMotion || displayCards.length <= 1) return;
 
@@ -63,12 +84,17 @@ export function WorkCoverflowShowcase({
       rafId = 0;
       if (Date.now() < manualPauseUntilRef.current) return;
       const el = wrapperRef.current;
-      if (!el) return;
+      const stickyEl = stickyRef.current;
+      if (!el || !stickyEl) return;
 
       const rect = el.getBoundingClientRect();
-      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-      const traveled = Math.max(0, Math.min(scrollable, -rect.top));
-      const progress = traveled / scrollable;
+      const stickyHeight = stickyEl.offsetHeight || window.innerHeight * 0.65;
+      const stickyTravel = Math.max(120, el.offsetHeight - stickyHeight);
+      // Begin flipping slightly before rect.top reaches 0 so cards flip soon after scrolling past header
+      const entryOffset = window.innerHeight * 0.25;
+      const totalTravel = stickyTravel + entryOffset;
+      const traveled = Math.max(0, Math.min(totalTravel, entryOffset - rect.top));
+      const progress = traveled / totalTravel;
 
       const count = displayCards.length;
       const targetIdx = Math.min(count - 1, Math.floor(progress * count));
@@ -92,10 +118,10 @@ export function WorkCoverflowShowcase({
       if (displayCards.length <= 1) return;
       const total = displayCards.length;
       const normalized = ((nextIdx % total) + total) % total;
-      manualPauseUntilRef.current = Date.now() + 900;
+      manualPauseUntilRef.current = Date.now() + pauseCooldownMs;
       setActiveIndex(normalized);
     },
-    [displayCards.length]
+    [displayCards.length, pauseCooldownMs]
   );
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -126,17 +152,23 @@ export function WorkCoverflowShowcase({
     <section
       ref={wrapperRef}
       aria-label={isRtl ? "عرض الأعمال المختارة" : "Selected Works Coverflow"}
+      style={
+        !reducedMotion && total > 1
+          ? { minHeight: `${scrollDistanceVh}vh` }
+          : undefined
+      }
       className={cn(
         "relative bg-brand-charcoal",
-        !reducedMotion && total > 1 ? "min-h-[190vh]" : "py-14 lg:py-20"
+        (reducedMotion || total <= 1) && "py-8 lg:py-12"
       )}
     >
       <div
+        ref={stickyRef}
         className={cn(
-          "flex w-full items-center justify-center overflow-hidden",
+          "flex w-full items-start justify-center overflow-hidden",
           !reducedMotion && total > 1
-            ? "sticky top-0 min-h-[100svh] py-12"
-            : "py-6"
+            ? "sticky top-16 pt-2 pb-8 md:top-20 md:pt-4 md:pb-12"
+            : "py-2"
         )}
       >
         <div
@@ -145,7 +177,7 @@ export function WorkCoverflowShowcase({
           data-coverflow-stage="true"
           data-cursor={total > 1 ? "drag" : "view"}
           style={{ perspective: "1400px" }}
-          className="relative mx-auto flex h-[430px] w-full max-w-[1440px] items-center justify-center px-4 select-none sm:h-[540px] sm:px-6 md:h-[600px] lg:h-[680px] lg:px-8"
+          className="relative mx-auto flex h-[380px] w-full max-w-[1440px] items-center justify-center px-4 select-none sm:h-[490px] sm:px-6 md:h-[580px] lg:h-[670px] lg:px-8"
         >
           {displayCards.map((card, idx) => {
             // Map circular relative offset into -1 (left/prev), 0 (center), +1 (right/next)
@@ -251,8 +283,12 @@ export function WorkCoverflowShowcase({
                   if (!isCenter) selectCard(idx);
                 }}
                 data-cursor={isCenter ? "view" : "explore"}
+                style={{
+                  transitionDuration: reducedMotion ? "0ms" : `${flipSpeedMs}ms`,
+                  transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
                 className={cn(
-                  "absolute w-[72%] max-w-[330px] cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform sm:w-[52%] sm:max-w-[400px] md:w-[42%] md:max-w-[490px] lg:max-w-[530px]",
+                  "absolute w-[72%] max-w-[300px] cursor-pointer transition-all will-change-transform sm:w-[52%] sm:max-w-[380px] md:w-[42%] md:max-w-[460px] lg:max-w-[530px]",
                   posClass
                 )}
               >

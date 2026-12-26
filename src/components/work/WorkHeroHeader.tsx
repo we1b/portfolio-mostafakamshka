@@ -37,7 +37,7 @@ export function WorkHeroHeader({
   return (
     <section
       aria-label={isRtl ? "واجهة صفحة الأعمال" : "Selected Works Header"}
-      className="relative flex min-h-[540px] items-center overflow-hidden bg-brand-charcoal pt-32 pb-20 md:min-h-[620px] md:pt-36 md:pb-24 lg:min-h-[680px] lg:pt-44 lg:pb-28"
+      className="relative flex min-h-[450px] items-center overflow-hidden bg-brand-charcoal pt-28 pb-10 md:min-h-[560px] md:pt-36 md:pb-12 lg:min-h-[620px] lg:pt-40 lg:pb-14"
     >
       {/* Background Personal-Branding Studio Photo */}
       <div
@@ -83,7 +83,7 @@ export function WorkHeroHeader({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-44"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24"
         style={{
           background:
             "linear-gradient(0deg, #181A21 0%, rgba(24,26,33,0.68) 48%, rgba(24,26,33,0) 100%)",

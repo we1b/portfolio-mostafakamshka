@@ -12,7 +12,9 @@ import {
   Layers,
   Monitor,
   Plus,
+  RotateCcw,
   Save,
+  Sliders,
   Smartphone,
   Sparkles,
   Trash2,
@@ -36,6 +38,12 @@ import type { HeroFloatingCardItem } from "@/types/hero";
 
 const MAX_WORK_FLIP_CARDS = 3;
 
+const DEFAULT_COVERFLOW_ANIMATION = {
+  flipSpeedMs: 700,
+  scrollDistanceVh: 135,
+  pauseCooldownMs: 900,
+};
+
 const DEFAULT_WORK_HEADER_VISUAL: CmsWorkHeaderVisualConfig = {
   imageUrl: "/uploads/site/hero-editorial-1920w.webp",
   highResImageUrl: "/uploads/site/hero-editorial-2560w.webp",
@@ -48,6 +56,7 @@ const DEFAULT_WORK_HEADER_VISUAL: CmsWorkHeaderVisualConfig = {
   focalY: 22,
   mobileFocalY: 20,
   floatingCards: [],
+  coverflowAnimation: { ...DEFAULT_COVERFLOW_ANIMATION },
 };
 
 export function HeroFloatingManagerPanel({
@@ -1123,6 +1132,135 @@ export function HeroFloatingManagerPanel({
             </div>
           )}
         </div>
+      </div>
+
+      {/* SECTION 3: COVERFLOW ANIMATION CONTROLS */}
+      <div className="rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-brand-sky uppercase">
+              <Sliders className="h-4 w-4 text-brand-orange" />
+              <span>
+                {t(
+                  "3-Card Flipping Animation Settings",
+                  "إعدادات حركة وتقليب البطاقات الثلاث"
+                )}
+              </span>
+            </div>
+            <FieldHelp
+              en="Fine-tune how fast the 3 cards flip, how much scrolling triggers each flip, and how long manual swipe/tap pauses auto-flip."
+              ar="اضبط سرعة تقليب البطاقات الثلاث، ومسافة التمرير المطلوبة لكل تقليب، ومدة التوقف المؤقت بعد السحب أو الضغط اليدوي."
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              updateVisual({
+                coverflowAnimation: { ...DEFAULT_COVERFLOW_ANIMATION },
+              })
+            }
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand-white/20 px-3.5 py-1.5 text-[11px] font-semibold text-brand-white hover:border-brand-sky hover:text-brand-sky"
+          >
+            <RotateCcw className="h-3 w-3" />
+            <span>{t("Reset Defaults", "استعادة الافتراضي")}</span>
+          </button>
+        </div>
+
+        {(() => {
+          const anim = {
+            ...DEFAULT_COVERFLOW_ANIMATION,
+            ...(visual.coverflowAnimation || {}),
+          };
+          const updateAnim = (patch: Partial<typeof DEFAULT_COVERFLOW_ANIMATION>) =>
+            updateVisual({
+              coverflowAnimation: { ...anim, ...patch },
+            });
+
+          return (
+            <div className="grid gap-5 md:grid-cols-3">
+              {/* Flip Speed */}
+              <div className="space-y-2 rounded-xl border border-brand-white/10 bg-brand-charcoal/70 p-4">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                  <span className="text-brand-white">
+                    {t("Flip Speed", "سرعة التقليب")}
+                  </span>
+                  <span className="rounded-full bg-brand-indigo px-2.5 py-0.5 text-[11px] font-bold text-brand-sky">
+                    {anim.flipSpeedMs} ms
+                  </span>
+                </div>
+                <FieldHelp
+                  en="Controls how fast the cards slide and rotate into place on flip (250–1500 ms). Default: 700 ms."
+                  ar="يتحكم في سرعة حركة البطاقات أثناء الانتقال للمركز (250–1500 مللي ثانية). الافتراضي: 700 مللي ثانية."
+                />
+                <input
+                  type="range"
+                  min={250}
+                  max={1500}
+                  step={50}
+                  value={anim.flipSpeedMs}
+                  onChange={(e) =>
+                    updateAnim({ flipSpeedMs: Number(e.target.value) })
+                  }
+                  className="w-full accent-brand-orange"
+                />
+              </div>
+
+              {/* Scroll Distance / Sensitivity */}
+              <div className="space-y-2 rounded-xl border border-brand-white/10 bg-brand-charcoal/70 p-4">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                  <span className="text-brand-white">
+                    {t("Scroll Distance / Sensitivity", "مسافة / حساسية التمرير")}
+                  </span>
+                  <span className="rounded-full bg-brand-indigo px-2.5 py-0.5 text-[11px] font-bold text-brand-sky">
+                    {anim.scrollDistanceVh} vh
+                  </span>
+                </div>
+                <FieldHelp
+                  en="Controls scroll travel across the 3 cards (100–240 vh). Lower value = flips sooner with less scroll. Default: 135 vh."
+                  ar="يحدد مسافة التمرير المطلوبة للتقليب بين البطاقات الثلاث (100–240 vh). قيمة أقل = تقليب أسرع بتمرير أقل. الافتراضي: 135 vh."
+                />
+                <input
+                  type="range"
+                  min={100}
+                  max={240}
+                  step={5}
+                  value={anim.scrollDistanceVh}
+                  onChange={(e) =>
+                    updateAnim({ scrollDistanceVh: Number(e.target.value) })
+                  }
+                  className="w-full accent-brand-orange"
+                />
+              </div>
+
+              {/* Pause on Touch / Click Cooldown */}
+              <div className="space-y-2 rounded-xl border border-brand-white/10 bg-brand-charcoal/70 p-4">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                  <span className="text-brand-white">
+                    {t("Pause-on-Touch Cooldown", "مدة التوقف بعد السحب/الضغط")}
+                  </span>
+                  <span className="rounded-full bg-brand-indigo px-2.5 py-0.5 text-[11px] font-bold text-brand-sky">
+                    {anim.pauseCooldownMs} ms
+                  </span>
+                </div>
+                <FieldHelp
+                  en="How long scroll flipping pauses after a visitor taps or swipes a card manually (0–3000 ms). Default: 900 ms."
+                  ar="المدة التي يتوقف فيها تقليب التمرير مؤقتاً بعد سحب أو ضغط الزائر على البطاقة يدوياً (0–3000 مللي ثانية). الافتراضي: 900 مللي ثانية."
+                />
+                <input
+                  type="range"
+                  min={0}
+                  max={3000}
+                  step={100}
+                  value={anim.pauseCooldownMs}
+                  onChange={(e) =>
+                    updateAnim({ pauseCooldownMs: Number(e.target.value) })
+                  }
+                  className="w-full accent-brand-orange"
+                />
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

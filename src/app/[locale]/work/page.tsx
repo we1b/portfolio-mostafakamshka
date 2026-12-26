@@ -82,7 +82,11 @@ export default async function WorkPage({
 
       {/* 2. Sole Project Display: 3-Card Coverflow (Scroll-Driven Flip, No Grid Below) */}
       {threeCoverflowCards.length > 0 ? (
-        <WorkCoverflowShowcase cards={threeCoverflowCards} locale={locale} />
+        <WorkCoverflowShowcase
+          cards={threeCoverflowCards}
+          locale={locale}
+          animationConfig={headerVisual.coverflowAnimation}
+        />
       ) : (
         <section className="py-16 lg:py-24">
           <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">

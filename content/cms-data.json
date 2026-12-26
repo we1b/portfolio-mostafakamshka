@@ -468,7 +468,12 @@
             "visible": true,
             "sortOrder": 2
           }
-        ]
+        ],
+        "coverflowAnimation": {
+          "flipSpeedMs": 700,
+          "scrollDistanceVh": 135,
+          "pauseCooldownMs": 900
+        }
       }
     },
     "about": {
