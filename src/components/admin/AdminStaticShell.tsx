@@ -747,7 +747,7 @@ function AdminStaticShellInner({
             {(
               [
                 ["overview", t("Overview", "نظرة عامة"), LayoutDashboard],
-                ["hero", t("Work Header & Cards", "واجهة الأعمال والكروت العائمة"), Layers, (store.pages.work.headerVisual?.floatingCards || []).length],
+                ["hero", t("Work Header & 3 Cards", "واجهة الأعمال والبطاقات الـ ٣"), Layers, Math.min(3, (store.pages.work.headerVisual?.floatingCards || []).length)],
                 ["projects", t("All Projects", "كل المشاريع"), FolderKanban, totalProjects],
                 ["drafts", t("Drafts", "المسودات"), Edit3, draftCount],
                 ["published", t("Published", "المنشورة"), CheckCircle2, publishedCount],
@@ -796,8 +796,8 @@ function AdminStaticShellInner({
           <div className="rounded-xl border border-brand-white/10 bg-brand-white/[0.02] px-4 py-2.5 text-xs text-brand-white/70">
             {activeTab === "hero" &&
               t(
-                "Upload the Work page header photo, adjust face focal position with live preview, and manage up to 6 floating cards around it.",
-                "ارفع صورة واجهة صفحة الأعمال، اضبط نقطة تركيز الوجه مع المعاينة الحية، واختر حتى ٦ كروت عائمة حولها."
+                "Upload the Work page personal-branding photo with live preview, and choose the 3 flipping cards and their order.",
+                "ارفع صورتك الشخصية لواجهة صفحة الأعمال مع معاينة حية، واختر البطاقات الثلاث المتقلبة وترتيبها."
               )}
             {activeTab === "overview" &&
               t(

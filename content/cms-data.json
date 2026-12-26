@@ -467,16 +467,6 @@
             "href": "/work",
             "visible": true,
             "sortOrder": 2
-          },
-          {
-            "id": "float-seed-4",
-            "sourceType": "design",
-            "imageUrl": "/uploads/projects/264-pe-sports-club-aaa-social-media-visu-83010.webp",
-            "titleEn": "PE Sports Visual System",
-            "titleAr": "نظام بصري متكامل",
-            "href": "/work",
-            "visible": true,
-            "sortOrder": 3
           }
         ]
       }

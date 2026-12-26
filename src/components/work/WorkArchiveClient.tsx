@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { WorkCurvedRibbon } from "./WorkCurvedRibbon";
 import type { CmsCategory, CmsProject } from "@/types/cms";
 
 interface WorkArchiveClientProps {
@@ -132,13 +131,6 @@ export function WorkArchiveClient({
         </div>
       ) : (
         <>
-          {/* Curved Moving Ribbon (Desktop) / Smooth Horizontal Swipe Row (Mobile) -> Settles into Gallery Grid */}
-          <WorkCurvedRibbon
-            projects={filteredProjects}
-            locale={locale}
-            previewSuffix={previewSuffix}
-          />
-
           <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
             {filteredProjects.slice(0, visibleCount).map((proj) => {
               const cover = resolveCover(proj);

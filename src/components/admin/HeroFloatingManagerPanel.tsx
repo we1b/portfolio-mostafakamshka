@@ -21,7 +21,6 @@ import {
 import { FieldHelp, useAdminLang } from "./AdminLangContext";
 import {
   clampFloatingCardsList,
-  MAX_HERO_FLOATING_CARDS,
   resolveVisibleFloatingCards,
 } from "@/lib/hero/floating-cards";
 import { cn } from "@/lib/utils";
@@ -34,6 +33,8 @@ import type {
   CmsWorkPageContent,
 } from "@/types/cms";
 import type { HeroFloatingCardItem } from "@/types/hero";
+
+const MAX_WORK_FLIP_CARDS = 3;
 
 const DEFAULT_WORK_HEADER_VISUAL: CmsWorkHeaderVisualConfig = {
   imageUrl: "/uploads/site/hero-editorial-1920w.webp",
@@ -48,24 +49,6 @@ const DEFAULT_WORK_HEADER_VISUAL: CmsWorkHeaderVisualConfig = {
   mobileFocalY: 20,
   floatingCards: [],
 };
-
-const PREVIEW_SLOT_CLASSES_LTR = [
-  "top-[16%] right-[3%] w-[10.5%] rotate-[4.5deg]",
-  "top-[43%] right-[2.5%] w-[11%] -rotate-[5.5deg]",
-  "top-[15%] right-[16%] w-[9.5%] rotate-[3deg]",
-  "bottom-[7%] left-[44%] w-[9.5%] -rotate-[4deg]",
-  "bottom-[7%] left-[18%] w-[9.5%] rotate-[5deg]",
-  "top-[67%] right-[3%] w-[10%] -rotate-[3.5deg]",
-];
-
-const PREVIEW_SLOT_CLASSES_RTL = [
-  "top-[16%] left-[3%] w-[10.5%] rotate-[4.5deg]",
-  "top-[43%] left-[2.5%] w-[11%] -rotate-[5.5deg]",
-  "top-[15%] left-[16%] w-[9.5%] rotate-[3deg]",
-  "top-[15%] left-[34%] w-[9.5%] -rotate-[4deg]",
-  "bottom-[7%] left-[36%] w-[9.5%] rotate-[5deg]",
-  "top-[67%] left-[3%] w-[10%] -rotate-[3.5deg]",
-];
 
 export function HeroFloatingManagerPanel({
   initialWorkHeaderVisual,
@@ -101,8 +84,8 @@ export function HeroFloatingManagerPanel({
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">(
     "desktop"
   );
-  const [pickerTab, setPickerTab] = useState<"designs" | "projects" | "media">(
-    "designs"
+  const [pickerTab, setPickerTab] = useState<"projects" | "designs" | "media">(
+    "projects"
   );
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
@@ -114,9 +97,15 @@ export function HeroFloatingManagerPanel({
     });
   }, [initialWorkHeaderVisual]);
 
-  const floatingCards: HeroFloatingCardItem[] = visual.floatingCards || [];
-  const visiblePreviewCards = resolveVisibleFloatingCards(floatingCards);
-  const atCardLimit = floatingCards.length >= MAX_HERO_FLOATING_CARDS;
+  const floatingCards: HeroFloatingCardItem[] = (visual.floatingCards || []).slice(
+    0,
+    MAX_WORK_FLIP_CARDS
+  );
+  const visiblePreviewCards = resolveVisibleFloatingCards(floatingCards).slice(
+    0,
+    MAX_WORK_FLIP_CARDS
+  );
+  const atCardLimit = floatingCards.length >= MAX_WORK_FLIP_CARDS;
 
   const updateVisual = (patch: Partial<CmsWorkHeaderVisualConfig>) => {
     setVisual((prev) => ({ ...prev, ...patch }));
@@ -127,7 +116,9 @@ export function HeroFloatingManagerPanel({
   ) => {
     setVisual((prev) => ({
       ...prev,
-      floatingCards: clampFloatingCardsList(updater(prev.floatingCards || [])),
+      floatingCards: clampFloatingCardsList(
+        updater(prev.floatingCards || []).slice(0, MAX_WORK_FLIP_CARDS)
+      ),
     }));
   };
 
@@ -272,19 +263,19 @@ export function HeroFloatingManagerPanel({
         <div>
           <p className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
             {t(
-              "Work Page Visual Header & Floating Cards",
-              "الواجهة البصرية لصفحة الأعمال والكروت العائمة"
+              "Work Page Header & 3 Flipping Project Cards",
+              "واجهة صفحة الأعمال والبطاقات الثلاث المتقلبة"
             )}
           </p>
           <h1 className="mt-1 text-2xl font-bold text-brand-white">
             {t(
-              "Work Header Image & Floating Design Cards",
-              "صورة واجهة صفحة الأعمال والكروت العائمة"
+              "Work Header Image & 3 Flipping Cards",
+              "صورة واجهة الأعمال والبطاقات الثلاث المتقلبة"
             )}
           </h1>
           <FieldHelp
-            en="Upload your personal-branding header photo for the Work page, preview it live with the Work headline, and pick up to 6 floating design cards around it. Your Home Hero remains untouched."
-            ar="ارفع صورتك الشخصية لواجهة صفحة الأعمال (Work)، عاينها مباشرة مع العنوان، واختر حتى ٦ كروت من تصاميمك أو مشاريعك لتطفو حولها. صورة الواجهة الرئيسية (Home) تظل كما هي تماماً."
+            en="Upload your personal-branding image for the top of the Work page, and choose which 3 projects or designs appear in the stacked flipping cards below it (with order control and show/hide). Your Home Hero remains unchanged."
+            ar="ارفع صورتك الشخصية لأعلى صفحة الأعمال، واختر المشاريع أو التصاميم الثلاثة التي تظهر في البطاقات المتراكبة المتقلبة أسفلها (مع التحكم في الترتيب والإظهار/الإخفاء). صورة الصفحة الرئيسية تظل كما هي."
           />
         </div>
 
@@ -519,14 +510,14 @@ export function HeroFloatingManagerPanel({
             <div>
               <span className="text-xs font-bold tracking-wider text-brand-sky uppercase">
                 {t(
-                  "Live Work Header & Floating Cards Preview",
-                  "معاينة حية لواجهة الأعمال والكروت العائمة"
+                  "Live Work Header Preview (Clean Header, No Floating Cards)",
+                  "معاينة حية لواجهة صفحة الأعمال (بدون كروت عائمة)"
                 )}
               </span>
               <p className="text-[11px] text-brand-white/60">
                 {t(
-                  "Instant preview of unsaved Work header image, headline, and floating cards.",
-                  "معاينة فورية لصورة واجهة الأعمال والعنوان والكروت العائمة قبل الحفظ."
+                  "Instant preview of your personal-branding header image and the 3 flipping cards section below.",
+                  "معاينة فورية لصورتك الشخصية في أعلى صفحة الأعمال والبطاقات الثلاث المتقلبة."
                 )}
               </p>
             </div>
@@ -626,44 +617,6 @@ export function HeroFloatingManagerPanel({
                 }}
               />
 
-              {/* Floating Cards Overlay inside Preview */}
-              {visiblePreviewCards.map((fc, idx) => {
-                const slotCls =
-                  previewDevice === "mobile"
-                    ? idx >= 3
-                      ? "hidden"
-                      : idx === 0
-                        ? previewIsRtl
-                          ? "bottom-[6%] right-[5%] w-[18%]"
-                          : "bottom-[6%] left-[5%] w-[18%]"
-                        : idx === 1
-                          ? previewIsRtl
-                            ? "bottom-[7%] right-[42%] w-[18%]"
-                            : "bottom-[7%] left-[42%] w-[18%]"
-                          : previewIsRtl
-                            ? "bottom-[6%] left-[5%] w-[18%]"
-                            : "bottom-[6%] right-[5%] w-[18%]"
-                    : previewIsRtl
-                      ? PREVIEW_SLOT_CLASSES_RTL[idx % PREVIEW_SLOT_CLASSES_RTL.length]
-                      : PREVIEW_SLOT_CLASSES_LTR[idx % PREVIEW_SLOT_CLASSES_LTR.length];
-
-                return (
-                  <div
-                    key={fc.id}
-                    className={cn(
-                      "pointer-events-none absolute aspect-[4/5] overflow-hidden rounded-lg border border-brand-white/25 bg-brand-charcoal/85 shadow-xl",
-                      slotCls
-                    )}
-                  >
-                    <img
-                      src={fc.imageUrl}
-                      alt={previewIsRtl ? fc.titleAr : fc.titleEn}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                );
-              })}
-
               {/* Work Headline Preview */}
               <div className="relative z-10 flex h-full flex-col justify-start p-5 pt-7 md:justify-center">
                 <div className="max-w-[55%]">
@@ -682,6 +635,31 @@ export function HeroFloatingManagerPanel({
               </div>
             </div>
           </div>
+
+          {visiblePreviewCards.length > 0 && (
+            <div className="flex items-center justify-center gap-3 rounded-xl border border-brand-white/10 bg-brand-charcoal/60 p-3">
+              <span className="text-[11px] font-semibold text-brand-sky">
+                {t("3 Flipping Cards Order:", "ترتيب البطاقات الثلاث المتقلبة:")}
+              </span>
+              <div className="flex items-center gap-2">
+                {visiblePreviewCards.map((fc, i) => (
+                  <div
+                    key={fc.id}
+                    className="relative aspect-[4/5] w-11 overflow-hidden rounded-lg border border-brand-electric/50 bg-brand-charcoal"
+                  >
+                    <img
+                      src={fc.imageUrl}
+                      alt={fc.titleEn}
+                      className="h-full w-full object-cover object-center"
+                    />
+                    <span className="absolute top-0.5 left-0.5 rounded bg-brand-charcoal/85 px-1 text-[9px] font-bold text-brand-orange">
+                      #{i + 1}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -703,13 +681,13 @@ export function HeroFloatingManagerPanel({
                   : "bg-brand-electric/20 text-brand-sky"
               )}
             >
-              {floatingCards.length} / {MAX_HERO_FLOATING_CARDS}
+              {floatingCards.length} / {MAX_WORK_FLIP_CARDS}
             </span>
           </div>
 
           <FieldHelp
-            en="Select up to 6 designs, projects, or media artworks to float softly around the Work page header photo. Images are lazy-loaded automatically."
-            ar="اختر حتى ٦ تصاميم أو مشاريع أو صور لتطفو بهدوء حول صورة واجهة صفحة الأعمال. الصور تُحمّل تدريجياً (Lazy-load) لعدم إبطاء الصفحة."
+            en="Choose up to 3 projects, designs, or artworks to display in the flipping stacked cards on the Work page. When empty, the latest published projects are used automatically."
+            ar="اختر حتى ٣ مشاريع أو تصاميم لتظهر في البطاقات الثلاث المتقلبة في صفحة الأعمال. عند تركها فارغة يعرض الموقع آخر المشاريع المنشورة تلقائياً."
           />
 
           <div className="flex flex-wrap gap-2 border-b border-brand-white/10 pb-3">
@@ -970,16 +948,16 @@ export function HeroFloatingManagerPanel({
               <Layers className="h-4 w-4 text-brand-orange" />
               <span>
                 {t(
-                  `Active Work Header Floating Cards (${floatingCards.length} / ${MAX_HERO_FLOATING_CARDS})`,
-                  `الكروت العائمة في صفحة الأعمال (${floatingCards.length} / ${MAX_HERO_FLOATING_CARDS})`
+                  `3 Flipping Cards on Work Page (${floatingCards.length} / ${MAX_WORK_FLIP_CARDS})`,
+                  `البطاقات الثلاث المتقلبة في صفحة الأعمال (${floatingCards.length} / ${MAX_WORK_FLIP_CARDS})`
                 )}
               </span>
             </div>
           </div>
 
           <FieldHelp
-            en="Drag cards or use arrows to set their order around the Work page header photo. Toggle the eye button to show or hide any card without removing it."
-            ar="اسحب الكروت أو استخدم الأسهم لتحديد ترتيبها حول صورة واجهة صفحة الأعمال. اضغط زر العين لإظهار أو إخفاء أي كارت بدون حذفه."
+            en="Drag cards or use arrows to set their flip order (#1 front card, #2, #3 behind it). Toggle the eye button to show or hide any card."
+            ar="اسحب البطاقات أو استخدم الأسهم لتحديد ترتيبها (#١ في الأمام، #٢ و #٣ خلفها). اضغط زر العين لإظهار أو إخفاء أي بطاقة."
           />
 
           {floatingCards.length === 0 ? (

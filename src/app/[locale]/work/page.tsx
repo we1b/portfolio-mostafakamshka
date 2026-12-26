@@ -1,9 +1,10 @@
 import { setRequestLocale } from "next-intl/server";
 import { readCmsStore } from "@/lib/cms/local-store";
-import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
+import { resolveStackedCards } from "@/lib/cms/stacked-cards";
+import { resolveVisibleFloatingCards } from "@/lib/hero/floating-cards";
 import { WorkHeroHeader } from "@/components/work/WorkHeroHeader";
-import { WorkArchiveClient } from "@/components/work/WorkArchiveClient";
-import { DesignsMasonrySection } from "@/components/work/DesignsMasonrySection";
+import { AnimatedStackedCards } from "@/components/motion/AnimatedStackedCards";
+import type { CmsStackedCardItem } from "@/types/cms";
 
 export const dynamic = "force-static";
 
@@ -21,9 +22,39 @@ export default async function WorkPage({
 
   const isAdminPreview = false;
 
-  const visibleProjects = store.projects
-    .filter((p) => p.status === "PUBLISHED")
-    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const headerVisual = work.headerVisual || {
+    imageUrl: "/uploads/site/hero-editorial-1920w.webp",
+    highResImageUrl: "/uploads/site/hero-editorial-2560w.webp",
+    mobileImageUrl: "/uploads/site/hero-editorial-1280w.webp",
+    altEn: work.heading.en,
+    altAr: work.heading.ar,
+    focalX: 65,
+    focalY: 22,
+    mobileFocalY: 20,
+    floatingCards: [],
+  };
+
+  // Resolve up to 3 flipping cards: custom dashboard selection first, falling back to published projects
+  const chosenCards: CmsStackedCardItem[] = resolveVisibleFloatingCards(
+    headerVisual.floatingCards
+  )
+    .slice(0, 3)
+    .map((c, idx) => ({
+      id: c.id,
+      imageUrl: c.imageUrl,
+      titleEn: c.titleEn,
+      titleAr: c.titleAr,
+      subtitleEn: c.subtitleEn || "",
+      subtitleAr: c.subtitleAr || "",
+      href: c.href || "/work",
+      visible: true,
+      sortOrder: idx,
+    }));
+
+  const threeFlippingCards =
+    chosenCards.length > 0
+      ? chosenCards
+      : resolveStackedCards(store.stackedCards, store.projects).slice(0, 3);
 
   return (
     <div className="min-h-[80vh] bg-brand-charcoal text-brand-white">
@@ -40,62 +71,47 @@ export default async function WorkPage({
         </div>
       )}
 
+      {/* 1. Personal-Branding Header Image (No floating cards) */}
       <WorkHeroHeader
         locale={locale}
         eyebrow={isRtl ? work.eyebrow.ar : work.eyebrow.en}
         heading={isRtl ? work.heading.ar : work.heading.en}
         description={isRtl ? work.description.ar : work.description.en}
-        headerVisual={
-          work.headerVisual || {
-            imageUrl: "/uploads/site/hero-editorial-1920w.webp",
-            highResImageUrl: "/uploads/site/hero-editorial-2560w.webp",
-            mobileImageUrl: "/uploads/site/hero-editorial-1280w.webp",
-            altEn: isRtl ? work.heading.ar : work.heading.en,
-            altAr: work.heading.ar,
-            focalX: 65,
-            focalY: 22,
-            mobileFocalY: 20,
-            floatingCards: [],
-          }
-        }
+        headerVisual={headerVisual}
       />
 
-      {/* Optional Layered-Card Interactive Showcase on Work Page */}
-      {work.showInteractiveShowcase && visibleProjects.length > 0 && (
-        <InteractiveProjectShowcase
-          projects={visibleProjects}
-          locale={locale}
-          showViewAllLink={false}
-          viewProjectLabel={
-            isRtl
-              ? store.pages.home.showcase.viewProjectLabel.ar
-              : store.pages.home.showcase.viewProjectLabel.en
-          }
-          isPreviewMode={isAdminPreview}
-        />
-      )}
-
-      {/* Filterable Portfolio Archive Grid */}
-      <section className="pb-24 lg:pb-32">
-        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
-          <WorkArchiveClient
-            projects={visibleProjects}
-            categories={store.categories}
-            locale={locale}
-            allFilterLabel={
-              isRtl ? work.allFilterLabel.ar : work.allFilterLabel.en
-            }
-            showFilters={work.showCategoryFilters}
-            emptyHeading={
-              isRtl ? work.emptyStateHeading.ar : work.emptyStateHeading.en
-            }
-            emptyBody={isRtl ? work.emptyStateBody.ar : work.emptyStateBody.en}
-            isPreviewMode={isAdminPreview}
-          />
+      {/* 2. Sole Project Display: Only the Three Flipping Stacked Cards */}
+      <section
+        aria-label={isRtl ? "عرض المشاريع المختارة" : "Selected Works Showcase"}
+        className="py-16 lg:py-24"
+      >
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center px-6 sm:px-10 lg:px-16">
+          {threeFlippingCards.length > 0 ? (
+            <div className="flex flex-col items-center gap-6">
+              <p className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
+                {isRtl
+                  ? "اضغط على أي بطاقة أو استخدم الأسهم للتبديل"
+                  : "Click any card or use arrows to flip through works"}
+              </p>
+              <AnimatedStackedCards
+                cards={threeFlippingCards}
+                locale={locale}
+                variant="prominent"
+              />
+            </div>
+          ) : (
+            <div className="w-full rounded-3xl border border-brand-white/15 bg-brand-indigo/20 p-12 sm:p-16">
+              <span className="inline-block h-2 w-2 rounded-full bg-brand-orange" />
+              <h2 className="font-display-active mt-4 text-2xl font-bold text-brand-white sm:text-3xl">
+                {isRtl ? work.emptyStateHeading.ar : work.emptyStateHeading.en}
+              </h2>
+              <p className="font-body-active mt-3 max-w-2xl text-sm text-brand-white/75 sm:text-base">
+                {isRtl ? work.emptyStateBody.ar : work.emptyStateBody.en}
+              </p>
+            </div>
+          )}
         </div>
       </section>
-      {/* Pinterest Masonry Handmade Designs Gallery */}
-      <DesignsMasonrySection designs={store.designs || []} locale={locale} />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { FloatingHeroCards } from "@/components/hero/FloatingHeroCards";
+import { useEffect, useState } from "react";
 import type { CmsWorkHeaderVisualConfig } from "@/types/cms";
 
 interface WorkHeroHeaderProps {
@@ -20,27 +19,15 @@ export function WorkHeroHeader({
   headerVisual,
 }: WorkHeroHeaderProps) {
   const isRtl = locale === "ar";
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onMotionChange = (e: MediaQueryListEvent) =>
-      setReducedMotion(e.matches);
-    mq.addEventListener("change", onMotionChange);
-
     const mobileMq = window.matchMedia("(max-width: 767px)");
     setIsMobileViewport(mobileMq.matches);
     const onMobileChange = (e: MediaQueryListEvent) =>
       setIsMobileViewport(e.matches);
     mobileMq.addEventListener("change", onMobileChange);
-
-    return () => {
-      mq.removeEventListener("change", onMotionChange);
-      mobileMq.removeEventListener("change", onMobileChange);
-    };
+    return () => mobileMq.removeEventListener("change", onMobileChange);
   }, []);
 
   const focalY = isMobileViewport
@@ -49,9 +36,8 @@ export function WorkHeroHeader({
 
   return (
     <section
-      ref={stageRef}
       aria-label={isRtl ? "واجهة صفحة الأعمال" : "Selected Works Header"}
-      className="relative flex min-h-[600px] items-start overflow-hidden bg-brand-charcoal pt-32 pb-36 md:min-h-[660px] md:items-center md:pt-36 md:pb-28 lg:min-h-[720px] lg:pt-44 lg:pb-32"
+      className="relative flex min-h-[540px] items-center overflow-hidden bg-brand-charcoal pt-32 pb-20 md:min-h-[620px] md:pt-36 md:pb-24 lg:min-h-[680px] lg:pt-44 lg:pb-28"
     >
       {/* Background Personal-Branding Studio Photo */}
       <div
@@ -104,17 +90,9 @@ export function WorkHeroHeader({
         }}
       />
 
-      {/* Floating Design Cards around Header Image */}
-      <FloatingHeroCards
-        cards={headerVisual.floatingCards}
-        locale={locale}
-        reducedMotion={reducedMotion}
-        stageRef={stageRef}
-      />
-
       {/* Work Page Headline Content */}
-      <div className="pointer-events-none relative z-20 mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
-        <div className="pointer-events-auto max-w-xl">
+      <div className="relative z-20 mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
+        <div className="max-w-xl">
           <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
             {eyebrow}
           </span>
