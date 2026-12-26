@@ -3,7 +3,7 @@ import { readCmsStore } from "@/lib/cms/local-store";
 import { resolveStackedCards } from "@/lib/cms/stacked-cards";
 import { resolveVisibleFloatingCards } from "@/lib/hero/floating-cards";
 import { WorkHeroHeader } from "@/components/work/WorkHeroHeader";
-import { AnimatedStackedCards } from "@/components/motion/AnimatedStackedCards";
+import { WorkCoverflowShowcase } from "@/components/work/WorkCoverflowShowcase";
 import type { CmsStackedCardItem } from "@/types/cms";
 
 export const dynamic = "force-static";
@@ -34,7 +34,7 @@ export default async function WorkPage({
     floatingCards: [],
   };
 
-  // Resolve up to 3 flipping cards: custom dashboard selection first, falling back to published projects
+  // Resolve up to 3 coverflow cards: dashboard selection first, falling back to published projects
   const chosenCards: CmsStackedCardItem[] = resolveVisibleFloatingCards(
     headerVisual.floatingCards
   )
@@ -51,7 +51,7 @@ export default async function WorkPage({
       sortOrder: idx,
     }));
 
-  const threeFlippingCards =
+  const threeCoverflowCards =
     chosenCards.length > 0
       ? chosenCards
       : resolveStackedCards(store.stackedCards, store.projects).slice(0, 3);
@@ -80,26 +80,12 @@ export default async function WorkPage({
         headerVisual={headerVisual}
       />
 
-      {/* 2. Sole Project Display: Only the Three Flipping Stacked Cards */}
-      <section
-        aria-label={isRtl ? "عرض المشاريع المختارة" : "Selected Works Showcase"}
-        className="py-16 lg:py-24"
-      >
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center px-6 sm:px-10 lg:px-16">
-          {threeFlippingCards.length > 0 ? (
-            <div className="flex flex-col items-center gap-6">
-              <p className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-                {isRtl
-                  ? "اضغط على أي بطاقة أو استخدم الأسهم للتبديل"
-                  : "Click any card or use arrows to flip through works"}
-              </p>
-              <AnimatedStackedCards
-                cards={threeFlippingCards}
-                locale={locale}
-                variant="prominent"
-              />
-            </div>
-          ) : (
+      {/* 2. Sole Project Display: 3-Card Coverflow (Scroll-Driven Flip, No Grid Below) */}
+      {threeCoverflowCards.length > 0 ? (
+        <WorkCoverflowShowcase cards={threeCoverflowCards} locale={locale} />
+      ) : (
+        <section className="py-16 lg:py-24">
+          <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
             <div className="w-full rounded-3xl border border-brand-white/15 bg-brand-indigo/20 p-12 sm:p-16">
               <span className="inline-block h-2 w-2 rounded-full bg-brand-orange" />
               <h2 className="font-display-active mt-4 text-2xl font-bold text-brand-white sm:text-3xl">
@@ -109,9 +95,9 @@ export default async function WorkPage({
                 {isRtl ? work.emptyStateBody.ar : work.emptyStateBody.en}
               </p>
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
