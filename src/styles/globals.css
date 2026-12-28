@@ -41,7 +41,6 @@
   --text-muted-on-light: rgba(24, 26, 33, 0.72);
 
   /* Typography Slots */
-  --font-palestine-arabic: var(--font-lyon-arabic);
   --font-preview-clash: "Clash Display", var(--font-archivo), sans-serif;
 
   /* Active English Display Candidate (Controlled live by Phase 2 Font Reviewer) */
