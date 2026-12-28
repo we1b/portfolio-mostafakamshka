@@ -56,14 +56,6 @@ const SERVICE_OPTIONS = [
   { id: "other", en: "Other", ar: "أخرى" },
 ];
 
-const BUDGET_OPTIONS = [
-  { id: "under-500", en: "Under $500", ar: "أقل من 500$" },
-  { id: "500-1k", en: "$500 – $1,000", ar: "500$ – 1,000$" },
-  { id: "1k-3k", en: "$1,000 – $3,000", ar: "1,000$ – 3,000$" },
-  { id: "3k-7k", en: "$3,000 – $7,000", ar: "3,000$ – 7,000$" },
-  { id: "7k-plus", en: "$7,000+", ar: "أكثر من 7,000$" },
-];
-
 function getTodayInCairo(): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Cairo",
@@ -367,11 +359,11 @@ export function HomeBookingSection({
       return;
     }
 
-    if (!budget) {
+    if (!budget.trim()) {
       setError(
         isRtl
-          ? "يرجى اختيار الميزانية التقريبية."
-          : "Please select an approximate budget."
+          ? "يرجى كتابة الميزانية التقريبية."
+          : "Please enter an approximate budget."
       );
       return;
     }
@@ -444,10 +436,9 @@ export function HomeBookingSection({
     }
 
     const serviceObj = SERVICE_OPTIONS.find((s) => s.id === serviceType);
-    const budgetObj = BUDGET_OPTIONS.find((b) => b.id === budget);
 
     const serviceLabel = serviceObj ? (isRtl ? serviceObj.ar : serviceObj.en) : serviceType;
-    const budgetLabel = budgetObj ? (isRtl ? budgetObj.ar : budgetObj.en) : budget;
+    const budgetLabel = budget.trim();
     const timeLabel = formatSlotLabel(selectedTime, isRtl);
     const formattedDate = formatDisplayDate(selectedDate, isRtl);
     const dayAndTimeValue = `${formattedDate} (${selectedDate}) - ${timeLabel} (Africa/Cairo)`;
@@ -735,21 +726,18 @@ export function HomeBookingSection({
                 <span className="text-xs font-semibold text-brand-white/85">
                   {isRtl ? "الميزانية التقريبية *" : "Approximate Budget *"}
                 </span>
-                <select
+                <input
+                  type="text"
                   required
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
-                  className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-4 py-3 text-sm text-brand-white focus:border-brand-electric focus:outline-none"
-                >
-                  <option value="">
-                    {isRtl ? "اختر الميزانية..." : "Select budget range..."}
-                  </option>
-                  {BUDGET_OPTIONS.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {isRtl ? opt.ar : opt.en}
-                    </option>
-                  ))}
-                </select>
+                  placeholder={
+                    isRtl
+                      ? "اكتب الميزانية التقريبية"
+                      : "Write your approximate budget"
+                  }
+                  className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-4 py-3 text-sm text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
+                />
               </label>
             </div>
 
