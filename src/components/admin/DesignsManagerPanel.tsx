@@ -264,6 +264,38 @@ export function DesignsManagerPanel({
           ))}
         </div>
       )}
+
+      {items.some((d) => d.visible && d.imageUrl) && (
+        <div className="space-y-3 rounded-2xl border border-brand-electric/35 bg-brand-charcoal p-5">
+          <p className="text-xs font-bold tracking-wider text-brand-sky uppercase">
+            Live Pinterest Preview (Before Saving)
+          </p>
+          <div className="columns-2 gap-3 space-y-3 sm:columns-4">
+            {items
+              .filter((d) => d.visible && d.imageUrl)
+              .map((d) => (
+                <div
+                  key={`preview-${d.id}`}
+                  className="break-inside-avoid overflow-hidden rounded-xl border border-brand-white/12 bg-brand-white/[0.03]"
+                >
+                  <img
+                    src={d.imageUrl}
+                    alt={d.titleEn}
+                    className="h-auto w-full object-cover"
+                  />
+                  <div className="p-2.5">
+                    <p className="text-[10px] font-semibold text-brand-sky uppercase">
+                      {d.categoryEn}
+                    </p>
+                    <p className="text-xs font-bold text-brand-white">
+                      {d.titleEn}
+                    </p>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

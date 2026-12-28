@@ -4,6 +4,7 @@ import { resolveStackedCards } from "@/lib/cms/stacked-cards";
 import { resolveVisibleFloatingCards } from "@/lib/hero/floating-cards";
 import { WorkHeroHeader } from "@/components/work/WorkHeroHeader";
 import { WorkCoverflowShowcase } from "@/components/work/WorkCoverflowShowcase";
+import { DesignsMasonrySection } from "@/components/work/DesignsMasonrySection";
 import type { CmsStackedCardItem } from "@/types/cms";
 
 export const dynamic = "force-static";
@@ -102,6 +103,8 @@ export default async function WorkPage({
           </div>
         </section>
       )}
+      {/* 3. Pinterest Masonry Handmade Designs Gallery */}
+      <DesignsMasonrySection designs={store.designs || []} locale={locale} />
     </div>
   );
 }

@@ -15,6 +15,7 @@ import {
   Send,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import {
   buildAllTimeOptions,
   computeBookingSlotsForDate,
@@ -507,7 +508,7 @@ export function HomeBookingSection({
   const content = (
     <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
           {/* LEFT / START COLUMN: Intro + Social Icons */}
-          <div className="space-y-8 lg:col-span-5">
+          <EditorialReveal className="space-y-8 lg:col-span-5" delay={0.04}>
             <div className="space-y-4">
               <div className="flex items-center gap-2.5">
                 <span className="h-2 w-2 rounded-full bg-brand-orange" />
@@ -566,14 +567,15 @@ export function HomeBookingSection({
                   : "Available days and hours are shown live on the calendar. Same-day and past dates cannot be booked."}
               </p>
             </div>
-          </div>
+          </EditorialReveal>
 
           {/* RIGHT / END COLUMN: Booking Form + Calendar */}
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="space-y-6 rounded-3xl border border-brand-white/15 bg-brand-indigo/25 p-6 sm:p-10 lg:col-span-7"
-          >
+          <EditorialReveal className="lg:col-span-7" delay={0.1}>
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="space-y-6 rounded-3xl border border-brand-white/15 bg-brand-indigo/25 p-6 sm:p-10"
+            >
             {error && (
               <div className="flex items-center gap-2.5 rounded-xl border border-brand-orange/60 bg-brand-orange/15 px-4 py-3 text-sm text-brand-white">
                 <AlertCircle className="h-4 w-4 shrink-0 text-brand-orange" />
@@ -1002,8 +1004,9 @@ export function HomeBookingSection({
                 </span>
               </div>
             )}
-      </form>
-    </div>
+          </form>
+        </EditorialReveal>
+      </div>
   );
 
   if (embedded) return content;

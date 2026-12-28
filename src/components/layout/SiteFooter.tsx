@@ -94,7 +94,7 @@ export function SiteFooter({ globalSettings }: SiteFooterProps) {
             <p
               className={
                 isRtl
-                  ? "font-arabic-cursive text-3xl text-brand-white sm:text-4xl"
+                  ? "font-arabic-palestine text-3xl text-brand-white sm:text-4xl"
                   : "font-display-active text-3xl font-bold text-brand-white sm:text-4xl"
               }
             >

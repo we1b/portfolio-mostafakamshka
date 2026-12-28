@@ -56,6 +56,7 @@ export function WorkCoverflowShowcase({
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [entered, setEntered] = useState(false);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
@@ -69,10 +70,31 @@ export function WorkCoverflowShowcase({
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
+    if (mq.matches) setEntered(true);
     const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setEntered(true);
+      return;
+    }
+    const el = wrapperRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setEntered(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
 
   // Scroll-driven automatic flip starting immediately below header with zero blank gap
   useEffect(() => {
@@ -177,7 +199,10 @@ export function WorkCoverflowShowcase({
           data-coverflow-stage="true"
           data-cursor={total > 1 ? "drag" : "view"}
           style={{ perspective: "1400px" }}
-          className="relative mx-auto flex h-[380px] w-full max-w-[1440px] items-center justify-center px-4 select-none sm:h-[490px] sm:px-6 md:h-[580px] lg:h-[670px] lg:px-8"
+          className={cn(
+            "relative mx-auto flex h-[380px] w-full max-w-[1440px] items-center justify-center px-4 select-none transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[490px] sm:px-6 md:h-[580px] lg:h-[670px] lg:px-8",
+            entered ? "translate-y-0 opacity-100" : "translate-y-16 opacity-0"
+          )}
         >
           {displayCards.map((card, idx) => {
             // Map circular relative offset into -1 (left/prev), 0 (center), +1 (right/next)

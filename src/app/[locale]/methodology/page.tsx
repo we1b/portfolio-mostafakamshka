@@ -46,7 +46,7 @@ export default async function MethodologyPage({
           <p
             className={
               isRtl
-                ? "font-arabic-cursive text-3xl text-brand-white sm:text-5xl"
+                ? "font-arabic-palestine text-3xl text-brand-white sm:text-5xl"
                 : "font-display-active text-3xl font-bold text-brand-white sm:text-5xl"
             }
           >

@@ -1,8 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Share2, X, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, Heart, Share2, X, Check } from "lucide-react";
+import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import type { CmsDesignItem } from "@/types/cms";
+
+const INTERACTIONS_STORAGE_KEY = "mk_design_interactions_v1";
+
+interface DesignInteractionStats {
+  views: number;
+  likes: number;
+  liked?: boolean;
+}
 
 export function DesignsMasonrySection({
   designs,
@@ -22,6 +31,48 @@ export function DesignsMasonrySection({
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [statsMap, setStatsMap] = useState<Record<string, DesignInteractionStats>>({});
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(INTERACTIONS_STORAGE_KEY);
+      if (raw) {
+        setStatsMap(JSON.parse(raw));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const persistStats = (next: Record<string, DesignInteractionStats>) => {
+    setStatsMap(next);
+    try {
+      window.localStorage.setItem(INTERACTIONS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const recordView = (id: string) => {
+    const current = statsMap[id] || { views: 0, likes: 0, liked: false };
+    persistStats({
+      ...statsMap,
+      [id]: { ...current, views: current.views + 1 },
+    });
+  };
+
+  const toggleLike = (id: string) => {
+    const current = statsMap[id] || { views: 0, likes: 0, liked: false };
+    const nextLiked = !current.liked;
+    persistStats({
+      ...statsMap,
+      [id]: {
+        ...current,
+        liked: nextLiked,
+        likes: Math.max(0, current.likes + (nextLiked ? 1 : -1)),
+      },
+    });
+  };
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -95,41 +146,66 @@ export function DesignsMasonrySection({
           {visibleDesigns.map((item, idx) => {
             const title = isRtl ? item.titleAr : item.titleEn;
             const category = isRtl ? item.categoryAr : item.categoryEn;
+            const stats = statsMap[item.id] || { views: 0, likes: 0, liked: false };
             return (
-              <div
+              <EditorialReveal
                 key={item.id}
-                className="group relative break-inside-avoid overflow-hidden rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] transition-all duration-300 hover:border-brand-electric"
+                delay={(idx % 8) * 0.04}
+                className="break-inside-avoid"
               >
-                <button
-                  type="button"
-                  data-cursor="view"
-                  onClick={() => setActiveIndex(idx)}
-                  className="block w-full text-start"
-                >
-                  <div className="overflow-hidden">
-                    <img
-                      src={item.imageUrl}
-                      alt={title || "Studio design"}
-                      loading="lazy"
-                      className="h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  {(title || category) && (
-                    <div className="p-3.5">
-                      {category && (
-                        <p className="text-[10px] font-semibold tracking-wider text-brand-sky uppercase">
-                          {category}
-                        </p>
-                      )}
-                      {title && (
-                        <p className="mt-1 text-xs font-bold text-brand-white sm:text-sm">
-                          {title}
-                        </p>
-                      )}
+                <div className="group relative overflow-hidden rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] transition-all duration-300 hover:border-brand-electric">
+                  <button
+                    type="button"
+                    data-cursor="view"
+                    onClick={() => {
+                      recordView(item.id);
+                      setActiveIndex(idx);
+                    }}
+                    className="block w-full text-start"
+                  >
+                    <div className="overflow-hidden">
+                      <img
+                        src={item.imageUrl}
+                        alt={title || "Studio design"}
+                        loading="lazy"
+                        className="h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      />
                     </div>
-                  )}
-                </button>
-              </div>
+                    {(title || category) && (
+                      <div className="p-3.5 pb-2">
+                        {category && (
+                          <p className="text-[10px] font-semibold tracking-wider text-brand-sky uppercase">
+                            {category}
+                          </p>
+                        )}
+                        {title && (
+                          <p className="mt-1 text-xs font-bold text-brand-white sm:text-sm">
+                            {title}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </button>
+                  <div className="flex items-center justify-between border-t border-brand-white/10 px-3.5 py-2 text-[11px] text-brand-white/65">
+                    <span className="inline-flex items-center gap-1">
+                      <Eye className="h-3.5 w-3.5 text-brand-sky" />
+                      <span>{stats.views}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleLike(item.id)}
+                      className="inline-flex items-center gap-1 transition-colors hover:text-brand-orange"
+                    >
+                      <Heart
+                        className={`h-3.5 w-3.5 ${
+                          stats.liked ? "fill-brand-orange text-brand-orange" : ""
+                        }`}
+                      />
+                      <span>{stats.likes}</span>
+                    </button>
+                  </div>
+                </div>
+              </EditorialReveal>
             );
           })}
         </div>

@@ -76,7 +76,7 @@ export default async function AboutPage({
                 <p
                   className={
                     isRtl
-                      ? "font-arabic-cursive mt-3 text-3xl text-brand-white"
+                      ? "font-arabic-palestine mt-3 text-3xl text-brand-white"
                       : "font-display-active mt-3 text-2xl font-bold text-brand-white"
                   }
                 >

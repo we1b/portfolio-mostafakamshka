@@ -133,6 +133,12 @@ html[lang="ar"] .font-display-active {
   line-height: 1.45;
 }
 
+.font-arabic-palestine {
+  font-family: var(--font-palestine-arabic), var(--font-lyon-arabic), serif;
+  letter-spacing: 0;
+  line-height: 1.42;
+}
+
 .font-body-active {
   font-family: var(--font-body-en);
   line-height: 1.62;

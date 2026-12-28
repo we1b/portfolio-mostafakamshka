@@ -278,6 +278,40 @@ export function MentorsManagerPanel({
           ))}
         </div>
       )}
+
+      {items.some((m) => m.visible && (m.nameEn || m.nameAr || m.imageUrl)) && (
+        <div className="space-y-4 rounded-2xl border border-brand-electric/35 bg-brand-charcoal p-5">
+          <p className="text-xs font-bold tracking-wider text-brand-sky uppercase">
+            Live About Page Mentors Preview (Before Saving)
+          </p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {items
+              .filter((m) => m.visible && (m.nameEn || m.nameAr || m.imageUrl))
+              .map((m) => (
+                <div
+                  key={`preview-${m.id}`}
+                  className="overflow-hidden rounded-2xl border border-brand-white/15 bg-brand-white/[0.03]"
+                >
+                  {m.imageUrl && (
+                    <img
+                      src={m.imageUrl}
+                      alt={m.nameEn}
+                      className="aspect-[4/4.2] w-full object-cover object-top"
+                    />
+                  )}
+                  <div className="p-4">
+                    <p className="text-sm font-bold text-brand-white">
+                      {m.nameEn || m.nameAr}
+                    </p>
+                    <p className="mt-1 text-xs text-brand-white/70">
+                      {m.lessonEn || m.lessonAr}
+                    </p>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
