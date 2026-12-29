@@ -7,6 +7,7 @@ import { InteractiveHero } from "@/components/hero/InteractiveHero";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { Magnetic } from "@/components/motion/Magnetic";
+import { ServicesTiltedCardsSection } from "@/components/services/ServicesTiltedCardsSection";
 
 export const dynamic = "force-static";
 
@@ -191,6 +192,13 @@ export default async function HomePage({
           </div>
         </div>
       </section>
+
+      {/* 4B. SERVICES & CATEGORIES TILTED CARDS */}
+      <ServicesTiltedCardsSection
+        categories={store.categories}
+        locale={locale}
+        hoverDurationMs={store.showcaseMotion?.servicesHoverMs}
+      />
 
       {/* 5. CREATIVE METHODOLOGY PREVIEW (Synced with 7-Stage CMS Methodology) */}
       <section className="border-t border-brand-white/10 bg-brand-charcoal py-24 text-brand-white lg:py-32">

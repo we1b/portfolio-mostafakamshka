@@ -5,6 +5,7 @@ import { resolveStackedCards } from "@/lib/cms/stacked-cards";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { AnimatedStackedCards } from "@/components/motion/AnimatedStackedCards";
 import { MentorsSection } from "@/components/about/MentorsSection";
+import { ServicesTiltedCardsSection } from "@/components/services/ServicesTiltedCardsSection";
 
 export const dynamic = "force-static";
 
@@ -193,6 +194,13 @@ export default async function AboutPage({
           </div>
         </div>
       </section>
+
+      {/* 3B. SERVICES & CATEGORIES TILTED CARDS */}
+      <ServicesTiltedCardsSection
+        categories={store.categories}
+        locale={locale}
+        hoverDurationMs={store.showcaseMotion?.servicesHoverMs}
+      />
 
       {/* 4. PEOPLE I LEARNED FROM (Mentors — Hidden When Empty) */}
       <MentorsSection mentors={store.mentors || []} locale={locale} />

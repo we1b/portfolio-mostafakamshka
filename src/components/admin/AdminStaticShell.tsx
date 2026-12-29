@@ -34,6 +34,7 @@ import { BookingConfigPanel } from "./BookingConfigPanel";
 import { AutoReplyTemplatesPanel } from "./AutoReplyTemplatesPanel";
 import { LogoBrandingPanel } from "./LogoBrandingPanel";
 import { DesignsManagerPanel } from "./DesignsManagerPanel";
+import { ServicesCardsManagerPanel } from "./ServicesCardsManagerPanel";
 import { StackedCardsManagerPanel } from "./StackedCardsManagerPanel";
 import { HeroFloatingManagerPanel } from "./HeroFloatingManagerPanel";
 import { MentorsManagerPanel } from "./MentorsManagerPanel";
@@ -74,6 +75,7 @@ type AdminTab =
   | "drafts"
   | "published"
   | "designs"
+  | "servicesCards"
   | "stackedCards"
   | "mentors"
   | "showcase"
@@ -755,6 +757,7 @@ function AdminStaticShellInner({
                 ["drafts", t("Drafts", "المسودات"), Edit3, draftCount],
                 ["published", t("Published", "المنشورة"), CheckCircle2, publishedCount],
                 ["designs", t("Designs (Pinterest)", "تصاميم Pinterest"), Layers, (store.designs || []).length],
+                ["servicesCards", t("Services Cards", "بطاقات الخدمات"), Layers, store.categories.length],
                 ["stackedCards", t("Stacked Cards", "الكروت المتحركة"), Layers, (store.stackedCards || []).length],
                 ["mentors", t("People I Learned From", "من تعلمت منهم"), FileText, (store.mentors || []).length],
                 ["showcase", t("Interactive Showcase", "العرض التفاعلي"), Layers],
@@ -1291,12 +1294,29 @@ function AdminStaticShellInner({
           {activeTab === "designs" && (
             <DesignsManagerPanel
               initialDesigns={store.designs}
+              initialMotion={store.showcaseMotion}
               busy={busy}
               onUploadSingle={handleUploadSingle}
-              onSaveDesigns={async (designs) => {
+              onSaveDesigns={async (designs, showcaseMotion) => {
                 await persistStoreToGitHub(
-                  { ...store, designs },
-                  "cms: update designs masonry gallery",
+                  { ...store, designs, ...(showcaseMotion ? { showcaseMotion } : {}) },
+                  "cms: update poster designs and motion speed",
+                  false
+                );
+              }}
+            />
+          )}
+
+          {activeTab === "servicesCards" && (
+            <ServicesCardsManagerPanel
+              initialCategories={store.categories}
+              initialMotion={store.showcaseMotion}
+              busy={busy}
+              onUploadSingle={handleUploadSingle}
+              onSave={async (categories, showcaseMotion) => {
+                await persistStoreToGitHub(
+                  { ...store, categories, showcaseMotion },
+                  "cms: update services tilted cards",
                   false
                 );
               }}

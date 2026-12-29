@@ -316,6 +316,7 @@ export interface CmsCategory {
   slug: string;
   nameEn: string;
   nameAr: string;
+  coverImageUrl?: string;
   visible: boolean;
   sortOrder: number;
 }
@@ -426,12 +427,19 @@ export interface CmsMentorItem {
   sortOrder: number;
 }
 
+export interface CmsShowcaseMotionConfig {
+  posterCycleMs: number;
+  posterFanDurationMs: number;
+  servicesHoverMs: number;
+}
+
 export interface CmsStoreData {
   schemaVersion: number;
   updatedAt: string;
   globalSettings: CmsGlobalSettings;
   bookingConfig?: CmsBookingConfig;
   autoReplyConfig?: AutoReplyConfig;
+  showcaseMotion?: CmsShowcaseMotionConfig;
   designs?: CmsDesignItem[];
   stackedCards?: CmsStackedCardItem[];
   mentors?: CmsMentorItem[];
