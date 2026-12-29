@@ -1,4 +1,5 @@
 import type { HeroExperienceConfig, HeroFloatingCardItem } from "./hero";
+import type { AutoReplyConfig } from "@/lib/email/service-templates";
 
 export type ProjectPublishStatus = "DRAFT" | "PUBLISHED";
 
@@ -430,6 +431,7 @@ export interface CmsStoreData {
   updatedAt: string;
   globalSettings: CmsGlobalSettings;
   bookingConfig?: CmsBookingConfig;
+  autoReplyConfig?: AutoReplyConfig;
   designs?: CmsDesignItem[];
   stackedCards?: CmsStackedCardItem[];
   mentors?: CmsMentorItem[];

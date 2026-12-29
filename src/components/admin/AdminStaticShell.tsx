@@ -13,6 +13,7 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  Mail,
   Plus,
   RefreshCw,
   Search,
@@ -30,6 +31,7 @@ import {
 } from "./MeetingAvailabilityPanel";
 import { AdminLangProvider, useAdminLang } from "./AdminLangContext";
 import { BookingConfigPanel } from "./BookingConfigPanel";
+import { AutoReplyTemplatesPanel } from "./AutoReplyTemplatesPanel";
 import { LogoBrandingPanel } from "./LogoBrandingPanel";
 import { DesignsManagerPanel } from "./DesignsManagerPanel";
 import { StackedCardsManagerPanel } from "./StackedCardsManagerPanel";
@@ -76,6 +78,7 @@ type AdminTab =
   | "mentors"
   | "showcase"
   | "availability"
+  | "autoReply"
   | "branding"
   | "crm"
   | "seo"
@@ -757,6 +760,7 @@ function AdminStaticShellInner({
                 ["showcase", t("Interactive Showcase", "العرض التفاعلي"), Layers],
                 ["branding", t("Logo & Favicon", "اللوجو وأيقونة الموقع"), FileText],
                 ["availability", t("Meeting Availability", "مواعيد الحجز"), LayoutDashboard],
+                ["autoReply", t("Auto-Reply Emails", "قوالب الرد التلقائي"), Mail, (store.autoReplyConfig?.templates || []).length],
                 ["crm", t("Inquiries & CRM", "رسائل العملاء"), FileText],
                 ["seo", t("SEO Manager", "السيو (SEO)"), Search],
                 ["pages", t("Global & Pages Manager", "صفحات الموقع والروابط"), FileText],
@@ -835,6 +839,11 @@ function AdminStaticShellInner({
               t(
                 "Set the studio recipient email and block/unblock specific days or times on the Contact booking calendar.",
                 "انت هنا بتحط إيميل الاستوديو اللي بتوصل عليه الحجوزات وتقفل أو تفتح أيام وأوقات معينة في التقويم."
+              )}
+            {activeTab === "autoReply" &&
+              t(
+                "Edit bilingual auto-reply email templates for each service, upload a background design, and preview before saving.",
+                "انت هنا بتعدّل قوالب الرد التلقائي بالعربي والإنجليزي لكل خدمة، وترفع تصميم الخلفية، وتعاين الإيميل قبل الحفظ."
               )}
             {activeTab === "pages" &&
               t(
@@ -1337,6 +1346,22 @@ function AdminStaticShellInner({
                 );
               }}
               onOpenSocialSettings={() => setActiveTab("pages")}
+            />
+          )}
+
+          {activeTab === "autoReply" && (
+            <AutoReplyTemplatesPanel
+              initialConfig={store.autoReplyConfig}
+              media={store.media}
+              busy={busy}
+              onUploadSingle={handleUploadSingle}
+              onSaveConfig={async (autoReplyConfig) => {
+                await persistStoreToGitHub(
+                  { ...store, autoReplyConfig },
+                  "cms: update auto-reply email templates",
+                  false
+                );
+              }}
             />
           )}
 

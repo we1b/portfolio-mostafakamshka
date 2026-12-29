@@ -63,6 +63,7 @@ export default async function ContactPage({
             locale={locale}
             socialLinks={store.globalSettings.socialLinks}
             bookingConfig={store.bookingConfig}
+            autoReplyConfig={store.autoReplyConfig}
             embedded
           />
         </div>

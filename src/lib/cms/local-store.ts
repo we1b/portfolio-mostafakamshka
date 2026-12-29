@@ -6,6 +6,12 @@ import arMessages from "@/i18n/messages/ar.json";
 import heroAssets from "@/data/hero-assets.json";
 import { DEFAULT_HERO_EXPERIENCE } from "@/data/default-hero-config";
 import { clampFloatingCardsList } from "@/lib/hero/floating-cards";
+import {
+  DEFAULT_AUTO_REPLY_CONFIG,
+  DEFAULT_SERVICE_EMAIL_TEMPLATES,
+  STUDIO_FROM_EMAIL,
+  STUDIO_FROM_NAME,
+} from "@/lib/email/service-templates";
 import type { HeroExperienceConfig, HeroFloatingCardItem } from "@/types/hero";
 import type {
   CmsActivityEntry,
@@ -1115,11 +1121,64 @@ function normalizeAndMigrateStore(raw: any): CmsStoreData {
     },
   };
 
+  const rawAr = raw.autoReplyConfig;
+  const mergedTemplates = DEFAULT_SERVICE_EMAIL_TEMPLATES.map((defTpl) => {
+    const existing = Array.isArray(rawAr?.templates)
+      ? rawAr.templates.find(
+          (t: { serviceId?: string }) => t?.serviceId === defTpl.serviceId
+        )
+      : undefined;
+    if (!existing) return { ...defTpl };
+    return {
+      ...defTpl,
+      subjectEn:
+        typeof existing.subjectEn === "string"
+          ? existing.subjectEn
+          : defTpl.subjectEn,
+      subjectAr:
+        typeof existing.subjectAr === "string"
+          ? existing.subjectAr
+          : defTpl.subjectAr,
+      bodyEn:
+        typeof existing.bodyEn === "string" ? existing.bodyEn : defTpl.bodyEn,
+      bodyAr:
+        typeof existing.bodyAr === "string" ? existing.bodyAr : defTpl.bodyAr,
+      headerImageUrl:
+        typeof existing.headerImageUrl === "string"
+          ? existing.headerImageUrl.trim()
+          : "",
+      overlayOpacity:
+        typeof existing.overlayOpacity === "number"
+          ? Math.max(0.3, Math.min(0.9, existing.overlayOpacity))
+          : defTpl.overlayOpacity,
+      enabled:
+        typeof existing.enabled === "boolean" ? existing.enabled : true,
+    };
+  });
+
+  const autoReplyConfig = {
+    enabled: Boolean(rawAr?.enabled),
+    endpointUrl:
+      typeof rawAr?.endpointUrl === "string" ? rawAr.endpointUrl.trim() : "",
+    fromEmail:
+      typeof rawAr?.fromEmail === "string" && rawAr.fromEmail.trim()
+        ? rawAr.fromEmail.trim()
+        : STUDIO_FROM_EMAIL,
+    fromName:
+      typeof rawAr?.fromName === "string" && rawAr.fromName.trim()
+        ? rawAr.fromName.trim()
+        : STUDIO_FROM_NAME,
+    templates: mergedTemplates.length
+      ? mergedTemplates
+      : DEFAULT_AUTO_REPLY_CONFIG.templates,
+  };
+
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     updatedAt: raw.updatedAt || defaults.updatedAt,
     globalSettings,
     bookingConfig,
+    autoReplyConfig,
     ...(Array.isArray(raw.designs) ? { designs: raw.designs } : {}),
     ...(Array.isArray(raw.stackedCards)
       ? { stackedCards: raw.stackedCards }

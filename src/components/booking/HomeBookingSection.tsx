@@ -42,6 +42,7 @@ import {
   type CountryDialCode,
 } from "@/data/country-codes";
 import type { CmsBookingConfig, CmsSocialLink } from "@/types/cms";
+import type { AutoReplyConfig } from "@/lib/email/service-templates";
 
 export const BOOKING_TIME_SLOTS = buildAllTimeOptions(30);
 
@@ -161,11 +162,13 @@ export function HomeBookingSection({
   locale,
   socialLinks,
   bookingConfig,
+  autoReplyConfig,
   embedded = false,
 }: {
   locale: string;
   socialLinks: CmsSocialLink[];
   bookingConfig?: CmsBookingConfig;
+  autoReplyConfig?: AutoReplyConfig;
   embedded?: boolean;
 }) {
   const isRtl = locale === "ar";
@@ -457,6 +460,31 @@ export function HomeBookingSection({
         clientEmail: clientEmail.trim(),
         siteLanguage,
       });
+
+      const trimmedEmail = clientEmail.trim();
+      const autoReplyEndpoint = autoReplyConfig?.endpointUrl?.trim() || "";
+      if (trimmedEmail && autoReplyConfig?.enabled && autoReplyEndpoint) {
+        try {
+          await fetch(autoReplyEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              serviceId: serviceType,
+              serviceLabel,
+              locale: isRtl ? "ar" : "en",
+              fullName: name.trim(),
+              clientEmail: trimmedEmail,
+              whatsapp: fullWhatsapp,
+              budget: budgetLabel,
+              dayAndTime: dayAndTimeValue,
+              description: projectDescription.trim(),
+              company_website: honeypot,
+            }),
+          });
+        } catch {
+          // Non-blocking: booking is already saved to Google Forms and Zoho copy.
+        }
+      }
 
       const nextGuard = recordBookingAttempt(guardState, phoneKey, emailKey, nowMs);
       setGuardState(nextGuard);
