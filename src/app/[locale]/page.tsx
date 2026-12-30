@@ -7,7 +7,7 @@ import { InteractiveHero } from "@/components/hero/InteractiveHero";
 import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { Magnetic } from "@/components/motion/Magnetic";
-import { ServicesTiltedCardsSection } from "@/components/services/ServicesTiltedCardsSection";
+import { BrandFoldersSection } from "@/components/home/BrandFoldersSection";
 
 export const dynamic = "force-static";
 
@@ -138,66 +138,15 @@ export default async function HomePage({
         />
       )}
 
-      {/* 4. PROFESSIONAL CAPABILITIES & POSITIONING */}
-      <section className="bg-brand-indigo py-24 text-brand-white lg:py-32">
-        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
-          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-brand-white/15 pb-10">
-            <EditorialReveal className="max-w-2xl space-y-3">
-              <div className="flex items-center gap-2.5">
-                <Sparkles className="h-4 w-4 text-brand-orange" />
-                <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-                  {isRtl
-                    ? home.capabilities.label.ar
-                    : home.capabilities.label.en}
-                </span>
-              </div>
-              <h2 className="font-display-active text-3xl font-bold sm:text-5xl">
-                {isRtl
-                  ? home.capabilities.heading.ar
-                  : home.capabilities.heading.en}
-              </h2>
-            </EditorialReveal>
-
-            <EditorialReveal className="max-w-md">
-              <p className="font-body-active text-sm text-brand-white/75">
-                {isRtl ? home.capabilities.note.ar : home.capabilities.note.en}
-              </p>
-            </EditorialReveal>
-          </div>
-
-          <div className="mt-14 grid gap-6 md:grid-cols-2">
-            {home.capabilities.items.map((cap, idx) => (
-              <EditorialReveal key={cap.id} delay={idx * 0.06}>
-                <article
-                  data-cursor="explore"
-                  className="group flex h-full flex-col justify-between rounded-2xl border border-brand-white/15 bg-brand-charcoal/45 p-8 transition-colors hover:border-brand-electric"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-display-active text-2xl font-bold text-brand-sky">
-                      {formatNum(idx)}
-                    </span>
-                    <span className="h-2 w-2 rounded-full bg-brand-orange transition-transform group-hover:scale-150" />
-                  </div>
-                  <div className="mt-10 space-y-3">
-                    <h3 className="font-display-active text-2xl font-bold text-brand-white">
-                      {isRtl ? cap.title.ar : cap.title.en}
-                    </h3>
-                    <p className="font-body-active text-sm text-brand-white/75 sm:text-base">
-                      {isRtl ? cap.description.ar : cap.description.en}
-                    </p>
-                  </div>
-                </article>
-              </EditorialReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4B. SERVICES & CATEGORIES TILTED CARDS */}
-      <ServicesTiltedCardsSection
+      {/* 4. BRAND-COLOR INTERACTIVE FOLDERS (Replaces Static Capabilities + Tilted Services) */}
+      <BrandFoldersSection
         categories={store.categories}
         locale={locale}
-        hoverDurationMs={store.showcaseMotion?.servicesHoverMs}
+        eyebrow={isRtl ? home.capabilities.label.ar : home.capabilities.label.en}
+        heading={
+          isRtl ? home.capabilities.heading.ar : home.capabilities.heading.en
+        }
+        note={isRtl ? home.capabilities.note.ar : home.capabilities.note.en}
       />
 
       {/* 5. CREATIVE METHODOLOGY PREVIEW (Synced with 7-Stage CMS Methodology) */}

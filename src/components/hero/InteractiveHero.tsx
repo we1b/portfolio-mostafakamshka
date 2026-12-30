@@ -144,32 +144,31 @@ export function InteractiveHero({
               const comp = isRtl ? scene.compositionAr : scene.compositionEn;
               const focalY = isDesktop ? comp.focalY : comp.mobileFocalY;
               const panX = isDesktop
-                ? comp.panXPercent
-                : comp.panXPercent * 0.32;
+                ? comp.panXPercent * 0.45
+                : comp.panXPercent * 0.2;
               const panY = isDesktop
-                ? comp.panYPercent
-                : comp.panYPercent * 0.5;
-              const targetZoom = isDesktop
-                ? scene.zoomTo
-                : Math.min(scene.zoomTo, 2.25);
+                ? comp.panYPercent * 0.45
+                : comp.panYPercent * 0.25;
+
+              // Moderate choreography: start slightly framed -> zoom out -> moderate zoom in (~50%)
+              const startScale = Math.max(1.12, scene.zoomFrom);
+              const zoomOutScale = 1.0;
+              const moderateZoomInScale = isDesktop ? 1.5 : 1.38;
 
               gsap.set(mediaEl, {
                 transformOrigin: `${comp.focalX}% ${focalY}%`,
-                scale: scene.zoomFrom,
+                scale: startScale,
                 xPercent: 0,
                 yPercent: 0,
               });
 
-              const midScale =
-                scene.zoomFrom + (targetZoom - scene.zoomFrom) * 0.45;
-
               tl.to(
                 mediaEl,
                 {
-                  scale: midScale,
-                  xPercent: panX * 0.72,
-                  yPercent: panY * 0.5,
-                  duration: 0.5,
+                  scale: zoomOutScale,
+                  xPercent: 0,
+                  yPercent: 0,
+                  duration: 0.45,
                   ease: "sine.inOut",
                 },
                 0
@@ -178,13 +177,13 @@ export function InteractiveHero({
               tl.to(
                 mediaEl,
                 {
-                  scale: targetZoom,
+                  scale: moderateZoomInScale,
                   xPercent: panX,
                   yPercent: panY,
-                  duration: 0.5,
+                  duration: 0.55,
                   ease: "power1.inOut",
                 },
-                0.5
+                0.45
               );
             }
           } else {
@@ -551,6 +550,12 @@ export function InteractiveHero({
                         {isRtl ? beat.eyebrowAr : beat.eyebrowEn}
                       </span>
                     </div>
+
+                    {idx === 0 && (
+                      <p className="font-display-active mb-2 text-lg font-bold tracking-wide text-brand-sky sm:text-2xl">
+                        {isRtl ? "مصطفى كمشكاة" : "Mustafa Kamshka"}
+                      </p>
+                    )}
 
                     <h1 className="font-display-active text-4xl font-bold text-brand-white drop-shadow-sm sm:text-6xl lg:text-[4.25rem]">
                       {isRtl ? beat.titleAr : beat.titleEn}
