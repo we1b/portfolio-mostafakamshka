@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-30T19:32:01.160Z",
+  "updatedAt": "2026-12-30T19:40:07.419Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -2148,5 +2148,11 @@
       "sortOrder": 11,
       "createdAt": "2026-12-30T19:32:01.160Z"
     }
-  ]
+  ],
+  "interactionConfig": {
+    "enabled": true,
+    "endpointUrl": "https://script.google.com/macros/s/AKfycbxUDJA8EnjBsWwGRDlQ-EDJX-R81YerziYMvwfuR2rM6ACSCsbnSgqdZr3QCyauWEFK/exec",
+    "botProtectionEnabled": true,
+    "cooldownSeconds": 10
+  }
 }
