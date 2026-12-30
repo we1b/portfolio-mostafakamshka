@@ -24,6 +24,12 @@ interface BrandFoldersSectionProps {
 
 const FOLDER_THEMES = [
   {
+    tab: "bg-[#F77635] border-brand-orange/75 text-brand-white",
+    body: "bg-gradient-to-br from-[#F77635] to-[#b84a16] border-brand-white/30",
+    badge: "bg-brand-charcoal/35 text-brand-white",
+    sub: "text-brand-white/95",
+  },
+  {
     tab: "bg-[#18276B] border-brand-electric/55 text-brand-sky",
     body: "bg-gradient-to-br from-[#18276B] to-[#111b4d] border-brand-electric/55",
     badge: "bg-brand-electric/25 text-brand-sky",
@@ -33,12 +39,6 @@ const FOLDER_THEMES = [
     tab: "bg-[#1E8BFC] border-brand-sky/60 text-brand-white",
     body: "bg-gradient-to-br from-[#1E8BFC] to-[#18276B] border-brand-sky/60",
     badge: "bg-brand-charcoal/40 text-brand-white",
-    sub: "text-brand-white/90",
-  },
-  {
-    tab: "bg-[#F77635] border-brand-orange/70 text-brand-white",
-    body: "bg-gradient-to-br from-[#F77635] to-[#b84a16] border-brand-white/25",
-    badge: "bg-brand-charcoal/35 text-brand-white",
     sub: "text-brand-white/90",
   },
   {
@@ -61,15 +61,36 @@ export function BrandFoldersSection({
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
 
   const folders = useMemo(() => {
-    return (categories || [])
+    const visible = (categories || [])
       .filter(
         (c) =>
           c.visible &&
           !c.slug.toLowerCase().includes("media-buying") &&
           !c.nameEn.toLowerCase().includes("media buying")
       )
-      .sort((a, b) => a.sortOrder - b.sortOrder)
-      .slice(0, 4);
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+
+    const existingCaseStudy = visible.find(
+      (c) =>
+        c.slug.toLowerCase() === "case-study" ||
+        c.nameEn.toLowerCase() === "case study"
+    );
+
+    const caseStudyFolder: CmsCategory = {
+      id: existingCaseStudy?.id || "folder-case-study-primary",
+      slug: "case-study",
+      nameEn: "Case Study",
+      nameAr: "دراسة حالة",
+      coverImageUrl: existingCaseStudy?.coverImageUrl || "",
+      visible: true,
+      sortOrder: -1,
+    };
+
+    const otherFolders = visible
+      .filter((c) => c.id !== existingCaseStudy?.id)
+      .slice(0, 3);
+
+    return [caseStudyFolder, ...otherFolders];
   }, [categories]);
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -269,7 +290,13 @@ export function BrandFoldersSection({
                         {formatNum(idx)}
                       </span>
                       <span className={cn("text-xs font-semibold", theme.sub)}>
-                        {isRtl ? "ملف الأعمال" : "Discipline Folder"}
+                        {idx === 0
+                          ? isRtl
+                            ? "العرض الرئيسي للأعمال"
+                            : "Featured Case Study"
+                          : isRtl
+                            ? "ملف الأعمال"
+                            : "Discipline Folder"}
                       </span>
                     </div>
 
@@ -371,10 +398,14 @@ export function BrandFoldersSection({
                   </span>
                 </button>
 
-                {/* Folder Body (Front folder links to /work?category=...) */}
+                {/* Folder Body (Front folder links to /work for Case Study or /work?category=...) */}
                 {isFront && !isAdminPreview ? (
                   <Link
-                    href={`/work?category=${encodeURIComponent(cat.slug)}`}
+                    href={
+                      idx === 0
+                        ? "/work"
+                        : `/work?category=${encodeURIComponent(cat.slug)}`
+                    }
                     data-cursor="open"
                     className="block h-[calc(100%-34px)] focus:outline-none"
                   >
