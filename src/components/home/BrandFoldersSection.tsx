@@ -74,6 +74,8 @@ export function BrandFoldersSection({
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const hoverTimerRef = useRef<number | null>(null);
+  const flipCooldownUntilRef = useRef<number>(0);
   const dragRef = useRef<{ x: number; y: number; active: boolean }>({
     x: 0,
     y: 0,
@@ -85,7 +87,10 @@ export function BrandFoldersSection({
     setReducedMotion(mq.matches);
     const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
+    return () => {
+      mq.removeEventListener("change", handler);
+      if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+    };
   }, []);
 
   if (folders.length === 0) return null;
@@ -93,8 +98,31 @@ export function BrandFoldersSection({
   const total = folders.length;
   const safeActive = activeIndex % total;
 
+  const clearHoverTimer = () => {
+    if (hoverTimerRef.current) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  };
+
   const stepTo = (nextIdx: number) => {
-    setActiveIndex(((nextIdx % total) + total) % total);
+    clearHoverTimer();
+    const normalized = ((nextIdx % total) + total) % total;
+    if (normalized === safeActive) return;
+    flipCooldownUntilRef.current = Date.now() + 900;
+    setActiveIndex(normalized);
+  };
+
+  // Calm hover intent: 220ms delay + one flip at a time (900ms lock)
+  const scheduleHoverFlip = (targetIdx: number) => {
+    clearHoverTimer();
+    if (targetIdx === safeActive) return;
+    hoverTimerRef.current = window.setTimeout(() => {
+      hoverTimerRef.current = null;
+      if (Date.now() < flipCooldownUntilRef.current) return;
+      flipCooldownUntilRef.current = Date.now() + 900;
+      setActiveIndex(targetIdx);
+    }, 220);
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -197,15 +225,16 @@ export function BrandFoldersSection({
           </div>
         </div>
 
-        {/* Stacked Folders Deck (One large folder in front, others peeking behind with tabs) */}
+        {/* Stacked Folders Deck (Full section width, large front folder, calm slow flip) */}
         <div
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
+          onMouseLeave={clearHoverTimer}
           data-cursor="drag"
           style={{ perspective: "1400px" }}
           className={cn(
-            "relative mx-auto mt-16 w-full max-w-4xl select-none",
-            isAdminPreview ? "h-[360px]" : "h-[430px] sm:h-[490px] lg:h-[520px]"
+            "relative mx-auto mt-16 w-full select-none",
+            isAdminPreview ? "h-[390px]" : "h-[500px] sm:h-[580px] lg:h-[640px]"
           )}
         >
           {folders.map((cat, idx) => {
@@ -215,8 +244,8 @@ export function BrandFoldersSection({
             const title = isRtl ? cat.nameAr : cat.nameEn;
 
             // Back folders peek upward above the front folder so their tabs stay visible & hoverable
-            const translateY = -offset * 34;
-            const scale = 1 - offset * 0.045;
+            const translateY = -offset * 40;
+            const scale = 1 - offset * 0.035;
             const zIndex = total - offset + 10;
             const tabOffset = getTabOffsetPercent(idx);
 
@@ -296,33 +325,35 @@ export function BrandFoldersSection({
               <div
                 key={cat.id}
                 onMouseEnter={() => {
-                  if (!isFront) setActiveIndex(idx);
+                  if (!isFront) scheduleHoverFlip(idx);
                 }}
+                onMouseLeave={clearHoverTimer}
                 onClick={() => {
-                  if (!isFront) setActiveIndex(idx);
+                  if (!isFront) stepTo(idx);
                 }}
                 style={{
                   zIndex,
                   transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
                   transition: reducedMotion
                     ? "opacity 150ms ease"
-                    : "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    : "transform 950ms cubic-bezier(0.22, 1, 0.36, 1)",
                 }}
                 className={cn(
                   "absolute inset-x-0 bottom-0",
                   isAdminPreview
-                    ? "h-[270px]"
-                    : "h-[330px] sm:h-[380px] lg:h-[400px]",
+                    ? "h-[300px]"
+                    : "h-[390px] sm:h-[460px] lg:h-[500px]",
                   !isFront && "cursor-pointer"
                 )}
               >
                 {/* Staggered Visible Folder Tab */}
                 <button
                   type="button"
-                  onMouseEnter={() => setActiveIndex(idx)}
+                  onMouseEnter={() => scheduleHoverFlip(idx)}
+                  onMouseLeave={clearHoverTimer}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setActiveIndex(idx);
+                    stepTo(idx);
                   }}
                   style={
                     isRtl
@@ -330,7 +361,7 @@ export function BrandFoldersSection({
                       : { marginLeft: `${tabOffset}%` }
                   }
                   className={cn(
-                    "relative z-20 inline-flex items-center gap-2 rounded-t-2xl border-x border-t px-4 py-2 text-xs font-bold shadow-md transition-colors",
+                    "relative z-20 inline-flex items-center gap-2 rounded-t-2xl border-x border-t px-5 py-2.5 text-xs font-bold shadow-md transition-colors sm:text-sm",
                     theme.tab
                   )}
                 >
