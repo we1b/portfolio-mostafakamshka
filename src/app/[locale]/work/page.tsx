@@ -137,7 +137,11 @@ export default async function WorkPage({
       />
 
       {/* 4. Pinterest Masonry Handmade Designs Gallery */}
-      <DesignsMasonrySection designs={store.designs || []} locale={locale} />
+      <DesignsMasonrySection
+        designs={store.designs || []}
+        locale={locale}
+        interactionConfig={store.interactionConfig}
+      />
     </div>
   );
 }

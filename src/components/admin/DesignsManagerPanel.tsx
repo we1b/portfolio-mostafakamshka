@@ -4,17 +4,23 @@ import { useState } from "react";
 import { Eye, EyeOff, GripVertical, Save, Trash2, Upload } from "lucide-react";
 import { FieldHelp, useAdminLang } from "./AdminLangContext";
 import { PosterFanShowcase } from "@/components/work/PosterFanShowcase";
-import type { CmsDesignItem, CmsShowcaseMotionConfig } from "@/types/cms";
+import type {
+  CmsDesignItem,
+  CmsInteractionConfig,
+  CmsShowcaseMotionConfig,
+} from "@/types/cms";
 
 export function DesignsManagerPanel({
   initialDesigns,
   initialMotion,
+  initialInteractionConfig,
   busy,
   onUploadSingle,
   onSaveDesigns,
 }: {
   initialDesigns?: CmsDesignItem[];
   initialMotion?: CmsShowcaseMotionConfig;
+  initialInteractionConfig?: CmsInteractionConfig;
   busy: boolean;
   onUploadSingle: (
     file: File,
@@ -22,7 +28,8 @@ export function DesignsManagerPanel({
   ) => Promise<string | null>;
   onSaveDesigns: (
     designs: CmsDesignItem[],
-    motion?: CmsShowcaseMotionConfig
+    motion?: CmsShowcaseMotionConfig,
+    interactionConfig?: CmsInteractionConfig
   ) => Promise<void>;
 }) {
   const { t } = useAdminLang();
@@ -35,6 +42,12 @@ export function DesignsManagerPanel({
   const [posterFanDurationMs, setPosterFanDurationMs] = useState<number>(
     initialMotion?.posterFanDurationMs ?? 750
   );
+  const [interactionCfg, setInteractionCfg] = useState<CmsInteractionConfig>({
+    enabled: initialInteractionConfig?.enabled ?? false,
+    endpointUrl: initialInteractionConfig?.endpointUrl ?? "",
+    botProtectionEnabled: initialInteractionConfig?.botProtectionEnabled ?? true,
+    cooldownSeconds: initialInteractionConfig?.cooldownSeconds ?? 10,
+  });
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   const handleUploadMany = async (files: FileList) => {
@@ -111,11 +124,15 @@ export function DesignsManagerPanel({
             type="button"
             disabled={busy}
             onClick={() =>
-              onSaveDesigns(items, {
-                posterCycleMs,
-                posterFanDurationMs,
-                servicesHoverMs: initialMotion?.servicesHoverMs ?? 420,
-              })
+              onSaveDesigns(
+                items,
+                {
+                  posterCycleMs,
+                  posterFanDurationMs,
+                  servicesHoverMs: initialMotion?.servicesHoverMs ?? 420,
+                },
+                interactionCfg
+              )
             }
             className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2 text-xs font-semibold text-brand-white hover:bg-brand-electric disabled:opacity-50"
           >
@@ -282,6 +299,93 @@ export function DesignsManagerPanel({
           ))}
         </div>
       )}
+
+      {/* Real Shared Interactions & Bot Protection */}
+      <div className="space-y-4 rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold tracking-wider text-brand-sky uppercase">
+              {t(
+                "Real Shared Interactions & Bot Protection",
+                "التفاعل الحقيقي المشترك والحماية من السبام"
+              )}
+            </p>
+            <FieldHelp
+              en="Deploy scripts/google-apps-script/design-interactions.gs to share real Likes & Views across all visitors."
+              ar="ارفع scripts/google-apps-script/design-interactions.gs عشان عداد اللايكات والمشاهدات يكون حقيقي ومشترك بين كل الزوار."
+            />
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
+            <input
+              type="checkbox"
+              checked={interactionCfg.enabled}
+              onChange={(e) =>
+                setInteractionCfg((p) => ({ ...p, enabled: e.target.checked }))
+              }
+              className="h-4 w-4 accent-brand-orange"
+            />
+            <span>{t("Enable Shared Counts", "تفعيل العداد المشترك")}</span>
+          </label>
+        </div>
+
+        <input
+          type="url"
+          dir="ltr"
+          value={interactionCfg.endpointUrl}
+          onChange={(e) =>
+            setInteractionCfg((p) => ({ ...p, endpointUrl: e.target.value }))
+          }
+          placeholder="https://script.google.com/macros/s/.../exec"
+          className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white"
+        />
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-brand-white/85">
+            <input
+              type="checkbox"
+              checked={interactionCfg.botProtectionEnabled}
+              onChange={(e) =>
+                setInteractionCfg((p) => ({
+                  ...p,
+                  botProtectionEnabled: e.target.checked,
+                }))
+              }
+              className="h-4 w-4 accent-brand-orange"
+            />
+            <span>
+              {t(
+                "Bot & Spam Protection (honeypot + cooldown)",
+                "الحماية من البوتات والسبام (تأخير ومنع تكرار)"
+              )}
+            </span>
+          </label>
+
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-xs font-semibold">
+              <span className="text-brand-sky">
+                {t("Anti-Spam Cooldown", "فترة الانتظار بين الضغطات")}
+              </span>
+              <span className="font-mono text-brand-white">
+                {interactionCfg.cooldownSeconds}s
+              </span>
+            </div>
+            <input
+              type="range"
+              min={2}
+              max={60}
+              step={2}
+              value={interactionCfg.cooldownSeconds}
+              onChange={(e) =>
+                setInteractionCfg((p) => ({
+                  ...p,
+                  cooldownSeconds: Number(e.target.value),
+                }))
+              }
+              className="w-full accent-brand-electric"
+            />
+          </div>
+        </div>
+      </div>
 
       {/* Poster Fan Speed Controls */}
       <div className="grid gap-4 rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-5 sm:grid-cols-2">

@@ -652,16 +652,6 @@ export function InteractiveHero({
             </div>
 
             <div className="flex flex-wrap items-end gap-4 sm:flex-nowrap lg:gap-6">
-              {stackedCards.length > 0 && (
-                <div className="hidden sm:block">
-                  <AnimatedStackedCards
-                    cards={stackedCards}
-                    locale={locale}
-                    variant="hero"
-                  />
-                </div>
-              )}
-
               {!reducedMotion && (
                 <div className="flex items-center gap-3 text-xs font-medium text-brand-white/75">
                   <span>{scrollCue}</span>

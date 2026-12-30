@@ -36,7 +36,11 @@ export default async function DesignsPage({
         motionConfig={store.showcaseMotion}
       />
 
-      <DesignsMasonrySection designs={designs} locale={locale} />
+      <DesignsMasonrySection
+        designs={designs}
+        locale={locale}
+        interactionConfig={store.interactionConfig}
+      />
     </div>
   );
 }

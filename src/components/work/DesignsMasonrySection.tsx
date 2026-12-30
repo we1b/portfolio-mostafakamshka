@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Eye, Heart, Share2, X, Check } from "lucide-react";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
-import type { CmsDesignItem } from "@/types/cms";
+import type { CmsDesignItem, CmsInteractionConfig } from "@/types/cms";
 
 const INTERACTIONS_STORAGE_KEY = "mk_design_interactions_v1";
+const VISITOR_FP_KEY = "mk_visitor_fp_v1";
 
 interface DesignInteractionStats {
   views: number;
@@ -13,12 +14,26 @@ interface DesignInteractionStats {
   liked?: boolean;
 }
 
+function getOrCreateVisitorFp(): string {
+  try {
+    const existing = window.localStorage.getItem(VISITOR_FP_KEY);
+    if (existing) return existing;
+    const fp = `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    window.localStorage.setItem(VISITOR_FP_KEY, fp);
+    return fp;
+  } catch {
+    return "anon";
+  }
+}
+
 export function DesignsMasonrySection({
   designs,
   locale,
+  interactionConfig,
 }: {
   designs: CmsDesignItem[];
   locale: string;
+  interactionConfig?: CmsInteractionConfig;
 }) {
   const isRtl = locale === "ar";
   const visibleDesigns = useMemo(
@@ -32,17 +47,50 @@ export function DesignsMasonrySection({
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [statsMap, setStatsMap] = useState<Record<string, DesignInteractionStats>>({});
+  const [lastActionAt, setLastActionAt] = useState<Record<string, number>>({});
+
+  const remoteEndpoint =
+    interactionConfig?.enabled && interactionConfig.endpointUrl?.trim()
+      ? interactionConfig.endpointUrl.trim()
+      : "";
+  const botProtection = interactionConfig?.botProtectionEnabled !== false;
+  const cooldownMs = Math.max(2, interactionConfig?.cooldownSeconds || 10) * 1000;
 
   useEffect(() => {
+    let localParsed: Record<string, DesignInteractionStats> = {};
     try {
       const raw = window.localStorage.getItem(INTERACTIONS_STORAGE_KEY);
       if (raw) {
-        setStatsMap(JSON.parse(raw));
+        localParsed = JSON.parse(raw);
+        setStatsMap(localParsed);
       }
     } catch {
       // Ignore storage errors
     }
-  }, []);
+
+    if (!remoteEndpoint || visibleDesigns.length === 0) return;
+
+    const idsQuery = visibleDesigns.map((d) => d.id).join(",");
+    fetch(`${remoteEndpoint}?ids=${encodeURIComponent(idsQuery)}`)
+      .then((r) => r.json())
+      .then((data: { ok?: boolean; stats?: Record<string, { views: number; likes: number }> }) => {
+        if (!data?.ok || !data.stats) return;
+        setStatsMap((prev) => {
+          const merged: Record<string, DesignInteractionStats> = { ...prev };
+          for (const [id, remote] of Object.entries(data.stats!)) {
+            merged[id] = {
+              views: Math.max(0, Number(remote.views) || 0),
+              likes: Math.max(0, Number(remote.likes) || 0),
+              liked: Boolean(localParsed[id]?.liked || prev[id]?.liked),
+            };
+          }
+          return merged;
+        });
+      })
+      .catch(() => {
+        // Keep local fallback quietly
+      });
+  }, [remoteEndpoint, visibleDesigns]);
 
   const persistStats = (next: Record<string, DesignInteractionStats>) => {
     setStatsMap(next);
@@ -53,15 +101,67 @@ export function DesignsMasonrySection({
     }
   };
 
+  const syncRemote = (id: string, action: "view" | "like" | "unlike") => {
+    if (!remoteEndpoint) return;
+    const isAppsScript = remoteEndpoint.includes("script.google.com");
+    fetch(remoteEndpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": isAppsScript
+          ? "text/plain;charset=utf-8"
+          : "application/json",
+      },
+      body: JSON.stringify({
+        id,
+        action,
+        fingerprint: getOrCreateVisitorFp(),
+        botProtection,
+        cooldownSeconds: Math.round(cooldownMs / 1000),
+        hp: "",
+      }),
+    })
+      .then((r) => r.json())
+      .then((data: { ok?: boolean; stats?: { views: number; likes: number } }) => {
+        if (data?.ok && data.stats) {
+          setStatsMap((prev) => ({
+            ...prev,
+            [id]: {
+              views: Math.max(0, Number(data.stats!.views) || 0),
+              likes: Math.max(0, Number(data.stats!.likes) || 0),
+              liked: prev[id]?.liked,
+            },
+          }));
+        }
+      })
+      .catch(() => {
+        // Non-blocking
+      });
+  };
+
   const recordView = (id: string) => {
+    const key = `view:${id}`;
+    const now = Date.now();
+    if (botProtection && lastActionAt[key] && now - lastActionAt[key] < cooldownMs) {
+      return;
+    }
+    setLastActionAt((p) => ({ ...p, [key]: now }));
+
     const current = statsMap[id] || { views: 0, likes: 0, liked: false };
     persistStats({
       ...statsMap,
       [id]: { ...current, views: current.views + 1 },
     });
+    syncRemote(id, "view");
   };
 
   const toggleLike = (id: string) => {
+    const key = `like:${id}`;
+    const now = Date.now();
+    if (botProtection && lastActionAt[key] && now - lastActionAt[key] < cooldownMs) {
+      return;
+    }
+    setLastActionAt((p) => ({ ...p, [key]: now }));
+
     const current = statsMap[id] || { views: 0, likes: 0, liked: false };
     const nextLiked = !current.liked;
     persistStats({
@@ -72,6 +172,7 @@ export function DesignsMasonrySection({
         likes: Math.max(0, current.likes + (nextLiked ? 1 : -1)),
       },
     });
+    syncRemote(id, nextLiked ? "like" : "unlike");
   };
 
   useEffect(() => {

@@ -1402,12 +1402,18 @@ function AdminStaticShellInner({
             <DesignsManagerPanel
               initialDesigns={store.designs}
               initialMotion={store.showcaseMotion}
+              initialInteractionConfig={store.interactionConfig}
               busy={busy}
               onUploadSingle={handleUploadSingle}
-              onSaveDesigns={async (designs, showcaseMotion) => {
+              onSaveDesigns={async (designs, showcaseMotion, interactionConfig) => {
                 await persistStoreToGitHub(
-                  { ...store, designs, ...(showcaseMotion ? { showcaseMotion } : {}) },
-                  "cms: update poster designs and motion speed",
+                  {
+                    ...store,
+                    designs,
+                    ...(showcaseMotion ? { showcaseMotion } : {}),
+                    ...(interactionConfig ? { interactionConfig } : {}),
+                  },
+                  "cms: update poster designs, motion speed, and interactions",
                   false
                 );
               }}

@@ -58,11 +58,10 @@ export default async function HomePage({
         </div>
       )}
 
-      {/* 1. IMMERSIVE SCROLL-SYNCHRONIZED PERSONAL HERO (Live CMS Connected) */}
+      {/* 1. IMMERSIVE SCROLL-SYNCHRONIZED PERSONAL HERO (Live CMS Connected — No cards over photo) */}
       <InteractiveHero
         heroConfig={store.heroConfig}
         heroCopy={home.hero}
-        stackedCards={resolveStackedCards(store.stackedCards, store.projects)}
       />
 
       {/* 2. PERSONAL INTRODUCTION & CORE PHILOSOPHY */}

@@ -18,12 +18,7 @@ interface WorkArchiveClientProps {
 }
 
 function resolveCover(project: CmsProject): string {
-  if (project.coverImageUrl) return project.coverImageUrl;
-  if (project.showcaseImages[0]) return project.showcaseImages[0];
-  for (const b of project.blocks) {
-    if (b.images[0]?.url) return b.images[0].url;
-  }
-  return "";
+  return project.coverImageUrl || "";
 }
 
 export function WorkArchiveClient({

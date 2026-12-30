@@ -433,6 +433,13 @@ export interface CmsShowcaseMotionConfig {
   servicesHoverMs: number;
 }
 
+export interface CmsInteractionConfig {
+  enabled: boolean;
+  endpointUrl: string;
+  botProtectionEnabled: boolean;
+  cooldownSeconds: number;
+}
+
 export interface CmsStoreData {
   schemaVersion: number;
   updatedAt: string;
@@ -440,6 +447,7 @@ export interface CmsStoreData {
   bookingConfig?: CmsBookingConfig;
   autoReplyConfig?: AutoReplyConfig;
   showcaseMotion?: CmsShowcaseMotionConfig;
+  interactionConfig?: CmsInteractionConfig;
   designs?: CmsDesignItem[];
   stackedCards?: CmsStackedCardItem[];
   mentors?: CmsMentorItem[];

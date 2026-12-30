@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-30T18:58:20.105Z",
+  "updatedAt": "2026-12-30T19:25:16.957Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -891,12 +891,12 @@
       "categorySlug": "social-media-design",
       "categoryEn": "Social Media Design",
       "categoryAr": "تصاميم التواصل الاجتماعي",
-      "clientEn": "Medical Clinic — Dr Campaign",
-      "clientAr": "عيادة طبية — حملة Dr",
+      "clientEn": "Dr. Mohamed Safwat",
+      "clientAr": "د. محمد صفوت",
       "industryEn": "Healthcare & Medical",
       "industryAr": "الرعاية الصحية والطب",
-      "titleEn": "Dr — Social Media Visual Campaign",
-      "titleAr": "حملة تصاميم السوشيال ميديا — Dr",
+      "titleEn": "Medical Awareness Campaign — Dr. Mohamed Safwat",
+      "titleAr": "حملة التوعية الطبية — د. محمد صفوت",
       "summaryEn": "A cohesive medical social media visual system crafted for clarity, patient trust, and scroll-stopping presentation.",
       "summaryAr": "نظام بصري متكامل لتصاميم السوشيال ميديا الطبية يجمع بين الوضوح، ثقة المريض، وقوة العرض البصري.",
       "descriptionEn": "Full social media visual direction and campaign boards designed to communicate medical expertise with calm visual authority.",
@@ -926,7 +926,7 @@
         "الهوية البصرية"
       ],
       "coverImageUrl": "/uploads/projects/dr-social-media/dr-social-01.webp",
-      "behanceUrl": "",
+      "behanceUrl": "https://www.behance.net/gallery/257423919/Medical-Awareness-Campaign-Dr-Mohamed-Safwat",
       "blocks": [
         {
           "id": "block-dr-1",
@@ -1010,7 +1010,231 @@
       "seoDescAr": "حملة تصاميم سوشيال ميديا من تنفيذ استوديو مصطفى كمشكاة.",
       "ogImageUrl": "/uploads/projects/dr-social-media/dr-social-01.webp",
       "createdAt": "2026-12-30T18:58:20.105Z",
-      "updatedAt": "2026-12-30T18:58:20.105Z"
+      "updatedAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "proj-rolex-social-media",
+      "slug": "rolex-social-media-campaign",
+      "status": "PUBLISHED",
+      "sortOrder": 1,
+      "featured": false,
+      "inShowcase": false,
+      "showcaseOrder": 1,
+      "showcaseImages": [],
+      "year": "2026",
+      "categorySlug": "social-media-design",
+      "categoryEn": "Social Media Design",
+      "categoryAr": "تصاميم التواصل الاجتماعي",
+      "clientEn": "Rolex Curtains & Furnishings",
+      "clientAr": "روليكس للستائر والمفروشات",
+      "industryEn": "Interior & Furnishings",
+      "industryAr": "الستائر والمفروشات والديكور",
+      "titleEn": "Rolex Curtains & Furnishings — Social Media Campaign",
+      "titleAr": "حملة سوشيال ميديا — روليكس للستائر والمفروشات",
+      "summaryEn": "Social media visual campaign crafted for Rolex Curtains & Furnishings, balancing refined interior aesthetics with strong visual hierarchy.",
+      "summaryAr": "حملة تصاميم سوشيال ميديا لبراند روليكس للستائر والمفروشات تجمع بين فخامة التفاصيل البصرية ووضوح الرسالة التسويقية.",
+      "descriptionEn": "Complete social media presentation boards showcasing curtains, textiles, and furnishing collections for Rolex.",
+      "descriptionAr": "لوحات عرض كاملة لحملة السوشيال ميديا تبرز خامات وتفاصيل الستائر والمفروشات بأسلوب بصري متناسق.",
+      "challengeEn": "",
+      "challengeAr": "",
+      "researchEn": "",
+      "researchAr": "",
+      "conceptEn": "",
+      "conceptAr": "",
+      "creativeDirectionEn": "",
+      "creativeDirectionAr": "",
+      "artDirectionEn": "",
+      "artDirectionAr": "",
+      "executionEn": "",
+      "executionAr": "",
+      "resultsEn": "",
+      "resultsAr": "",
+      "servicesEn": [
+        "Social Media Design",
+        "Art Direction",
+        "Visual Identity"
+      ],
+      "servicesAr": [
+        "تصاميم السوشيال ميديا",
+        "الإخراج الفني",
+        "الهوية البصرية"
+      ],
+      "coverImageUrl": "",
+      "behanceUrl": "https://www.behance.net/gallery/257998149/Rolex-Curtains-Furnishings-Social-Media-Campaign",
+      "blocks": [
+        {
+          "id": "block-rolex-1",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 0,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-1",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-01.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 1",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 1"
+            }
+          ]
+        },
+        {
+          "id": "block-rolex-2",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 1,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-2",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-02.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 2",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 2"
+            }
+          ]
+        },
+        {
+          "id": "block-rolex-3",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 2,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-3",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-03.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 3",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 3"
+            }
+          ]
+        },
+        {
+          "id": "block-rolex-4",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 3,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-4",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-04.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 4",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 4"
+            }
+          ]
+        },
+        {
+          "id": "block-rolex-5",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 4,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-5",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-05.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 5",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 5"
+            }
+          ]
+        },
+        {
+          "id": "block-rolex-6",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 5,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-6",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-06.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 6",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 6"
+            }
+          ]
+        },
+        {
+          "id": "block-rolex-7",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 6,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-7",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-07.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 7",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 7"
+            }
+          ]
+        },
+        {
+          "id": "block-rolex-8",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 7,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-8",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-08.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 8",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 8"
+            }
+          ]
+        },
+        {
+          "id": "block-rolex-9",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 8,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-9",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-09.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 9",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 9"
+            }
+          ]
+        },
+        {
+          "id": "block-rolex-10",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 9,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-10",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-10.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 10",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 10"
+            }
+          ]
+        },
+        {
+          "id": "block-rolex-11",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 10,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-rolex-11",
+              "url": "/uploads/projects/rolex-social-media/rolex-social-11.webp",
+              "altEn": "Rolex Curtains & Furnishings — Board 11",
+              "altAr": "روليكس للستائر والمفروشات — لوحة 11"
+            }
+          ]
+        }
+      ],
+      "seoTitleEn": "Rolex Curtains & Furnishings — Social Media Campaign | Mustafa Kamshka Studio",
+      "seoTitleAr": "حملة سوشيال ميديا — روليكس للستائر والمفروشات | استوديو مصطفى كمشكاة",
+      "seoDescEn": "Social media campaign designed for Rolex Curtains & Furnishings by Mustafa Kamshka Studio.",
+      "seoDescAr": "حملة تصاميم سوشيال ميديا لروليكس للستائر والمفروشات من تنفيذ استوديو مصطفى كمشكاة.",
+      "ogImageUrl": "",
+      "createdAt": "2026-12-30T19:25:16.957Z",
+      "updatedAt": "2026-12-30T19:25:16.957Z"
     }
   ],
   "media": [
@@ -1300,6 +1524,149 @@
       "altAr": "حملة سوشيال ميديا طبية — لوحة dr-social-05.webp",
       "category": "project",
       "createdAt": "2026-12-30T18:58:20.105Z"
+    },
+    {
+      "id": "media-rolex-social-01",
+      "filename": "rolex-social-01.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-01.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 808,
+      "bytes": 88576,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-01.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-01.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-rolex-social-02",
+      "filename": "rolex-social-02.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-02.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 473,
+      "bytes": 61952,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-02.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-02.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-rolex-social-03",
+      "filename": "rolex-social-03.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-03.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 716,
+      "bytes": 43692,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-03.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-03.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-rolex-social-04",
+      "filename": "rolex-social-04.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-04.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 1844,
+      "bytes": 247784,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-04.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-04.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-rolex-social-05",
+      "filename": "rolex-social-05.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-05.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 929,
+      "bytes": 95636,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-05.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-05.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-rolex-social-06",
+      "filename": "rolex-social-06.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-06.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 765,
+      "bytes": 74830,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-06.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-06.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-rolex-social-07",
+      "filename": "rolex-social-07.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-07.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 1975,
+      "bytes": 244284,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-07.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-07.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-rolex-social-08",
+      "filename": "rolex-social-08.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-08.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 1091,
+      "bytes": 120142,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-08.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-08.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-rolex-social-09",
+      "filename": "rolex-social-09.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-09.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 1837,
+      "bytes": 182442,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-09.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-09.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-rolex-social-10",
+      "filename": "rolex-social-10.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-10.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 747,
+      "bytes": 27750,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-10.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-10.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-rolex-social-11",
+      "filename": "rolex-social-11.webp",
+      "url": "/uploads/projects/rolex-social-media/rolex-social-11.webp",
+      "mimeType": "image/webp",
+      "width": 1400,
+      "height": 399,
+      "bytes": 8844,
+      "altEn": "Rolex Curtains & Furnishings — Board rolex-social-11.webp",
+      "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-11.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T19:25:16.957Z"
     }
   ],
   "activity": [
