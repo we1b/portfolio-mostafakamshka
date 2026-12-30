@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -42,6 +42,15 @@ export function WorkArchiveClient({
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
   const previewSuffix = isPreviewMode ? "?preview=1" : "";
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const catParam = new URLSearchParams(window.location.search).get("category");
+    if (catParam && categories.some((c) => c.slug === catParam && c.visible)) {
+      setSelectedCategory(catParam);
+      setVisibleCount(PAGE_SIZE);
+    }
+  }, [categories]);
 
   const visibleCategories = useMemo(() => {
     return categories

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-26T00:22:09.058Z",
+  "updatedAt": "2026-12-30T18:58:20.105Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -871,7 +871,148 @@
       "sortOrder": 6
     }
   ],
-  "projects": [],
+  "projects": [
+    {
+      "id": "proj-dr-social-media",
+      "slug": "dr-social-media-campaign",
+      "status": "PUBLISHED",
+      "sortOrder": 0,
+      "featured": true,
+      "inShowcase": true,
+      "showcaseOrder": 0,
+      "showcaseImages": [
+        "/uploads/projects/dr-social-media/dr-social-01.webp",
+        "/uploads/projects/dr-social-media/dr-social-02.webp",
+        "/uploads/projects/dr-social-media/dr-social-03.webp",
+        "/uploads/projects/dr-social-media/dr-social-04.webp",
+        "/uploads/projects/dr-social-media/dr-social-05.webp"
+      ],
+      "year": "2026",
+      "categorySlug": "social-media-design",
+      "categoryEn": "Social Media Design",
+      "categoryAr": "تصاميم التواصل الاجتماعي",
+      "clientEn": "Medical Clinic — Dr Campaign",
+      "clientAr": "عيادة طبية — حملة Dr",
+      "industryEn": "Healthcare & Medical",
+      "industryAr": "الرعاية الصحية والطب",
+      "titleEn": "Dr — Social Media Visual Campaign",
+      "titleAr": "حملة تصاميم السوشيال ميديا — Dr",
+      "summaryEn": "A cohesive medical social media visual system crafted for clarity, patient trust, and scroll-stopping presentation.",
+      "summaryAr": "نظام بصري متكامل لتصاميم السوشيال ميديا الطبية يجمع بين الوضوح، ثقة المريض، وقوة العرض البصري.",
+      "descriptionEn": "Full social media visual direction and campaign boards designed to communicate medical expertise with calm visual authority.",
+      "descriptionAr": "إخراج بصري كامل ولوحات حملة سوشيال ميديا مصممة لتقديم الخبرة الطبية بهدوء وثقة واحترافية.",
+      "challengeEn": "",
+      "challengeAr": "",
+      "researchEn": "",
+      "researchAr": "",
+      "conceptEn": "",
+      "conceptAr": "",
+      "creativeDirectionEn": "",
+      "creativeDirectionAr": "",
+      "artDirectionEn": "",
+      "artDirectionAr": "",
+      "executionEn": "",
+      "executionAr": "",
+      "resultsEn": "",
+      "resultsAr": "",
+      "servicesEn": [
+        "Social Media Design",
+        "Art Direction",
+        "Visual Identity"
+      ],
+      "servicesAr": [
+        "تصاميم السوشيال ميديا",
+        "الإخراج الفني",
+        "الهوية البصرية"
+      ],
+      "coverImageUrl": "/uploads/projects/dr-social-media/dr-social-01.webp",
+      "behanceUrl": "",
+      "blocks": [
+        {
+          "id": "block-dr-1",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 0,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-dr-1",
+              "url": "/uploads/projects/dr-social-media/dr-social-01.webp",
+              "altEn": "Dr Social Media Campaign — Board 1",
+              "altAr": "حملة Dr للسوشيال ميديا — لوحة 1"
+            }
+          ]
+        },
+        {
+          "id": "block-dr-2",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 1,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-dr-2",
+              "url": "/uploads/projects/dr-social-media/dr-social-02.webp",
+              "altEn": "Dr Social Media Campaign — Board 2",
+              "altAr": "حملة Dr للسوشيال ميديا — لوحة 2"
+            }
+          ]
+        },
+        {
+          "id": "block-dr-3",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 2,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-dr-3",
+              "url": "/uploads/projects/dr-social-media/dr-social-03.webp",
+              "altEn": "Dr Social Media Campaign — Board 3",
+              "altAr": "حملة Dr للسوشيال ميديا — لوحة 3"
+            }
+          ]
+        },
+        {
+          "id": "block-dr-4",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 3,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-dr-4",
+              "url": "/uploads/projects/dr-social-media/dr-social-04.webp",
+              "altEn": "Dr Social Media Campaign — Board 4",
+              "altAr": "حملة Dr للسوشيال ميديا — لوحة 4"
+            }
+          ]
+        },
+        {
+          "id": "block-dr-5",
+          "type": "FULL_WIDTH_IMAGE",
+          "sortOrder": 4,
+          "surfaceTheme": "charcoal",
+          "spacing": "seamless",
+          "images": [
+            {
+              "id": "img-dr-5",
+              "url": "/uploads/projects/dr-social-media/dr-social-05.webp",
+              "altEn": "Dr Social Media Campaign — Board 5",
+              "altAr": "حملة Dr للسوشيال ميديا — لوحة 5"
+            }
+          ]
+        }
+      ],
+      "seoTitleEn": "Dr — Social Media Visual Campaign | Mustafa Kamshka Studio",
+      "seoTitleAr": "حملة تصاميم السوشيال ميديا — Dr | استوديو مصطفى كمشكاة",
+      "seoDescEn": "Social media visual campaign designed by Mustafa Kamshka Studio.",
+      "seoDescAr": "حملة تصاميم سوشيال ميديا من تنفيذ استوديو مصطفى كمشكاة.",
+      "ogImageUrl": "/uploads/projects/dr-social-media/dr-social-01.webp",
+      "createdAt": "2026-12-30T18:58:20.105Z",
+      "updatedAt": "2026-12-30T18:58:20.105Z"
+    }
+  ],
   "media": [
     {
       "id": "media-hero-editorial",
@@ -1094,6 +1235,71 @@
       "category": "hero",
       "isSystemAsset": true,
       "createdAt": "2026-12-22T21:18:50.315Z"
+    },
+    {
+      "id": "media-dr-social-01",
+      "filename": "dr-social-01.webp",
+      "url": "/uploads/projects/dr-social-media/dr-social-01.webp",
+      "mimeType": "image/webp",
+      "width": 1920,
+      "height": 1021,
+      "bytes": 121698,
+      "altEn": "Dr Social Media Campaign — Board dr-social-01.webp",
+      "altAr": "حملة سوشيال ميديا طبية — لوحة dr-social-01.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T18:58:20.105Z"
+    },
+    {
+      "id": "media-dr-social-02",
+      "filename": "dr-social-02.webp",
+      "url": "/uploads/projects/dr-social-media/dr-social-02.webp",
+      "mimeType": "image/webp",
+      "width": 1920,
+      "height": 1478,
+      "bytes": 135930,
+      "altEn": "Dr Social Media Campaign — Board dr-social-02.webp",
+      "altAr": "حملة سوشيال ميديا طبية — لوحة dr-social-02.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T18:58:20.105Z"
+    },
+    {
+      "id": "media-dr-social-03",
+      "filename": "dr-social-03.webp",
+      "url": "/uploads/projects/dr-social-media/dr-social-03.webp",
+      "mimeType": "image/webp",
+      "width": 1920,
+      "height": 2185,
+      "bytes": 200572,
+      "altEn": "Dr Social Media Campaign — Board dr-social-03.webp",
+      "altAr": "حملة سوشيال ميديا طبية — لوحة dr-social-03.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T18:58:20.105Z"
+    },
+    {
+      "id": "media-dr-social-04",
+      "filename": "dr-social-04.webp",
+      "url": "/uploads/projects/dr-social-media/dr-social-04.webp",
+      "mimeType": "image/webp",
+      "width": 1920,
+      "height": 1571,
+      "bytes": 158230,
+      "altEn": "Dr Social Media Campaign — Board dr-social-04.webp",
+      "altAr": "حملة سوشيال ميديا طبية — لوحة dr-social-04.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T18:58:20.105Z"
+    },
+    {
+      "id": "media-dr-social-05",
+      "filename": "dr-social-05.webp",
+      "url": "/uploads/projects/dr-social-media/dr-social-05.webp",
+      "mimeType": "image/webp",
+      "width": 1920,
+      "height": 2007,
+      "bytes": 120384,
+      "altEn": "Dr Social Media Campaign — Board dr-social-05.webp",
+      "altAr": "حملة سوشيال ميديا طبية — لوحة dr-social-05.webp",
+      "category": "project",
+      "createdAt": "2026-12-30T18:58:20.105Z"
     }
   ],
   "activity": [

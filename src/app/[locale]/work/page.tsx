@@ -4,6 +4,7 @@ import { resolveStackedCards } from "@/lib/cms/stacked-cards";
 import { resolveVisibleFloatingCards } from "@/lib/hero/floating-cards";
 import { WorkHeroHeader } from "@/components/work/WorkHeroHeader";
 import { WorkCoverflowShowcase } from "@/components/work/WorkCoverflowShowcase";
+import { WorkArchiveClient } from "@/components/work/WorkArchiveClient";
 import { PosterFanShowcase } from "@/components/work/PosterFanShowcase";
 import { DesignsMasonrySection } from "@/components/work/DesignsMasonrySection";
 import type { CmsStackedCardItem } from "@/types/cms";
@@ -58,6 +59,10 @@ export default async function WorkPage({
       ? chosenCards
       : resolveStackedCards(store.stackedCards, store.projects).slice(0, 3);
 
+  const visibleProjects = store.projects
+    .filter((p) => p.status === "PUBLISHED")
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+
   return (
     <div className="min-h-[80vh] bg-brand-charcoal text-brand-white">
       {isAdminPreview && (
@@ -104,6 +109,26 @@ export default async function WorkPage({
           </div>
         </section>
       )}
+      {/* 2B. Filterable Projects Archive Grid (Ordered per category from /admin) */}
+      <section className="border-t border-brand-white/10 py-16 lg:py-24">
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
+          <WorkArchiveClient
+            projects={visibleProjects}
+            categories={store.categories}
+            locale={locale}
+            allFilterLabel={
+              isRtl ? work.allFilterLabel.ar : work.allFilterLabel.en
+            }
+            showFilters={work.showCategoryFilters}
+            emptyHeading={
+              isRtl ? work.emptyStateHeading.ar : work.emptyStateHeading.en
+            }
+            emptyBody={isRtl ? work.emptyStateBody.ar : work.emptyStateBody.en}
+            isPreviewMode={isAdminPreview}
+          />
+        </div>
+      </section>
+
       {/* 3. Poster Designs Fanning Stack Showcase */}
       <PosterFanShowcase
         designs={store.designs || []}

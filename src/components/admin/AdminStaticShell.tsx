@@ -1049,10 +1049,52 @@ function AdminStaticShellInner({
                       No projects in this view yet.
                     </div>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-4">
+                      {/* Live Category Order Preview Strip */}
+                      <div className="rounded-2xl border border-brand-electric/30 bg-brand-charcoal/80 p-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-[11px] font-bold tracking-wider text-brand-sky uppercase">
+                            {t(
+                              `Live Display Order Preview (${categoryFilter === "ALL" ? "All Categories" : categoryFilter})`,
+                              `معاينة الترتيب الفعلي للعرض (${categoryFilter === "ALL" ? "كل التصنيفات" : categoryFilter})`
+                            )}
+                          </p>
+                          <span className="text-[11px] text-brand-white/55">
+                            {t(
+                              "Drag cards below or use ↑ / ↓ to arrange #1, #2, #3...",
+                              "اسحب الكروت تحت أو استخدم ↑ / ↓ لترتيب الأول والتاني والتالت..."
+                            )}
+                          </span>
+                        </div>
+                        <div className="flex gap-3 overflow-x-auto pb-1">
+                          {filteredProjects.slice(0, 8).map((p, idx) => (
+                            <div
+                              key={`ord-prev-${p.id}`}
+                              className="w-36 shrink-0 overflow-hidden rounded-xl border border-brand-white/15 bg-brand-white/[0.03]"
+                            >
+                              <div className="relative aspect-[16/11] w-full bg-brand-indigo/40">
+                                {p.coverImageUrl && (
+                                  <img
+                                    src={p.coverImageUrl}
+                                    alt={p.titleEn}
+                                    className="h-full w-full object-cover"
+                                  />
+                                )}
+                                <span className="absolute top-1.5 left-1.5 rounded-full bg-brand-orange px-2 py-0.5 font-mono text-[10px] font-bold text-brand-white">
+                                  #{idx + 1}
+                                </span>
+                              </div>
+                              <p className="truncate p-2 text-[11px] font-bold text-brand-white">
+                                {isAr ? p.titleAr : p.titleEn}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
                       {filteredProjects
                         .slice(0, adminProjectsLimit)
-                        .map((proj) => (
+                        .map((proj, listIdx) => (
                         <div
                           key={proj.id}
                           draggable
@@ -1089,6 +1131,71 @@ function AdminStaticShellInner({
                           className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-white/12 bg-brand-white/[0.03] p-4"
                         >
                           <div className="flex items-center gap-3">
+                            <div className="flex flex-col items-center gap-1">
+                              <span className="rounded-full bg-brand-orange/20 px-2 py-0.5 font-mono text-[11px] font-bold text-brand-orange">
+                                #{listIdx + 1}
+                              </span>
+                              <div className="flex gap-1">
+                                <button
+                                  type="button"
+                                  disabled={busy || listIdx === 0}
+                                  title="Move up"
+                                  onClick={async () => {
+                                    const prevProj = filteredProjects[listIdx - 1];
+                                    if (!prevProj) return;
+                                    const ordered = [...store.projects].sort(
+                                      (a, b) => a.sortOrder - b.sortOrder
+                                    );
+                                    const aIdx = ordered.findIndex((p) => p.id === proj.id);
+                                    const bIdx = ordered.findIndex((p) => p.id === prevProj.id);
+                                    if (aIdx === -1 || bIdx === -1) return;
+                                    const [moved] = ordered.splice(aIdx, 1);
+                                    ordered.splice(bIdx, 0, moved);
+                                    const reindexed = ordered.map((p, i) => ({
+                                      ...p,
+                                      sortOrder: i,
+                                    }));
+                                    await persistStoreToGitHub(
+                                      { ...store, projects: reindexed },
+                                      `cms: move ${proj.titleEn} up`,
+                                      false
+                                    );
+                                  }}
+                                  className="rounded border border-brand-white/15 px-1.5 py-0.5 text-[10px] text-brand-sky hover:border-brand-orange disabled:opacity-30"
+                                >
+                                  ↑
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busy || listIdx >= filteredProjects.length - 1}
+                                  title="Move down"
+                                  onClick={async () => {
+                                    const nextProj = filteredProjects[listIdx + 1];
+                                    if (!nextProj) return;
+                                    const ordered = [...store.projects].sort(
+                                      (a, b) => a.sortOrder - b.sortOrder
+                                    );
+                                    const aIdx = ordered.findIndex((p) => p.id === proj.id);
+                                    const bIdx = ordered.findIndex((p) => p.id === nextProj.id);
+                                    if (aIdx === -1 || bIdx === -1) return;
+                                    const [moved] = ordered.splice(aIdx, 1);
+                                    ordered.splice(bIdx, 0, moved);
+                                    const reindexed = ordered.map((p, i) => ({
+                                      ...p,
+                                      sortOrder: i,
+                                    }));
+                                    await persistStoreToGitHub(
+                                      { ...store, projects: reindexed },
+                                      `cms: move ${proj.titleEn} down`,
+                                      false
+                                    );
+                                  }}
+                                  className="rounded border border-brand-white/15 px-1.5 py-0.5 text-[10px] text-brand-sky hover:border-brand-orange disabled:opacity-30"
+                                >
+                                  ↓
+                                </button>
+                              </div>
+                            </div>
                             {proj.coverImageUrl && (
                               <img
                                 src={proj.coverImageUrl}
