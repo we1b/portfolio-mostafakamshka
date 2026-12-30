@@ -150,10 +150,10 @@ export function InteractiveHero({
                 ? comp.panYPercent * 0.45
                 : comp.panYPercent * 0.25;
 
-              // Moderate choreography: start slightly framed -> zoom out -> moderate zoom in (~50%)
-              const startScale = Math.max(1.12, scene.zoomFrom);
-              const zoomOutScale = 1.0;
-              const moderateZoomInScale = isDesktop ? 1.5 : 1.38;
+              // First screen: full photo (1.18) with no text; first scroll pulls frame back (1.0) while text enters; moderate zoom in (1.28 / 1.22)
+              const startScale = Math.max(1.18, scene.zoomFrom);
+              const pullBackScale = 1.0;
+              const moderateZoomInScale = isDesktop ? 1.28 : 1.22;
 
               gsap.set(mediaEl, {
                 transformOrigin: `${comp.focalX}% ${focalY}%`,
@@ -165,10 +165,10 @@ export function InteractiveHero({
               tl.to(
                 mediaEl,
                 {
-                  scale: zoomOutScale,
+                  scale: pullBackScale,
                   xPercent: 0,
                   yPercent: 0,
-                  duration: 0.45,
+                  duration: 0.42,
                   ease: "sine.inOut",
                 },
                 0
@@ -180,10 +180,10 @@ export function InteractiveHero({
                   scale: moderateZoomInScale,
                   xPercent: panX,
                   yPercent: panY,
-                  duration: 0.55,
-                  ease: "power1.inOut",
+                  duration: 0.58,
+                  ease: "sine.inOut",
                 },
-                0.45
+                0.42
               );
             }
           } else {
@@ -279,28 +279,28 @@ export function InteractiveHero({
             stage
           );
 
-          // Photo appears completely clean on initial load (scroll 0), then text & vignette reveal smoothly on scroll
+          // Photo appears completely clean on initial load (scroll 0); first scroll pulls frame back & brings text in smoothly (reverses on scroll up)
           if (vignetteEls.length > 0) {
             gsap.set(vignetteEls, { autoAlpha: 0 });
             tl.to(
               vignetteEls,
-              { autoAlpha: 1, duration: 0.14, ease: "power2.out" },
-              0.06
+              { autoAlpha: 1, duration: 0.22, ease: "sine.out" },
+              0.04
             );
           }
 
           if (revealEls.length > 0) {
-            gsap.set(revealEls, { autoAlpha: 0, y: 24 });
+            gsap.set(revealEls, { autoAlpha: 0, y: 28 });
             tl.to(
               revealEls,
               {
                 autoAlpha: 1,
                 y: 0,
-                duration: 0.15,
-                ease: "power2.out",
+                duration: 0.22,
+                ease: "sine.out",
                 stagger: 0.03,
               },
-              0.08
+              0.06
             );
           }
 
@@ -318,10 +318,10 @@ export function InteractiveHero({
                   {
                     autoAlpha: 1,
                     y: 0,
-                    duration: Math.min(0.16, slice * 0.45),
-                    ease: "power2.out",
+                    duration: Math.min(0.22, slice * 0.55),
+                    ease: "sine.out",
                   },
-                  0.1
+                  0.06
                 );
               } else {
                 gsap.set(beatEl, { autoAlpha: 0, y: 34 });

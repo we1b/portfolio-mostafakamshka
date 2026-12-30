@@ -288,8 +288,8 @@ export function AutoReplyTemplatesPanel({
         <div>
           <label className="block text-xs font-semibold text-brand-sky">
             {t(
-              "Auto-Reply API Endpoint URL (Netlify Function)",
-              "رابط خدمة الرد التلقائي (Netlify Function)"
+              "Auto-Reply Endpoint URL (Google Apps Script Web App)",
+              "رابط الرد التلقائي (Google Apps Script Web App)"
             )}
           </label>
           <input
@@ -298,13 +298,13 @@ export function AutoReplyTemplatesPanel({
             onChange={(e) =>
               setConfig((prev) => ({ ...prev, endpointUrl: e.target.value }))
             }
-            placeholder="https://your-site.netlify.app/.netlify/functions/booking-auto-reply"
+            placeholder="https://script.google.com/macros/s/.../exec"
             dir="ltr"
             className="mt-1.5 w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2.5 text-xs text-brand-white placeholder:text-brand-white/35 focus:border-brand-electric focus:outline-none"
           />
           <FieldHelp
-            en="After deploying studio-api/ to Netlify, paste the booking-auto-reply function URL here and enable the toggle above."
-            ar="بعد رفع studio-api/ على Netlify، الصق هنا رابط دالة booking-auto-reply وفعّل الزر فوق."
+            en="Deploy scripts/google-apps-script/booking-auto-reply.gs as a free Google Apps Script Web App, paste its /exec URL here, enable the toggle above, and Save."
+            ar="ارفع كود scripts/google-apps-script/booking-auto-reply.gs مجاناً على Google Apps Script، الصق رابط الـ /exec هنا، فعّل الزر فوق، واضغط حفظ."
           />
         </div>
       </div>

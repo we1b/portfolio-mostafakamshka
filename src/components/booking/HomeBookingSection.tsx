@@ -465,9 +465,14 @@ export function HomeBookingSection({
       const autoReplyEndpoint = autoReplyConfig?.endpointUrl?.trim() || "";
       if (trimmedEmail && autoReplyConfig?.enabled && autoReplyEndpoint) {
         try {
+          const isAppsScript = autoReplyEndpoint.includes("script.google.com");
           await fetch(autoReplyEndpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": isAppsScript
+                ? "text/plain;charset=utf-8"
+                : "application/json",
+            },
             body: JSON.stringify({
               serviceId: serviceType,
               serviceLabel,
