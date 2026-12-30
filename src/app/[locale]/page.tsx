@@ -8,6 +8,7 @@ import { InteractiveProjectShowcase } from "@/components/showcase/InteractivePro
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { BrandFoldersSection } from "@/components/home/BrandFoldersSection";
+import { PosterFanShowcase } from "@/components/work/PosterFanShowcase";
 
 export const dynamic = "force-static";
 
@@ -208,6 +209,13 @@ export default async function HomePage({
           </div>
         </div>
       </section>
+
+      {/* 5B. DEDICATED VISUAL REFLECTIONS SECTION (Handmade Artworks — Separate from Work) */}
+      <PosterFanShowcase
+        designs={store.designs || []}
+        locale={locale}
+        motionConfig={store.showcaseMotion}
+      />
 
       {/* 6. CONTACT INVITATION SECTION */}
       <section className="bg-brand-indigo py-24 text-brand-white lg:py-32">

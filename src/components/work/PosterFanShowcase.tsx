@@ -222,11 +222,11 @@ export function PosterFanShowcase({
             <div className="flex items-center gap-2.5">
               <span className="h-2 w-2 rounded-full bg-brand-orange" />
               <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-                {isRtl ? "بوسترات وتصاميم شخصية" : "Poster & Visual Deck"}
+                {isRtl ? "أعمال شخصية بيدي" : "Handmade Personal Artworks"}
               </span>
             </div>
             <h2 className="font-display-active mt-2 text-2xl font-bold text-brand-white sm:text-4xl">
-              {isRtl ? "معرض البوسترات المتحرك" : "Featured Poster Stack"}
+              {isRtl ? "خواطر بصرية" : "Visual Reflections"}
             </h2>
           </div>
 

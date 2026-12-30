@@ -21,12 +21,20 @@ export default async function DesignsPage({
     <div className="min-h-[80vh] bg-brand-charcoal pt-28 text-brand-white lg:pt-36">
       <section className="pb-6">
         <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
-          <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
-            {isRtl ? "معرض البوسترات والتصاميم" : "Poster & Visual Designs"}
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="h-2 w-2 rounded-full bg-brand-orange" />
+            <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
+              {isRtl ? "أعمال شخصية بيدي" : "Handmade Personal Artworks"}
+            </span>
+          </div>
           <h1 className="font-display-active mt-3 text-4xl font-bold sm:text-6xl">
-            {isRtl ? "تصاميمي المختارة" : "Selected Poster Designs"}
+            {isRtl ? "خواطر بصرية" : "Visual Reflections"}
           </h1>
+          <p className="font-body-active mt-4 max-w-2xl text-base text-brand-white/75 sm:text-lg">
+            {isRtl
+              ? "مساحة خاصة لأعمال صنعتها بيدي للتعبير عما بداخلي — بعيداً عن قيود الأعمال التجارية."
+              : "A dedicated space for personal handmade visuals expressing what is inside me."}
+          </p>
         </div>
       </section>
 

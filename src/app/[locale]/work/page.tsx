@@ -5,8 +5,6 @@ import { resolveVisibleFloatingCards } from "@/lib/hero/floating-cards";
 import { WorkHeroHeader } from "@/components/work/WorkHeroHeader";
 import { WorkCoverflowShowcase } from "@/components/work/WorkCoverflowShowcase";
 import { WorkArchiveClient } from "@/components/work/WorkArchiveClient";
-import { PosterFanShowcase } from "@/components/work/PosterFanShowcase";
-import { DesignsMasonrySection } from "@/components/work/DesignsMasonrySection";
 import type { CmsStackedCardItem } from "@/types/cms";
 
 export const dynamic = "force-static";
@@ -129,19 +127,6 @@ export default async function WorkPage({
         </div>
       </section>
 
-      {/* 3. Poster Designs Fanning Stack Showcase */}
-      <PosterFanShowcase
-        designs={store.designs || []}
-        locale={locale}
-        motionConfig={store.showcaseMotion}
-      />
-
-      {/* 4. Pinterest Masonry Handmade Designs Gallery */}
-      <DesignsMasonrySection
-        designs={store.designs || []}
-        locale={locale}
-        interactionConfig={store.interactionConfig}
-      />
     </div>
   );
 }

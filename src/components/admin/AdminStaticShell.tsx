@@ -756,7 +756,7 @@ function AdminStaticShellInner({
                 ["projects", t("All Projects", "كل المشاريع"), FolderKanban, totalProjects],
                 ["drafts", t("Drafts", "المسودات"), Edit3, draftCount],
                 ["published", t("Published", "المنشورة"), CheckCircle2, publishedCount],
-                ["designs", t("Designs (Pinterest)", "تصاميم Pinterest"), Layers, (store.designs || []).length],
+                ["designs", t("Visual Reflections", "خواطر بصرية"), Layers, (store.designs || []).length],
                 ["servicesCards", t("Services Cards", "بطاقات الخدمات"), Layers, store.categories.length],
                 ["stackedCards", t("Stacked Cards", "الكروت المتحركة"), Layers, (store.stackedCards || []).length],
                 ["mentors", t("People I Learned From", "من تعلمت منهم"), FileText, (store.mentors || []).length],

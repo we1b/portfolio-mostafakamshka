@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-30T19:25:16.957Z",
+  "updatedAt": "2026-12-30T19:32:01.160Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -35,6 +35,13 @@
         "href": "/work",
         "labelEn": "Work",
         "labelAr": "الأعمال",
+        "visible": true
+      },
+      {
+        "id": "nav-designs",
+        "href": "/designs",
+        "labelEn": "Visual Reflections",
+        "labelAr": "خواطر بصرية",
         "visible": true
       },
       {
@@ -1667,6 +1674,162 @@
       "altAr": "روليكس للستائر والمفروشات — لوحة rolex-social-11.webp",
       "category": "project",
       "createdAt": "2026-12-30T19:25:16.957Z"
+    },
+    {
+      "id": "media-reflection-01",
+      "filename": "reflection-01.webp",
+      "url": "/uploads/reflections/reflection-01.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 75868,
+      "altEn": "Visual Reflection 01",
+      "altAr": "خاطرة بصرية 01",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-02",
+      "filename": "reflection-02.webp",
+      "url": "/uploads/reflections/reflection-02.webp",
+      "mimeType": "image/webp",
+      "width": 1920,
+      "height": 3413,
+      "bytes": 183686,
+      "altEn": "Visual Reflection 02",
+      "altAr": "خاطرة بصرية 02",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-03",
+      "filename": "reflection-03.webp",
+      "url": "/uploads/reflections/reflection-03.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 67560,
+      "altEn": "Visual Reflection 03",
+      "altAr": "خاطرة بصرية 03",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-04",
+      "filename": "reflection-04.webp",
+      "url": "/uploads/reflections/reflection-04.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 84652,
+      "altEn": "Visual Reflection 04",
+      "altAr": "خاطرة بصرية 04",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-05",
+      "filename": "reflection-05.webp",
+      "url": "/uploads/reflections/reflection-05.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 116450,
+      "altEn": "Visual Reflection 05",
+      "altAr": "خاطرة بصرية 05",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-06",
+      "filename": "reflection-06.webp",
+      "url": "/uploads/reflections/reflection-06.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 121252,
+      "altEn": "Visual Reflection 06",
+      "altAr": "خاطرة بصرية 06",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-07",
+      "filename": "reflection-07.webp",
+      "url": "/uploads/reflections/reflection-07.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 88494,
+      "altEn": "Visual Reflection 07",
+      "altAr": "خاطرة بصرية 07",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-08",
+      "filename": "reflection-08.webp",
+      "url": "/uploads/reflections/reflection-08.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 91006,
+      "altEn": "Visual Reflection 08",
+      "altAr": "خاطرة بصرية 08",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-09",
+      "filename": "reflection-09.webp",
+      "url": "/uploads/reflections/reflection-09.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 79474,
+      "altEn": "Visual Reflection 09",
+      "altAr": "خاطرة بصرية 09",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-10",
+      "filename": "reflection-10.webp",
+      "url": "/uploads/reflections/reflection-10.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 82428,
+      "altEn": "Visual Reflection 10",
+      "altAr": "خاطرة بصرية 10",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-11",
+      "filename": "reflection-11.webp",
+      "url": "/uploads/reflections/reflection-11.webp",
+      "mimeType": "image/webp",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 199008,
+      "altEn": "Visual Reflection 11",
+      "altAr": "خاطرة بصرية 11",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "media-reflection-12",
+      "filename": "reflection-12.webp",
+      "url": "/uploads/reflections/reflection-12.webp",
+      "mimeType": "image/webp",
+      "width": 1920,
+      "height": 3413,
+      "bytes": 444178,
+      "altEn": "Visual Reflection 12",
+      "altAr": "خاطرة بصرية 12",
+      "category": "general",
+      "createdAt": "2026-12-30T19:32:01.160Z"
     }
   ],
   "activity": [
@@ -1852,5 +2015,138 @@
     }
   ],
   "stackedCards": [],
-  "designs": []
+  "designs": [
+    {
+      "id": "reflection-01",
+      "imageUrl": "/uploads/reflections/reflection-01.webp",
+      "titleEn": "Visual Reflection 01",
+      "titleAr": "خاطرة بصرية ٠١",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 0,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-02",
+      "imageUrl": "/uploads/reflections/reflection-02.webp",
+      "titleEn": "Visual Reflection 02",
+      "titleAr": "خاطرة بصرية ٠٢",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 1,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-03",
+      "imageUrl": "/uploads/reflections/reflection-03.webp",
+      "titleEn": "Visual Reflection 03",
+      "titleAr": "خاطرة بصرية ٠٣",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 2,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-04",
+      "imageUrl": "/uploads/reflections/reflection-04.webp",
+      "titleEn": "Visual Reflection 04",
+      "titleAr": "خاطرة بصرية ٠٤",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 3,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-05",
+      "imageUrl": "/uploads/reflections/reflection-05.webp",
+      "titleEn": "Visual Reflection 05",
+      "titleAr": "خاطرة بصرية ٠٥",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 4,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-06",
+      "imageUrl": "/uploads/reflections/reflection-06.webp",
+      "titleEn": "Visual Reflection 06",
+      "titleAr": "خاطرة بصرية ٠٦",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 5,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-07",
+      "imageUrl": "/uploads/reflections/reflection-07.webp",
+      "titleEn": "Visual Reflection 07",
+      "titleAr": "خاطرة بصرية ٠٧",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 6,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-08",
+      "imageUrl": "/uploads/reflections/reflection-08.webp",
+      "titleEn": "Visual Reflection 08",
+      "titleAr": "خاطرة بصرية ٠٨",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 7,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-09",
+      "imageUrl": "/uploads/reflections/reflection-09.webp",
+      "titleEn": "Visual Reflection 09",
+      "titleAr": "خاطرة بصرية ٠٩",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 8,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-10",
+      "imageUrl": "/uploads/reflections/reflection-10.webp",
+      "titleEn": "Visual Reflection 10",
+      "titleAr": "خاطرة بصرية ١٠",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 9,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-11",
+      "imageUrl": "/uploads/reflections/reflection-11.webp",
+      "titleEn": "Visual Reflection 11",
+      "titleAr": "خاطرة بصرية ١١",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 10,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-12",
+      "imageUrl": "/uploads/reflections/reflection-12.webp",
+      "titleEn": "Visual Reflection 12",
+      "titleAr": "خاطرة بصرية ١٢",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
+      "sortOrder": 11,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    }
+  ]
 }
