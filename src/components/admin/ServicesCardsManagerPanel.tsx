@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, GripVertical, Plus, Save, Trash2, Upload } from "lucide-react";
 import { ServicesTiltedCardsSection } from "@/components/services/ServicesTiltedCardsSection";
+import { BrandFoldersSection } from "@/components/home/BrandFoldersSection";
 import type { CmsCategory, CmsShowcaseMotionConfig } from "@/types/cms";
 
 export function ServicesCardsManagerPanel({
@@ -119,9 +120,20 @@ export function ServicesCardsManagerPanel({
       </div>
 
       {/* Live Interactive Preview Before Saving */}
-      <div className="space-y-2">
+      <div className="space-y-4">
         <p className="text-xs font-bold tracking-wider text-brand-sky uppercase">
-          Live Services Cards Preview (Hover Cards to Test)
+          Live Home Stacked Folders Preview (Hover Tabs to Flip)
+        </p>
+        <BrandFoldersSection
+          categories={items}
+          locale="en"
+          eyebrow="Creative Disciplines"
+          heading="Stacked Folders Preview"
+          isAdminPreview
+        />
+
+        <p className="pt-2 text-xs font-bold tracking-wider text-brand-sky uppercase">
+          Live About Tilted Cards Preview (Hover Cards to Test)
         </p>
         <ServicesTiltedCardsSection
           categories={items}
