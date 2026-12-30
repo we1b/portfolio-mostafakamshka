@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { ArrowUpLeft, ArrowUpRight, Building2, Sparkles } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, Sparkles } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { cn } from "@/lib/utils";
@@ -56,37 +56,17 @@ export function BrandFoldersSection({
   const isRtl = locale === "ar";
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
 
-  const { coreFolders, mediaBuyingFolder } = useMemo(() => {
+  const coreFolders = useMemo(() => {
     const visible = (categories || [])
-      .filter((c) => c.visible)
+      .filter(
+        (c) =>
+          c.visible &&
+          !c.slug.toLowerCase().includes("media-buying") &&
+          !c.nameEn.toLowerCase().includes("media buying")
+      )
       .sort((a, b) => a.sortOrder - b.sortOrder);
 
-    const mediaIdx = visible.findIndex(
-      (c) =>
-        c.slug.toLowerCase().includes("media-buying") ||
-        c.nameEn.toLowerCase().includes("media buying")
-    );
-
-    let partner: CmsCategory;
-    let core: CmsCategory[];
-
-    if (mediaIdx !== -1) {
-      partner = visible[mediaIdx];
-      core = visible.filter((_, i) => i !== mediaIdx).slice(0, 3);
-    } else {
-      core = visible.slice(0, 3);
-      partner = {
-        id: "cat-media-buying-partner",
-        slug: "media-buying",
-        nameEn: "Media Buying",
-        nameAr: "شراء المساحات الإعلانية (Media Buying)",
-        coverImageUrl: "",
-        visible: true,
-        sortOrder: 99,
-      };
-    }
-
-    return { coreFolders: core, mediaBuyingFolder: partner };
+    return visible.slice(0, 4);
   }, [categories]);
 
   const formatNum = (idx: number) => {
@@ -120,10 +100,15 @@ export function BrandFoldersSection({
           )}
         </div>
 
-        {/* 3 Core Brand-Color Folders */}
-        <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {/* Core Brand-Color Folders */}
+        <div
+          className={cn(
+            "mt-16 grid gap-8 md:grid-cols-2",
+            coreFolders.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+          )}
+        >
           {coreFolders.map((cat, idx) => {
-            const theme = FOLDER_THEMES[idx % 3];
+            const theme = FOLDER_THEMES[idx % FOLDER_THEMES.length];
             const title = isRtl ? cat.nameAr : cat.nameEn;
 
             return (
@@ -207,62 +192,6 @@ export function BrandFoldersSection({
             );
           })}
         </div>
-
-        {/* 4th Folder Set Apart: Media Buying — Specialized Partner Company */}
-        <EditorialReveal className="mt-10" delay={0.18}>
-          <Link
-            href={`/work?category=${encodeURIComponent(mediaBuyingFolder.slug)}`}
-            data-cursor="open"
-            className="group relative block overflow-hidden rounded-3xl border border-brand-sky/35 bg-brand-charcoal/85 p-6 shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-brand-orange sm:p-8"
-          >
-            <div className="grid items-center gap-6 md:grid-cols-12">
-              <div className="space-y-3 md:col-span-7">
-                <div className="inline-flex items-center gap-2 rounded-full border border-brand-orange/50 bg-brand-orange/15 px-3.5 py-1 text-[11px] font-bold tracking-wider text-brand-orange uppercase">
-                  <Building2 className="h-3.5 w-3.5" />
-                  <span>
-                    {isRtl
-                      ? "شركة شريكة متخصصة"
-                      : "Specialized Partner Company"}
-                  </span>
-                </div>
-                <h3 className="font-display-active text-2xl font-bold text-brand-white sm:text-3xl">
-                  {isRtl ? mediaBuyingFolder.nameAr : mediaBuyingFolder.nameEn}
-                </h3>
-                <p className="font-body-active max-w-xl text-sm text-brand-white/75">
-                  {isRtl
-                    ? "يُقدَّم شراء المساحات الإعلانية وإدارة الحملات الممولة بالتعاون مع شركة شريكة متخصصة لتحقيق أعلى عائد مع الحفاظ على تكامل الهوية البصرية."
-                    : "Media buying and paid campaign scaling are delivered in partnership with a dedicated partner company to maximize ROAS alongside cohesive brand visuals."}
-                </p>
-              </div>
-
-              <div className="relative md:col-span-5">
-                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-brand-white/15 bg-brand-indigo/40">
-                  {mediaBuyingFolder.coverImageUrl ? (
-                    <img
-                      src={mediaBuyingFolder.coverImageUrl}
-                      alt={
-                        isRtl
-                          ? mediaBuyingFolder.nameAr
-                          : mediaBuyingFolder.nameEn
-                      }
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-indigo to-brand-charcoal">
-                      <span className="text-xs font-bold tracking-widest text-brand-sky uppercase">
-                        {isRtl ? "شريك Media Buying" : "Media Buying Partner"}
-                      </span>
-                    </div>
-                  )}
-                  <span className="absolute right-3 bottom-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-orange text-brand-white transition-colors group-hover:bg-brand-electric">
-                    <ArrowIcon className="h-4 w-4" />
-                  </span>
-                </div>
-              </div>
-            </div>
-          </Link>
-        </EditorialReveal>
       </div>
     </section>
   );

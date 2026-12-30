@@ -270,6 +270,40 @@ export function InteractiveHero({
             });
           }
 
+          const revealEls = gsap.utils.toArray<HTMLElement>(
+            "[data-hero-reveal]",
+            stage
+          );
+          const vignetteEls = gsap.utils.toArray<HTMLElement>(
+            "[data-hero-vignette]",
+            stage
+          );
+
+          // Photo appears completely clean on initial load (scroll 0), then text & vignette reveal smoothly on scroll
+          if (vignetteEls.length > 0) {
+            gsap.set(vignetteEls, { autoAlpha: 0 });
+            tl.to(
+              vignetteEls,
+              { autoAlpha: 1, duration: 0.14, ease: "power2.out" },
+              0.06
+            );
+          }
+
+          if (revealEls.length > 0) {
+            gsap.set(revealEls, { autoAlpha: 0, y: 24 });
+            tl.to(
+              revealEls,
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.15,
+                ease: "power2.out",
+                stagger: 0.03,
+              },
+              0.08
+            );
+          }
+
           const beatsCount = beatEls.length;
           if (beatsCount > 0) {
             const slice = 1 / beatsCount;
@@ -278,7 +312,17 @@ export function InteractiveHero({
               const end = (idx + 1) * slice;
 
               if (idx === 0) {
-                gsap.set(beatEl, { autoAlpha: 1, y: 0 });
+                gsap.set(beatEl, { autoAlpha: 0, y: 34 });
+                tl.to(
+                  beatEl,
+                  {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: Math.min(0.16, slice * 0.45),
+                    ease: "power2.out",
+                  },
+                  0.1
+                );
               } else {
                 gsap.set(beatEl, { autoAlpha: 0, y: 34 });
                 tl.to(
@@ -456,6 +500,7 @@ export function InteractiveHero({
         {/* EDITORIAL DIRECTIONAL VIGNETTE */}
         <div
           aria-hidden="true"
+          data-hero-vignette="true"
           className="pointer-events-none absolute inset-0 z-10"
           style={{
             background: isRtl
@@ -465,6 +510,7 @@ export function InteractiveHero({
         />
         <div
           aria-hidden="true"
+          data-hero-vignette="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-52"
           style={{
             background:
@@ -474,8 +520,11 @@ export function InteractiveHero({
 
         {/* EDITORIAL FOREGROUND CONTENT GRID */}
         <div className="relative z-20 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 pt-24 pb-8 sm:px-10 lg:px-16 lg:pt-28 lg:pb-12">
-          {/* Clean Top Positioning Strip (Dev SCROLL/CAM telemetry removed) */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-white/15 pb-4">
+          {/* Clean Top Positioning Strip (Reveals on scroll so photo starts text-free) */}
+          <div
+            data-hero-reveal="true"
+            className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-white/15 pb-4"
+          >
             <div className="flex items-center gap-3">
               <span className="inline-block h-2 w-2 rounded-full bg-brand-orange" />
               <p className="text-xs font-medium tracking-wider text-brand-sky uppercase">
@@ -571,7 +620,10 @@ export function InteractiveHero({
           </div>
 
           {/* Bottom Action Bar & Stacked Cards + Scroll Cue */}
-          <div className="flex flex-wrap items-end justify-between gap-4 lg:flex-nowrap lg:gap-6">
+          <div
+            data-hero-reveal="true"
+            className="flex flex-wrap items-end justify-between gap-4 lg:flex-nowrap lg:gap-6"
+          >
             <div className="flex flex-wrap items-center gap-4">
               <Magnetic>
                 <Link
