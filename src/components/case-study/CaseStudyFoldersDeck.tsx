@@ -8,6 +8,7 @@ import {
   FileCabinetFolderSheet,
   FOLDER_BRAND_THEMES,
   FOLDER_COLOR_CYCLE,
+  formatConciseTabLabel,
 } from "@/components/folders/FileCabinetFolderSheet";
 import { cn } from "@/lib/utils";
 import type { CmsCaseStudyEntry } from "@/types/cms";
@@ -35,7 +36,6 @@ export function CaseStudyFoldersDeck({
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [pullingIndex, setPullingIndex] = useState<number | null>(null);
-  const [isCabinetHovered, setIsCabinetHovered] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const pullTimerRef = useRef<number | null>(null);
   const dragRef = useRef<{ x: number; y: number; active: boolean }>({
@@ -65,11 +65,10 @@ export function CaseStudyFoldersDeck({
         total,
         activeIndex: safeActive,
         isRtl,
-        isCabinetHovered,
         isAdminPreview,
         tabHeight,
       }),
-    [total, safeActive, isRtl, isCabinetHovered, isAdminPreview, tabHeight]
+    [total, safeActive, isRtl, isAdminPreview, tabHeight]
   );
 
   if (total === 0) return null;
@@ -125,8 +124,8 @@ export function CaseStudyFoldersDeck({
   };
 
   const maxStackYUp = placements.reduce((m, p) => Math.max(m, p.yUpPx), 0);
-  const frontSheetHeight = isAdminPreview ? 390 : 540;
-  const hoverHeadroom = total > 1 ? (isAdminPreview ? 46 : 74) : 12;
+  const frontSheetHeight = isAdminPreview ? 390 : 570;
+  const hoverHeadroom = total > 1 ? (isAdminPreview ? 18 : 24) : 8;
   const deckHeight = frontSheetHeight + maxStackYUp + hoverHeadroom;
 
   const activeStudy = visibleStudies[safeActive];
@@ -138,9 +137,7 @@ export function CaseStudyFoldersDeck({
       <div
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
-        onMouseEnter={() => setIsCabinetHovered(true)}
         onMouseLeave={() => {
-          setIsCabinetHovered(false);
           setHoveredIndex(null);
         }}
         style={{ height: `${deckHeight}px` }}
@@ -155,6 +152,7 @@ export function CaseStudyFoldersDeck({
           const theme = FOLDER_BRAND_THEMES[colorKey] || FOLDER_BRAND_THEMES.orange;
 
           const title = isRtl ? cs.titleAr : cs.titleEn;
+          const shortTabTitle = formatConciseTabLabel(title, isRtl ? 22 : 24);
           const category = isRtl ? cs.categoryAr : cs.categoryEn;
           const problem = isRtl ? cs.problemAr : cs.problemEn;
           const thinking = isRtl ? cs.thinkingAr : cs.thinkingEn;
@@ -173,7 +171,8 @@ export function CaseStudyFoldersDeck({
               key={cs.id}
               colorKey={colorKey}
               tabNumber={formatNum(idx)}
-              tabTitle={title}
+              tabTitle={shortTabTitle}
+              tabFullTitle={title}
               tabHeight={tabHeight}
               visualCol={placement.visualCol}
               numCols={placement.numCols}
@@ -187,7 +186,7 @@ export function CaseStudyFoldersDeck({
               className={
                 isAdminPreview
                   ? "h-[390px]"
-                  : "h-[560px] sm:h-[545px] lg:h-[540px]"
+                  : "h-[550px] sm:h-[610px] lg:h-[545px]"
               }
               onHoverStart={() => {
                 if (!placement.isFront && pullingIndex === null) {
@@ -283,16 +282,26 @@ export function CaseStudyFoldersDeck({
                     </div>
                   </div>
 
-                  {/* Cover / Editorial Studio Plate */}
-                  <div className="relative hidden overflow-hidden rounded-2xl border border-white/25 bg-brand-charcoal/55 shadow-2xl sm:block sm:h-[175px] lg:col-span-5 lg:h-full">
+                  {/* Cover / Editorial Studio Plate (object-contain over blurred backdrop so artwork never crops) */}
+                  <div className="relative hidden overflow-hidden rounded-2xl border border-white/25 bg-brand-charcoal/70 shadow-2xl sm:block sm:h-[155px] lg:col-span-5 lg:h-full">
                     {cs.coverImageUrl ? (
-                      <img
-                        src={cs.coverImageUrl}
-                        alt={title}
-                        loading={placement.isFront ? "eager" : "lazy"}
-                        draggable={false}
-                        className="h-full w-full object-cover"
-                      />
+                      <>
+                        <img
+                          src={cs.coverImageUrl}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          draggable={false}
+                          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+                        />
+                        <img
+                          src={cs.coverImageUrl}
+                          alt={title}
+                          loading={placement.isFront ? "eager" : "lazy"}
+                          draggable={false}
+                          className="relative z-10 h-full w-full object-contain p-2.5"
+                        />
+                      </>
                     ) : (
                       <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-charcoal/90 via-brand-indigo/85 to-brand-charcoal/95 p-6">
                         <div className="flex items-center justify-between">
@@ -319,7 +328,7 @@ export function CaseStudyFoldersDeck({
                             }
                           >
                             {isRtl
-                              ? "«التصميم العظيم يبدأ بالفهم»"
+                              ? "التصميم العظيم يبدأ بالفهم."
                               : "“Great design starts with understanding.”"}
                           </p>
                         </div>

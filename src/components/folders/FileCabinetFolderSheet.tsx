@@ -100,9 +100,37 @@ export const FOLDER_COLOR_OPTIONS: Array<{
   { value: "sky", labelEn: "Sky Blue (#79ADFB)", labelAr: "أزرق سماوي فاتح" },
   { value: "electric", labelEn: "Electric Blue (#1E8BFC)", labelAr: "أزرق كهربائي" },
   { value: "indigo", labelEn: "Royal Indigo (#18276B)", labelAr: "كحلي إنديجو" },
-  { value: "sunset", labelEn: "Brand Fusion (Blue → Orange)", labelAr: "تدرج الهوية (أزرق ← برتقالي)" },
+  {
+    value: "sunset",
+    labelEn: "Brand Fusion (Blue → Orange)",
+    labelAr: "تدرج الهوية (أزرق ← برتقالي)",
+  },
   { value: "charcoal", labelEn: "Dark Charcoal (#181A21)", labelAr: "فحمي داكن" },
 ];
+
+/**
+ * Produces a concise, clean tab title so 1/4-cut folder tabs read crisply
+ * without mid-word ellipsis truncation, while the open folder body shows the full headline.
+ */
+export function formatConciseTabLabel(fullTitle: string, maxChars = 24): string {
+  const trimmed = (fullTitle || "").trim();
+  if (trimmed.length <= maxChars) return trimmed;
+
+  const parts = trimmed
+    .split(/\s*[—–\-|:]\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  if (parts.length > 1) {
+    // Prefer the shortest meaningful segment (e.g. client/project name) if it fits cleanly
+    const fitting = parts.filter((p) => p.length >= 4 && p.length <= maxChars);
+    if (fitting.length > 0) {
+      return fitting[fitting.length - 1];
+    }
+    return parts[0];
+  }
+  return trimmed;
+}
 
 export interface FolderSlotPlacement {
   offset: number;
@@ -115,38 +143,29 @@ export interface FolderSlotPlacement {
 }
 
 /**
- * Computes receding 3D filing-cabinet stack geometry.
- * Guarantees tabs in the same column never obscure each other while keeping
- * cross-column rows tightly cascaded like a real physical file drawer.
+ * Computes receding 3D filing-cabinet stack geometry using `transformOrigin: "center top"`
+ * so `yUpPx` equals the exact visual pixel elevation of every folder's top tab edge.
+ * Guarantees same-column tabs ALWAYS have full `tabHeight + 10px` clearance.
  */
 export function computeCabinetStackLayout({
   total,
   activeIndex,
   isRtl,
-  isCabinetHovered,
   isAdminPreview,
   tabHeight,
 }: {
   total: number;
   activeIndex: number;
   isRtl: boolean;
-  isCabinetHovered: boolean;
   isAdminPreview: boolean;
   tabHeight: number;
 }): FolderSlotPlacement[] {
   if (total <= 0) return [];
   const safeActive = ((activeIndex % total) + total) % total;
   const numCols = Math.min(4, Math.max(1, total));
-  const baseStep = isAdminPreview
-    ? isCabinetHovered
-      ? 20
-      : 16
-    : isCabinetHovered
-      ? 27
-      : 21;
-  const sameColClearance = tabHeight + (isAdminPreview ? 4 : 6);
+  const baseStep = isAdminPreview ? 13 : 16;
+  const sameColClearance = tabHeight + (isAdminPreview ? 7 : 10);
 
-  // Compute by stack depth (offset = 0 is front, total-1 is back)
   const byOffset: Array<{ idx: number; visualCol: number; yUpPx: number }> = [];
 
   for (let offset = 0; offset < total; offset++) {
@@ -169,7 +188,7 @@ export function computeCabinetStackLayout({
   const placements: FolderSlotPlacement[] = new Array(total);
   for (let offset = 0; offset < total; offset++) {
     const { idx, visualCol, yUpPx } = byOffset[offset];
-    const scale = Math.max(0.78, 1 - offset * 0.024);
+    const scale = Math.max(0.82, 1 - offset * 0.02);
     const zIndex = total - offset + 10;
     placements[idx] = {
       offset,
@@ -186,7 +205,7 @@ export function computeCabinetStackLayout({
 }
 
 /**
- * Builds a single continuous SVG path for a die-cut manila/acrylic file folder
+ * Builds a single continuous SVG path for a die-cut file folder
  * with smooth cubic-bezier sloped tab shoulders and rounded body corners.
  */
 function buildDieCutFolderPath({
@@ -209,9 +228,9 @@ function buildDieCutFolderPath({
   const R = Math.min(26, Math.max(14, Math.floor(Math.min(w, h - tabH) * 0.045)));
   const TR = Math.min(12, Math.floor(tabH * 0.32));
   const slotW = w / numCols;
-  const shoulder = numCols === 1 ? 0 : Math.min(18, Math.max(10, Math.floor(slotW * 0.11)));
+  const shoulder =
+    numCols === 1 ? 0 : Math.min(18, Math.max(10, Math.floor(slotW * 0.1)));
 
-  // Slight overlap of 1/4-cut tab bases for authentic filing-cabinet proportions
   const rawLeft = visualCol * slotW;
   const rawRight = (visualCol + 1) * slotW;
   const isFlushLeft = visualCol === 0;
@@ -241,12 +260,10 @@ function buildDieCutFolderPath({
   const segs: string[] = [];
 
   if (isFlushLeft) {
-    // Left vertical edge rises straight into the left tab corner (like SECTION 01)
     segs.push(`M 0 ${h - R}`);
     segs.push(`L 0 ${TR}`);
     segs.push(`Q 0 0 ${TR} 0`);
   } else {
-    // Rounded top-left body corner -> flat top edge -> smooth S-curve left tab shoulder
     const sStart = Math.max(R + 2, tabLeftPx - shoulder * 0.45);
     const sTop = tabLeftPx + shoulder * 0.85;
     segs.push(`M 0 ${h - R}`);
@@ -262,12 +279,10 @@ function buildDieCutFolderPath({
   }
 
   if (isFlushRight) {
-    // Tab top runs flush to right vertical edge (like FILE 03)
     segs.push(`L ${(w - TR).toFixed(1)} 0`);
     segs.push(`Q ${w} 0 ${w} ${TR}`);
     segs.push(`L ${w} ${h - R}`);
   } else {
-    // Tab top -> smooth S-curve right tab shoulder -> flat top edge -> rounded top-right body corner
     const sTopRight = tabRightPx - shoulder * 0.85;
     const sEnd = Math.min(w - R - 2, tabRightPx + shoulder * 0.45);
     segs.push(`L ${sTopRight.toFixed(1)} 0`);
@@ -282,7 +297,6 @@ function buildDieCutFolderPath({
     segs.push(`L ${w} ${h - R}`);
   }
 
-  // Bottom corners
   segs.push(`Q ${w} ${h} ${w - R} ${h}`);
   segs.push(`L ${R} ${h}`);
   segs.push(`Q 0 ${h} 0 ${h - R}`);
@@ -295,6 +309,7 @@ export function FileCabinetFolderSheet({
   colorKey,
   tabNumber,
   tabTitle,
+  tabFullTitle,
   tabHeight,
   visualCol,
   numCols,
@@ -314,6 +329,7 @@ export function FileCabinetFolderSheet({
   colorKey: CmsFolderColor;
   tabNumber: string;
   tabTitle: string;
+  tabFullTitle?: string;
   tabHeight: number;
   visualCol: number;
   numCols: number;
@@ -339,10 +355,8 @@ export function FileCabinetFolderSheet({
     const el = containerRef.current;
     if (!el) return;
     const measure = () => {
-      const rect = el.getBoundingClientRect();
-      // Divide by current scale so internal SVG uses true unscaled layout pixels
-      const unscaledW = Math.round(el.offsetWidth || rect.width);
-      const unscaledH = Math.round(el.offsetHeight || rect.height);
+      const unscaledW = Math.round(el.offsetWidth);
+      const unscaledH = Math.round(el.offsetHeight);
       if (unscaledW > 0 && unscaledH > 0) {
         setSize((prev) =>
           prev.w === unscaledW && prev.h === unscaledH
@@ -360,10 +374,12 @@ export function FileCabinetFolderSheet({
 
   const theme = FOLDER_BRAND_THEMES[colorKey] || FOLDER_BRAND_THEMES.orange;
 
-  const hoverLift = isPulling ? 112 : isHoveredBack ? 64 : 0;
+  // Tactile 8px hover peek keeps the hovered tab right under the cursor & never covers tabs behind it;
+  // clicking triggers the full 96px physical pull-up-and-forward transition!
+  const hoverLift = isPulling ? 96 : isHoveredBack ? 8 : 0;
   const translateY = -(yUpPx + hoverLift);
   const effectiveZ = isPulling ? zIndex + 60 : zIndex;
-  const effectiveScale = isPulling ? Math.min(1, scale + 0.025) : scale;
+  const effectiveScale = isPulling ? Math.min(1, scale + 0.02) : scale;
 
   const geometry =
     size.w > 0 && size.h > tabHeight + 40
@@ -382,15 +398,18 @@ export function FileCabinetFolderSheet({
   const wrapperStyle: CSSProperties = {
     zIndex: effectiveZ,
     transform: `translate3d(0, ${translateY}px, 0) scale(${effectiveScale})`,
-    transformOrigin: "center bottom",
+    // center top ensures scale NEVER shrinks the top tab downward!
+    transformOrigin: "center top",
     transition: reducedMotion
       ? "opacity 150ms ease"
       : isPulling
-        ? "transform 190ms cubic-bezier(0.2, 0.9, 0.3, 1)"
-        : "transform 540ms cubic-bezier(0.22, 1, 0.36, 1), filter 360ms ease",
+        ? "transform 185ms cubic-bezier(0.2, 0.9, 0.3, 1)"
+        : "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease",
     filter: isFront
       ? "drop-shadow(0 -10px 24px rgba(7, 9, 16, 0.55)) drop-shadow(0 24px 54px rgba(5, 7, 14, 0.6))"
-      : "drop-shadow(0 -8px 18px rgba(7, 9, 16, 0.52))",
+      : isHoveredBack
+        ? "brightness(1.06) drop-shadow(0 -9px 20px rgba(7, 9, 16, 0.58))"
+        : "drop-shadow(0 -8px 18px rgba(7, 9, 16, 0.52))",
   };
 
   return (
@@ -398,7 +417,6 @@ export function FileCabinetFolderSheet({
       ref={containerRef}
       style={wrapperStyle}
       className={cn(
-        // pointer-events-none on outer box prevents empty space next to the tab from blocking back tabs!
         "pointer-events-none absolute inset-x-0 bottom-0 select-none will-change-transform",
         className
       )}
@@ -427,7 +445,6 @@ export function FileCabinetFolderSheet({
           />
         </svg>
       ) : (
-        /* Instant SSR Fallback before first ResizeObserver tick */
         <div className="pointer-events-none absolute inset-0">
           <div
             style={{
@@ -448,9 +465,10 @@ export function FileCabinetFolderSheet({
         </div>
       )}
 
-      {/* Interactive Die-Cut Tab Hitbox (ONLY occupies actual tab width, leaving neighbors unobstructed!) */}
+      {/* Interactive Die-Cut Tab Hitbox */}
       <button
         type="button"
+        title={tabFullTitle || tabTitle}
         onMouseEnter={onHoverStart}
         onMouseLeave={onHoverEnd}
         onClick={(e) => {
@@ -471,7 +489,7 @@ export function FileCabinetFolderSheet({
               }
         }
         className={cn(
-          "pointer-events-auto absolute top-0 z-20 flex items-center justify-center gap-1.5 px-3 text-[11px] font-bold tracking-wide transition-opacity focus:outline-none sm:gap-2 sm:px-5 sm:text-xs",
+          "pointer-events-auto absolute top-0 z-20 flex items-center justify-center gap-1.5 px-3.5 text-[11px] font-bold tracking-wide transition-opacity focus:outline-none sm:gap-2 sm:px-5 sm:text-xs",
           theme.tabTextClass,
           !isFront && "cursor-pointer"
         )}
@@ -490,12 +508,6 @@ export function FileCabinetFolderSheet({
 
       {/* Folder Sheet Body Content Area */}
       <div
-        onMouseEnter={() => {
-          if (!isFront) onHoverStart();
-        }}
-        onMouseLeave={() => {
-          if (!isFront) onHoverEnd();
-        }}
         onClick={() => {
           if (!isFront) onTabClick();
         }}
@@ -505,17 +517,28 @@ export function FileCabinetFolderSheet({
           !isFront && "cursor-pointer"
         )}
       >
-        {/* Subtle dim veil on back folders so the front folder stays visually dominant */}
+        {/* Subtle depth tint on stacked back strips */}
         {!isFront && (
           <div
             aria-hidden="true"
             className={cn(
               "pointer-events-none absolute inset-0 z-20 transition-opacity duration-300",
-              isHoveredBack ? "bg-black/5" : "bg-black/18"
+              isHoveredBack ? "bg-black/5" : "bg-black/14"
             )}
           />
         )}
-        {children}
+
+        {/* Inner content renders visibly ONLY on front / pulling folder so back strips stay pure & graphic */}
+        <div
+          className={cn(
+            "h-full w-full transition-opacity duration-300",
+            isFront || isPulling
+              ? "opacity-100"
+              : "pointer-events-none opacity-0"
+          )}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
