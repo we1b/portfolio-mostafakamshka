@@ -2153,6 +2153,9 @@
     "enabled": true,
     "endpointUrl": "https://script.google.com/macros/s/AKfycbxUDJA8EnjBsWwGRDlQ-EDJX-R81YerziYMvwfuR2rM6ACSCsbnSgqdZr3QCyauWEFK/exec",
     "botProtectionEnabled": true,
-    "cooldownSeconds": 10
+    "cooldownSeconds": 10,
+    "provider": "firebase",
+    "firebaseProjectId": "mustafa-kamshka-studio",
+    "firebaseApiKey": "AIzaSyA9_K93PhJbbP5ddODvhd33AdPJGSs4Gag"
   }
 }
