@@ -444,7 +444,13 @@ export interface CmsInteractionConfig {
   cooldownSeconds: number;
 }
 
-export type CmsFolderColor = "orange" | "indigo" | "electric" | "charcoal";
+export type CmsFolderColor =
+  | "orange"
+  | "sky"
+  | "electric"
+  | "indigo"
+  | "sunset"
+  | "charcoal";
 
 export interface CmsCaseStudyEntry {
   id: string;

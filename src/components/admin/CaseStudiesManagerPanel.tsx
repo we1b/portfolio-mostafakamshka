@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, GripVertical, Plus, Save, Trash2, Upload } from "lucide-react";
 import { CaseStudyFoldersDeck } from "@/components/case-study/CaseStudyFoldersDeck";
+import { FOLDER_COLOR_OPTIONS } from "@/components/folders/FileCabinetFolderSheet";
 import type { CmsCaseStudyEntry, CmsFolderColor } from "@/types/cms";
 
 export function CaseStudiesManagerPanel({
@@ -374,10 +375,11 @@ export function CaseStudiesManagerPanel({
                   }
                   className="rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
                 >
-                  <option value="orange">Folder Color: Accent Orange (#F77635)</option>
-                  <option value="indigo">Folder Color: Primary Indigo (#18276B)</option>
-                  <option value="electric">Folder Color: Electric Blue (#1E8BFC)</option>
-                  <option value="charcoal">Folder Color: Dark Charcoal (#181A21)</option>
+                  {FOLDER_COLOR_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      Folder Color: {opt.labelEn} — {opt.labelAr}
+                    </option>
+                  ))}
                 </select>
                 <input
                   type="text"

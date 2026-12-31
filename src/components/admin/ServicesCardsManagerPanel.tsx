@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Eye, EyeOff, GripVertical, Plus, Save, Trash2, Upload } from "lucide-react";
 import { ServicesTiltedCardsSection } from "@/components/services/ServicesTiltedCardsSection";
 import { BrandFoldersSection } from "@/components/home/BrandFoldersSection";
+import { FOLDER_COLOR_OPTIONS } from "@/components/folders/FileCabinetFolderSheet";
 import type {
   CmsCategory,
   CmsFolderColor,
@@ -315,10 +316,11 @@ export function ServicesCardsManagerPanel({
                 className="rounded-lg border border-brand-white/15 bg-brand-charcoal px-2.5 py-1.5 text-xs font-semibold text-brand-white"
               >
                 <option value="">Auto Brand Color</option>
-                <option value="orange">Orange (#F77635)</option>
-                <option value="electric">Electric Blue (#1E8BFC)</option>
-                <option value="indigo">Indigo (#18276B)</option>
-                <option value="charcoal">Charcoal (#181A21)</option>
+                {FOLDER_COLOR_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.labelEn}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
