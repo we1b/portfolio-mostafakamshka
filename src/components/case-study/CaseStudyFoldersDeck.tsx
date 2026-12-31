@@ -6,37 +6,51 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { CmsCaseStudyEntry, CmsFolderColor } from "@/types/cms";
 
-const FOLDER_COLOR_MAP: Record<
-  CmsFolderColor,
-  { tab: string; body: string; badge: string; accent: string }
-> = {
+interface FolderPaletteStyle {
+  tabBg: string;
+  bodyBg: string;
+  tabText: string;
+  badge: string;
+  accent: string;
+  border: string;
+}
+
+const FOLDER_PALETTE: Record<CmsFolderColor, FolderPaletteStyle> = {
   orange: {
-    tab: "bg-[#F77635] border-white/25 text-brand-white",
-    body: "bg-gradient-to-br from-[#F77635] via-[#d95f22] to-[#a84312] border-white/25 text-brand-white",
-    badge: "bg-brand-charcoal/35 text-brand-white",
+    tabBg: "#F77635",
+    bodyBg: "linear-gradient(130deg, #F77635 0%, #f58a52 45%, #c95218 100%)",
+    tabText: "text-brand-white",
+    badge: "bg-brand-charcoal/40 text-brand-white",
     accent: "text-brand-white",
-  },
-  indigo: {
-    tab: "bg-[#18276B] border-brand-electric/55 text-brand-sky",
-    body: "bg-gradient-to-br from-[#18276B] to-[#0f1947] border-brand-electric/50 text-brand-white",
-    badge: "bg-brand-electric/25 text-brand-sky",
-    accent: "text-brand-sky",
+    border: "border-white/25",
   },
   electric: {
-    tab: "bg-[#1E8BFC] border-brand-sky/65 text-brand-white",
-    body: "bg-gradient-to-br from-[#1E8BFC] to-[#18276B] border-brand-sky/55 text-brand-white",
+    tabBg: "#1E8BFC",
+    bodyBg: "linear-gradient(130deg, #1E8BFC 0%, #4ba3fd 52%, #79ADFB 100%)",
+    tabText: "text-brand-white",
     badge: "bg-brand-charcoal/35 text-brand-white",
     accent: "text-brand-white",
+    border: "border-white/30",
+  },
+  indigo: {
+    tabBg: "#18276B",
+    bodyBg: "linear-gradient(130deg, #18276B 0%, #213c9e 55%, #1E8BFC 100%)",
+    tabText: "text-brand-white",
+    badge: "bg-brand-electric/30 text-brand-sky",
+    accent: "text-brand-sky",
+    border: "border-brand-sky/35",
   },
   charcoal: {
-    tab: "bg-[#181A21] border-brand-sky/45 text-brand-sky",
-    body: "bg-gradient-to-br from-[#181A21] to-[#18276B]/90 border-brand-sky/40 text-brand-white",
+    tabBg: "#181A21",
+    bodyBg: "linear-gradient(130deg, #181A21 0%, #202744 55%, #18276B 100%)",
+    tabText: "text-brand-sky",
     badge: "bg-brand-orange/25 text-brand-orange",
     accent: "text-brand-sky",
+    border: "border-brand-sky/35",
   },
 };
 
-const COLOR_CYCLE: CmsFolderColor[] = ["orange", "indigo", "electric", "charcoal"];
+const COLOR_CYCLE: CmsFolderColor[] = ["orange", "electric", "indigo", "charcoal"];
 
 export function CaseStudyFoldersDeck({
   studies,
@@ -59,9 +73,8 @@ export function CaseStudyFoldersDeck({
   );
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const hoverTimerRef = useRef<number | null>(null);
-  const cooldownUntilRef = useRef<number>(0);
   const dragRef = useRef<{ x: number; y: number; active: boolean }>({
     x: 0,
     y: 0,
@@ -73,10 +86,7 @@ export function CaseStudyFoldersDeck({
     setReducedMotion(mq.matches);
     const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener("change", handler);
-    return () => {
-      mq.removeEventListener("change", handler);
-      if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
-    };
+    return () => mq.removeEventListener("change", handler);
   }, []);
 
   if (visibleStudies.length === 0) return null;
@@ -84,30 +94,10 @@ export function CaseStudyFoldersDeck({
   const total = visibleStudies.length;
   const safeActive = activeIndex % total;
 
-  const clearHover = () => {
-    if (hoverTimerRef.current) {
-      window.clearTimeout(hoverTimerRef.current);
-      hoverTimerRef.current = null;
-    }
-  };
-
-  const stepTo = (nextIdx: number) => {
-    clearHover();
+  const selectFolder = (nextIdx: number) => {
     const norm = ((nextIdx % total) + total) % total;
-    if (norm === safeActive) return;
-    cooldownUntilRef.current = Date.now() + 850;
     setActiveIndex(norm);
-  };
-
-  const scheduleHover = (targetIdx: number) => {
-    clearHover();
-    if (targetIdx === safeActive) return;
-    hoverTimerRef.current = window.setTimeout(() => {
-      hoverTimerRef.current = null;
-      if (Date.now() < cooldownUntilRef.current) return;
-      cooldownUntilRef.current = Date.now() + 850;
-      setActiveIndex(targetIdx);
-    }, 220);
+    setHoveredIndex(null);
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -120,11 +110,11 @@ export function CaseStudyFoldersDeck({
     const dx = e.clientX - dragRef.current.x;
     const dy = e.clientY - dragRef.current.y;
     dragRef.current.active = false;
-    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
       if (isRtl) {
-        stepTo(dx > 0 ? safeActive + 1 : safeActive - 1);
+        selectFolder(dx > 0 ? safeActive + 1 : safeActive - 1);
       } else {
-        stepTo(dx < 0 ? safeActive + 1 : safeActive - 1);
+        selectFolder(dx < 0 ? safeActive + 1 : safeActive - 1);
       }
     }
   };
@@ -134,26 +124,34 @@ export function CaseStudyFoldersDeck({
     return isRtl ? s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : s;
   };
 
-  const getTabOffset = (idx: number) => {
-    const step = total > 1 ? Math.min(20, Math.floor(62 / total)) : 0;
-    return idx * step;
+  // Staggered top tabs across the folder width (like a real file cabinet)
+  const getTabOffsetPercent = (idx: number) => {
+    if (total <= 1) return 0;
+    const maxSpan = 64;
+    const step = Math.min(22, Math.floor(maxSpan / Math.max(1, total - 1)));
+    return Math.min(maxSpan, idx * step);
   };
+
+  const stackStepY = isAdminPreview ? 34 : 46;
+  const deckHeight = isAdminPreview
+    ? 400 + Math.min(total - 1, 5) * 34
+    : 550 + Math.min(total - 1, 5) * 46;
 
   return (
     <div className="space-y-6">
       {total > 1 && (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs font-semibold text-brand-sky">
             {isRtl
-              ? "مرّر على ألسنة الملفات أو اسحب للتنقل بين دراسات الحالة"
-              : "Hover folder tabs or swipe to switch between case studies"}
+              ? "اضغط على لسان أي ملف في الأعلى لإحضار دراسة الحالة للأمام"
+              : "Click any folder tab on top to bring that case study forward"}
           </p>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => stepTo(safeActive - 1)}
+              onClick={() => selectFolder(safeActive - 1)}
               aria-label="Previous case study"
-              className="rounded-full border border-brand-white/20 bg-brand-charcoal p-2 text-brand-white hover:border-brand-orange"
+              className="rounded-full border border-brand-white/20 bg-brand-charcoal p-2 text-brand-white transition-colors hover:border-brand-orange"
             >
               {isRtl ? (
                 <ChevronRight className="h-4 w-4" />
@@ -163,9 +161,9 @@ export function CaseStudyFoldersDeck({
             </button>
             <button
               type="button"
-              onClick={() => stepTo(safeActive + 1)}
+              onClick={() => selectFolder(safeActive + 1)}
               aria-label="Next case study"
-              className="rounded-full border border-brand-white/20 bg-brand-charcoal p-2 text-brand-white hover:border-brand-orange"
+              className="rounded-full border border-brand-white/20 bg-brand-charcoal p-2 text-brand-white transition-colors hover:border-brand-orange"
             >
               {isRtl ? (
                 <ChevronLeft className="h-4 w-4" />
@@ -177,22 +175,20 @@ export function CaseStudyFoldersDeck({
         </div>
       )}
 
+      {/* Stacked File-Cabinet Folders Deck */}
       <div
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
-        onMouseLeave={clearHover}
-        className={cn(
-          "relative mx-auto w-full select-none",
-          isAdminPreview
-            ? "h-[460px]"
-            : "h-[660px] sm:h-[640px] lg:h-[620px]"
-        )}
+        onMouseLeave={() => setHoveredIndex(null)}
+        style={{ height: `${deckHeight}px` }}
+        className="relative mx-auto w-full select-none"
       >
         {visibleStudies.map((cs, idx) => {
           const offset = (idx - safeActive + total) % total;
           const isFront = offset === 0;
+          const isHoveredBack = !isFront && hoveredIndex === idx;
           const colorKey = cs.folderColor || COLOR_CYCLE[idx % COLOR_CYCLE.length];
-          const theme = FOLDER_COLOR_MAP[colorKey] || FOLDER_COLOR_MAP.orange;
+          const theme = FOLDER_PALETTE[colorKey] || FOLDER_PALETTE.orange;
 
           const title = isRtl ? cs.titleAr : cs.titleEn;
           const category = isRtl ? cs.categoryAr : cs.categoryEn;
@@ -201,10 +197,11 @@ export function CaseStudyFoldersDeck({
           const solution = isRtl ? cs.solutionAr : cs.solutionEn;
           const result = isRtl ? cs.resultAr : cs.resultEn;
 
-          const translateY = -offset * 38;
-          const scale = 1 - offset * 0.03;
+          const baseTranslateY = -offset * stackStepY;
+          const translateY = baseTranslateY - (isHoveredBack ? 10 : 0);
+          const scale = Math.max(0.84, 1 - offset * 0.038);
           const zIndex = total - offset + 10;
-          const tabOffset = getTabOffset(idx);
+          const tabOffset = getTabOffsetPercent(idx);
 
           const points = [
             { label: isRtl ? "المشكلة" : "Problem", text: problem },
@@ -217,58 +214,73 @@ export function CaseStudyFoldersDeck({
             <div
               key={cs.id}
               onMouseEnter={() => {
-                if (!isFront) scheduleHover(idx);
+                if (!isFront) setHoveredIndex(idx);
               }}
-              onMouseLeave={clearHover}
+              onMouseLeave={() => {
+                if (hoveredIndex === idx) setHoveredIndex(null);
+              }}
               onClick={() => {
-                if (!isFront) stepTo(idx);
+                if (!isFront) selectFolder(idx);
               }}
               style={{
                 zIndex,
                 transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
+                transformOrigin: "center bottom",
                 transition: reducedMotion
                   ? "opacity 150ms ease"
-                  : "transform 950ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  : "transform 680ms cubic-bezier(0.22, 1, 0.36, 1), filter 400ms ease",
+                filter: isFront
+                  ? "brightness(1)"
+                  : isHoveredBack
+                    ? "brightness(0.98)"
+                    : `brightness(${Math.max(0.76, 1 - offset * 0.06)})`,
               }}
               className={cn(
                 "absolute inset-x-0 bottom-0",
-                isAdminPreview
-                  ? "h-[380px]"
-                  : "h-[560px] sm:h-[540px] lg:h-[510px]",
+                isAdminPreview ? "h-[365px]" : "h-[520px] sm:h-[510px]",
                 !isFront && "cursor-pointer"
               )}
             >
-              {/* Folder Tab */}
-              <button
-                type="button"
-                onMouseEnter={() => scheduleHover(idx)}
-                onMouseLeave={clearHover}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  stepTo(idx);
-                }}
-                style={
-                  isRtl
-                    ? { marginRight: `${tabOffset}%` }
-                    : { marginLeft: `${tabOffset}%` }
-                }
-                className={cn(
-                  "relative z-20 inline-flex items-center gap-2 rounded-t-2xl border-x border-t px-5 py-2.5 text-xs font-bold shadow-md sm:text-sm",
-                  theme.tab
-                )}
-              >
-                <span className="font-mono opacity-80">{formatNum(idx)}</span>
-                <span className="max-w-[160px] truncate sm:max-w-[220px]">
-                  {title}
-                </span>
-              </button>
+              {/* Seamless Top Folder Tab fused to body */}
+              <div className="relative z-20 flex w-full">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    selectFolder(idx);
+                  }}
+                  style={{
+                    backgroundColor: theme.tabBg,
+                    ...(isRtl
+                      ? { marginRight: `${tabOffset}%` }
+                      : { marginLeft: `${tabOffset}%` }),
+                  }}
+                  className={cn(
+                    "relative -mb-[2px] inline-flex items-center gap-2 rounded-t-2xl border-x border-t px-5 py-2.5 text-xs font-bold tracking-wide shadow-[0_-6px_18px_rgba(0,0,0,0.35)] transition-transform sm:px-6 sm:text-sm",
+                    theme.border,
+                    theme.tabText
+                  )}
+                >
+                  <span className="font-mono text-[11px] opacity-85">
+                    {formatNum(idx)}
+                  </span>
+                  <span className="max-w-[145px] truncate sm:max-w-[210px]">
+                    {title}
+                  </span>
+                </button>
+              </div>
 
-              {/* Full Case Study Folder Body */}
+              {/* Seamless Folder Body */}
               <div
+                style={{ background: theme.bodyBg }}
                 className={cn(
-                  "h-[calc(100%-38px)] w-full overflow-y-auto rounded-b-3xl rounded-tr-3xl border p-6 shadow-[0_24px_70px_rgba(0,0,0,0.55)] sm:p-8",
-                  isRtl && "rounded-tl-3xl rounded-tr-none",
-                  theme.body
+                  "relative h-[calc(100%-38px)] w-full overflow-y-auto rounded-b-3xl border p-6 shadow-[0_-10px_34px_rgba(0,0,0,0.5),0_26px_70px_rgba(0,0,0,0.55)] sm:p-8",
+                  tabOffset === 0
+                    ? isRtl
+                      ? "rounded-tl-3xl rounded-tr-none"
+                      : "rounded-tr-3xl rounded-tl-none"
+                    : "rounded-t-3xl",
+                  theme.border
                 )}
               >
                 <div className="grid h-full items-center gap-6 lg:grid-cols-12">
@@ -284,7 +296,12 @@ export function CaseStudyFoldersDeck({
                         >
                           {formatNum(idx)}
                         </span>
-                        <span className={cn("text-xs font-semibold uppercase", theme.accent)}>
+                        <span
+                          className={cn(
+                            "text-xs font-semibold tracking-wider uppercase",
+                            theme.accent
+                          )}
+                        >
                           {category}
                         </span>
                       </div>
@@ -302,7 +319,7 @@ export function CaseStudyFoldersDeck({
                           <p className="text-[11px] font-bold tracking-wider text-brand-sky uppercase">
                             {pt.label}
                           </p>
-                          <p className="font-body-active mt-1 line-clamp-3 text-xs text-brand-white/90 sm:text-sm">
+                          <p className="font-body-active mt-1 line-clamp-3 text-xs text-brand-white/95 sm:text-sm">
                             {pt.text ||
                               (isRtl
                                 ? "قابل للتعديل من لوحة التحكم"
@@ -317,7 +334,7 @@ export function CaseStudyFoldersDeck({
                         <Link
                           href={`/work/${cs.projectSlug}`}
                           data-cursor="open"
-                          className="inline-flex items-center gap-2 rounded-full bg-brand-charcoal/70 px-5 py-2.5 text-xs font-bold text-brand-white transition-colors hover:bg-brand-charcoal"
+                          className="inline-flex items-center gap-2 rounded-full bg-brand-charcoal/75 px-5 py-2.5 text-xs font-bold text-brand-white transition-colors hover:bg-brand-charcoal"
                         >
                           <span>
                             {isRtl ? "افتح المشروع بالكامل" : "Open Full Project"}
@@ -329,7 +346,7 @@ export function CaseStudyFoldersDeck({
                   </div>
 
                   {/* Right: Cover Image */}
-                  <div className="relative h-[200px] overflow-hidden rounded-2xl border border-white/20 bg-brand-charcoal/50 shadow-xl sm:h-[260px] lg:col-span-5 lg:h-full">
+                  <div className="relative h-[190px] overflow-hidden rounded-2xl border border-white/25 bg-brand-charcoal/50 shadow-xl sm:h-[250px] lg:col-span-5 lg:h-full">
                     {cs.coverImageUrl ? (
                       <img
                         src={cs.coverImageUrl}

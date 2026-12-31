@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import type { CmsCategory } from "@/types/cms";
+import type { CmsCategory, CmsFolderColor } from "@/types/cms";
 
 interface BrandFoldersSectionProps {
   categories: CmsCategory[];
@@ -21,32 +21,51 @@ interface BrandFoldersSectionProps {
   isAdminPreview?: boolean;
 }
 
-const FOLDER_THEMES = [
-  {
-    tab: "bg-[#F77635] border-brand-orange/75 text-brand-white",
-    body: "bg-gradient-to-br from-[#F77635] to-[#b84a16] border-brand-white/30",
+interface FolderPaletteStyle {
+  tabBg: string;
+  bodyBg: string;
+  tabText: string;
+  badge: string;
+  sub: string;
+  border: string;
+}
+
+const FOLDER_PALETTE: Record<CmsFolderColor, FolderPaletteStyle> = {
+  orange: {
+    tabBg: "#F77635",
+    bodyBg: "linear-gradient(130deg, #F77635 0%, #f58a52 45%, #c95218 100%)",
+    tabText: "text-brand-white",
+    badge: "bg-brand-charcoal/40 text-brand-white",
+    sub: "text-brand-white/95",
+    border: "border-white/25",
+  },
+  electric: {
+    tabBg: "#1E8BFC",
+    bodyBg: "linear-gradient(130deg, #1E8BFC 0%, #4ba3fd 52%, #79ADFB 100%)",
+    tabText: "text-brand-white",
     badge: "bg-brand-charcoal/35 text-brand-white",
     sub: "text-brand-white/95",
+    border: "border-white/30",
   },
-  {
-    tab: "bg-[#18276B] border-brand-electric/55 text-brand-sky",
-    body: "bg-gradient-to-br from-[#18276B] to-[#111b4d] border-brand-electric/55",
-    badge: "bg-brand-electric/25 text-brand-sky",
+  indigo: {
+    tabBg: "#18276B",
+    bodyBg: "linear-gradient(130deg, #18276B 0%, #213c9e 55%, #1E8BFC 100%)",
+    tabText: "text-brand-white",
+    badge: "bg-brand-electric/30 text-brand-sky",
     sub: "text-brand-sky",
+    border: "border-brand-sky/35",
   },
-  {
-    tab: "bg-[#1E8BFC] border-brand-sky/60 text-brand-white",
-    body: "bg-gradient-to-br from-[#1E8BFC] to-[#18276B] border-brand-sky/60",
-    badge: "bg-brand-charcoal/40 text-brand-white",
-    sub: "text-brand-white/90",
-  },
-  {
-    tab: "bg-[#181A21] border-brand-sky/45 text-brand-sky",
-    body: "bg-gradient-to-br from-[#181A21] to-[#18276B]/95 border-brand-sky/45",
+  charcoal: {
+    tabBg: "#181A21",
+    bodyBg: "linear-gradient(130deg, #181A21 0%, #202744 55%, #18276B 100%)",
+    tabText: "text-brand-sky",
     badge: "bg-brand-orange/25 text-brand-orange",
     sub: "text-brand-sky",
+    border: "border-brand-sky/35",
   },
-];
+};
+
+const COLOR_CYCLE: CmsFolderColor[] = ["orange", "electric", "indigo", "charcoal"];
 
 export function BrandFoldersSection({
   categories,
@@ -81,6 +100,7 @@ export function BrandFoldersSection({
       nameEn: "Case Study",
       nameAr: "دراسة حالة",
       coverImageUrl: existingCaseStudy?.coverImageUrl || "",
+      folderColor: existingCaseStudy?.folderColor || "orange",
       visible: true,
       sortOrder: -1,
     };
@@ -93,9 +113,8 @@ export function BrandFoldersSection({
   }, [categories]);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const hoverTimerRef = useRef<number | null>(null);
-  const flipCooldownUntilRef = useRef<number>(0);
   const dragRef = useRef<{ x: number; y: number; active: boolean }>({
     x: 0,
     y: 0,
@@ -107,10 +126,7 @@ export function BrandFoldersSection({
     setReducedMotion(mq.matches);
     const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener("change", handler);
-    return () => {
-      mq.removeEventListener("change", handler);
-      if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
-    };
+    return () => mq.removeEventListener("change", handler);
   }, []);
 
   if (folders.length === 0) return null;
@@ -118,31 +134,10 @@ export function BrandFoldersSection({
   const total = folders.length;
   const safeActive = activeIndex % total;
 
-  const clearHoverTimer = () => {
-    if (hoverTimerRef.current) {
-      window.clearTimeout(hoverTimerRef.current);
-      hoverTimerRef.current = null;
-    }
-  };
-
-  const stepTo = (nextIdx: number) => {
-    clearHoverTimer();
+  const selectFolder = (nextIdx: number) => {
     const normalized = ((nextIdx % total) + total) % total;
-    if (normalized === safeActive) return;
-    flipCooldownUntilRef.current = Date.now() + 900;
     setActiveIndex(normalized);
-  };
-
-  // Calm hover intent: 220ms delay + one flip at a time (900ms lock)
-  const scheduleHoverFlip = (targetIdx: number) => {
-    clearHoverTimer();
-    if (targetIdx === safeActive) return;
-    hoverTimerRef.current = window.setTimeout(() => {
-      hoverTimerRef.current = null;
-      if (Date.now() < flipCooldownUntilRef.current) return;
-      flipCooldownUntilRef.current = Date.now() + 900;
-      setActiveIndex(targetIdx);
-    }, 220);
+    setHoveredIndex(null);
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -155,11 +150,11 @@ export function BrandFoldersSection({
     const dx = e.clientX - dragRef.current.x;
     const dy = e.clientY - dragRef.current.y;
     dragRef.current.active = false;
-    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
       if (isRtl) {
-        stepTo(dx > 0 ? safeActive + 1 : safeActive - 1);
+        selectFolder(dx > 0 ? safeActive + 1 : safeActive - 1);
       } else {
-        stepTo(dx < 0 ? safeActive + 1 : safeActive - 1);
+        selectFolder(dx < 0 ? safeActive + 1 : safeActive - 1);
       }
     }
   };
@@ -169,16 +164,22 @@ export function BrandFoldersSection({
     return isRtl ? s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : s;
   };
 
-  // Tab horizontal offset (%) so each peeking folder tab is clearly visible along the top
   const getTabOffsetPercent = (idx: number) => {
-    const step = total > 1 ? Math.min(22, Math.floor(64 / total)) : 0;
-    return idx * step;
+    if (total <= 1) return 0;
+    const maxSpan = 64;
+    const step = Math.min(22, Math.floor(maxSpan / Math.max(1, total - 1)));
+    return Math.min(maxSpan, idx * step);
   };
+
+  const stackStepY = isAdminPreview ? 32 : 46;
+  const deckHeight = isAdminPreview
+    ? 330 + Math.min(total - 1, 4) * 32
+    : 490 + Math.min(total - 1, 4) * 46;
 
   return (
     <section
       className={cn(
-        "bg-brand-indigo text-brand-white",
+        "border-t border-brand-white/10 bg-brand-charcoal text-brand-white",
         isAdminPreview
           ? "rounded-2xl border border-brand-electric/35 p-6"
           : "py-24 lg:py-32"
@@ -189,7 +190,7 @@ export function BrandFoldersSection({
           !isAdminPreview && "mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16"
         )}
       >
-        {/* Header (Static — folder does not rise from below) */}
+        {/* Header (Static — folders do not rise from below) */}
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-brand-white/15 pb-8">
           <div className="max-w-2xl space-y-3">
             <div className="flex items-center gap-2.5">
@@ -218,9 +219,9 @@ export function BrandFoldersSection({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => stepTo(safeActive - 1)}
+                  onClick={() => selectFolder(safeActive - 1)}
                   aria-label="Previous folder"
-                  className="rounded-full border border-brand-white/25 bg-brand-charcoal/50 p-2 text-brand-white hover:border-brand-orange"
+                  className="rounded-full border border-brand-white/25 bg-brand-white/[0.05] p-2 text-brand-white transition-colors hover:border-brand-orange"
                 >
                   {isRtl ? (
                     <ChevronRight className="h-4 w-4" />
@@ -230,9 +231,9 @@ export function BrandFoldersSection({
                 </button>
                 <button
                   type="button"
-                  onClick={() => stepTo(safeActive + 1)}
+                  onClick={() => selectFolder(safeActive + 1)}
                   aria-label="Next folder"
-                  className="rounded-full border border-brand-white/25 bg-brand-charcoal/50 p-2 text-brand-white hover:border-brand-orange"
+                  className="rounded-full border border-brand-white/25 bg-brand-white/[0.05] p-2 text-brand-white transition-colors hover:border-brand-orange"
                 >
                   {isRtl ? (
                     <ChevronLeft className="h-4 w-4" />
@@ -245,36 +246,40 @@ export function BrandFoldersSection({
           </div>
         </div>
 
-        {/* Stacked Folders Deck (Full section width, large front folder, calm slow flip) */}
+        {/* Stacked File-Cabinet Folders Deck (Click any tab to bring forward) */}
         <div
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
-          onMouseLeave={clearHoverTimer}
+          onMouseLeave={() => setHoveredIndex(null)}
           data-cursor="drag"
-          style={{ perspective: "1400px" }}
-          className={cn(
-            "relative mx-auto mt-16 w-full select-none",
-            isAdminPreview ? "h-[390px]" : "h-[500px] sm:h-[580px] lg:h-[640px]"
-          )}
+          style={{ height: `${deckHeight}px` }}
+          className="relative mx-auto mt-10 w-full select-none"
         >
           {folders.map((cat, idx) => {
-            const offset = (idx - safeActive + total) % total; // 0 = front, 1..n-1 = stacked behind
+            const offset = (idx - safeActive + total) % total;
             const isFront = offset === 0;
-            const theme = FOLDER_THEMES[idx % FOLDER_THEMES.length];
+            const isHoveredBack = !isFront && hoveredIndex === idx;
+            const colorKey = cat.folderColor || COLOR_CYCLE[idx % COLOR_CYCLE.length];
+            const theme = FOLDER_PALETTE[colorKey] || FOLDER_PALETTE.orange;
             const title = isRtl ? cat.nameAr : cat.nameEn;
 
-            // Back folders peek upward above the front folder so their tabs stay visible & hoverable
-            const translateY = -offset * 40;
-            const scale = 1 - offset * 0.035;
+            const baseTranslateY = -offset * stackStepY;
+            const translateY = baseTranslateY - (isHoveredBack ? 10 : 0);
+            const scale = Math.max(0.84, 1 - offset * 0.038);
             const zIndex = total - offset + 10;
             const tabOffset = getTabOffsetPercent(idx);
 
             const folderBody = (
               <div
+                style={{ background: theme.bodyBg }}
                 className={cn(
-                  "relative h-full w-full overflow-hidden rounded-b-3xl rounded-tr-3xl border p-6 shadow-[0_24px_70px_rgba(0,0,0,0.5)] sm:p-9",
-                  isRtl && "rounded-tl-3xl rounded-tr-none",
-                  theme.body
+                  "relative h-full w-full overflow-hidden rounded-b-3xl border p-6 shadow-[0_-10px_34px_rgba(0,0,0,0.5),0_26px_70px_rgba(0,0,0,0.55)] sm:p-9",
+                  tabOffset === 0
+                    ? isRtl
+                      ? "rounded-tl-3xl rounded-tr-none"
+                      : "rounded-tr-3xl rounded-tl-none"
+                    : "rounded-t-3xl",
+                  theme.border
                 )}
               >
                 <div className="grid h-full items-center gap-6 md:grid-cols-12">
@@ -292,7 +297,7 @@ export function BrandFoldersSection({
                       <span className={cn("text-xs font-semibold", theme.sub)}>
                         {idx === 0
                           ? isRtl
-                            ? "العرض الرئيسي للأعمال"
+                            ? "العرض الرئيسي لدراسات الحالة"
                             : "Featured Case Study"
                           : isRtl
                             ? "ملف الأعمال"
@@ -301,22 +306,24 @@ export function BrandFoldersSection({
                     </div>
 
                     <div className="space-y-3 py-4">
-                      <h3 className="font-display-active text-3xl font-bold text-brand-white sm:text-4xl">
+                      <h3 className="font-display-active text-3xl font-bold text-brand-white sm:text-5xl">
                         {title}
                       </h3>
-                      <p className="text-xs font-semibold text-brand-white/80 sm:text-sm">
+                      <p className="text-xs font-semibold text-brand-white/85 sm:text-sm">
                         {isFront
                           ? isRtl
-                            ? "اضغط لفتح مشاريع هذا القسم في صفحة الأعمال"
-                            : "Click to open projects in this category"
+                            ? "اضغط على الملف لفتح صفحة دراسة الحالة"
+                            : "Click this folder to open the Case Study page"
                           : isRtl
-                            ? "مرّر هنا لإحضار الملف للأمام"
-                            : "Hover or tap to bring folder forward"}
+                            ? "اضغط على اللسان لإحضار هذا الملف للأمام"
+                            : "Click tab to bring this folder forward"}
                       </p>
                     </div>
 
                     <div className="inline-flex items-center gap-2 text-xs font-bold text-brand-white">
-                      <span>{isRtl ? "استكشف الأعمال" : "Explore Work"}</span>
+                      <span>
+                        {isRtl ? "افتح دراسة الحالة" : "Open Case Study"}
+                      </span>
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-charcoal/45">
                         <ArrowIcon className="h-4 w-4" />
                       </span>
@@ -324,7 +331,7 @@ export function BrandFoldersSection({
                   </div>
 
                   {/* Category Cover Preview side */}
-                  <div className="relative h-[170px] overflow-hidden rounded-2xl border border-brand-white/20 bg-brand-charcoal/60 shadow-xl sm:h-[230px] md:col-span-6 md:h-full">
+                  <div className="relative h-[170px] overflow-hidden rounded-2xl border border-white/25 bg-brand-charcoal/50 shadow-xl sm:h-[230px] md:col-span-6 md:h-full">
                     {cat.coverImageUrl ? (
                       <img
                         src={cat.coverImageUrl}
@@ -334,11 +341,11 @@ export function BrandFoldersSection({
                         className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-brand-charcoal via-brand-indigo/60 to-brand-charcoal p-6 text-center">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-brand-electric/50 bg-brand-indigo/80 text-sm font-bold text-brand-sky">
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-brand-charcoal/55 p-6 text-center">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 text-sm font-bold text-brand-white">
                           MK
                         </span>
-                        <span className="mt-3 text-xs font-semibold text-brand-white/75">
+                        <span className="mt-3 text-xs font-semibold text-brand-white/80">
                           {title}
                         </span>
                       </div>
@@ -352,70 +359,82 @@ export function BrandFoldersSection({
               <div
                 key={cat.id}
                 onMouseEnter={() => {
-                  if (!isFront) scheduleHoverFlip(idx);
+                  if (!isFront) setHoveredIndex(idx);
                 }}
-                onMouseLeave={clearHoverTimer}
+                onMouseLeave={() => {
+                  if (hoveredIndex === idx) setHoveredIndex(null);
+                }}
                 onClick={() => {
-                  if (!isFront) stepTo(idx);
+                  if (!isFront) selectFolder(idx);
                 }}
                 style={{
                   zIndex,
                   transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
+                  transformOrigin: "center bottom",
                   transition: reducedMotion
                     ? "opacity 150ms ease"
-                    : "transform 950ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    : "transform 680ms cubic-bezier(0.22, 1, 0.36, 1), filter 400ms ease",
+                  filter: isFront
+                    ? "brightness(1)"
+                    : isHoveredBack
+                      ? "brightness(0.98)"
+                      : `brightness(${Math.max(0.76, 1 - offset * 0.06)})`,
                 }}
                 className={cn(
                   "absolute inset-x-0 bottom-0",
                   isAdminPreview
-                    ? "h-[300px]"
-                    : "h-[390px] sm:h-[460px] lg:h-[500px]",
+                    ? "h-[295px]"
+                    : "h-[385px] sm:h-[445px] lg:h-[465px]",
                   !isFront && "cursor-pointer"
                 )}
               >
-                {/* Staggered Visible Folder Tab */}
-                <button
-                  type="button"
-                  onMouseEnter={() => scheduleHoverFlip(idx)}
-                  onMouseLeave={clearHoverTimer}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    stepTo(idx);
-                  }}
-                  style={
-                    isRtl
-                      ? { marginRight: `${tabOffset}%` }
-                      : { marginLeft: `${tabOffset}%` }
-                  }
-                  className={cn(
-                    "relative z-20 inline-flex items-center gap-2 rounded-t-2xl border-x border-t px-5 py-2.5 text-xs font-bold shadow-md transition-colors sm:text-sm",
-                    theme.tab
-                  )}
-                >
-                  <span className="font-mono opacity-80">{formatNum(idx)}</span>
-                  <span className="max-w-[140px] truncate sm:max-w-[180px]">
-                    {title}
-                  </span>
-                </button>
+                {/* Seamless Top Folder Tab fused to body */}
+                <div className="relative z-20 flex w-full">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      selectFolder(idx);
+                    }}
+                    style={{
+                      backgroundColor: theme.tabBg,
+                      ...(isRtl
+                        ? { marginRight: `${tabOffset}%` }
+                        : { marginLeft: `${tabOffset}%` }),
+                    }}
+                    className={cn(
+                      "relative -mb-[2px] inline-flex items-center gap-2 rounded-t-2xl border-x border-t px-5 py-2.5 text-xs font-bold tracking-wide shadow-[0_-6px_18px_rgba(0,0,0,0.35)] transition-transform sm:px-6 sm:text-sm",
+                      theme.border,
+                      theme.tabText
+                    )}
+                  >
+                    <span className="font-mono text-[11px] opacity-85">
+                      {formatNum(idx)}
+                    </span>
+                    <span className="max-w-[140px] truncate sm:max-w-[190px]">
+                      {title}
+                    </span>
+                  </button>
+                </div>
 
-                {/* Folder Body (Clicking any front folder goes to the Case Study page /methodology) */}
+                {/* Folder Body (Clicking front folder goes to /methodology Case Study page) */}
                 {isFront && !isAdminPreview ? (
                   <Link
                     href="/methodology"
                     data-cursor="open"
-                    className="block h-[calc(100%-34px)] focus:outline-none"
+                    className="block h-[calc(100%-38px)] focus:outline-none"
                   >
                     {folderBody}
                   </Link>
                 ) : (
-                  <div className="h-[calc(100%-34px)]">{folderBody}</div>
+                  <div className="h-[calc(100%-38px)]">{folderBody}</div>
                 )}
               </div>
             );
           })}
         </div>
 
-        {/* Mobile Swipe Hint + Dots */}
+        {/* Folder Switcher Pills */}
         {total > 1 && (
           <div className="mt-6 flex items-center justify-center gap-2">
             {folders.map((c, idx) => (
@@ -423,12 +442,12 @@ export function BrandFoldersSection({
                 key={`fdot-${c.id}`}
                 type="button"
                 aria-label={`Folder ${idx + 1}`}
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => selectFolder(idx)}
                 className={cn(
                   "h-1.5 rounded-full transition-all",
                   idx === safeActive
-                    ? "w-7 bg-brand-orange"
-                    : "w-2 bg-brand-white/30 hover:bg-brand-sky"
+                    ? "w-8 bg-brand-orange"
+                    : "w-2.5 bg-brand-white/30 hover:bg-brand-sky"
                 )}
               />
             ))}

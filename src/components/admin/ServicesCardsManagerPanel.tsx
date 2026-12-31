@@ -4,7 +4,11 @@ import { useState } from "react";
 import { Eye, EyeOff, GripVertical, Plus, Save, Trash2, Upload } from "lucide-react";
 import { ServicesTiltedCardsSection } from "@/components/services/ServicesTiltedCardsSection";
 import { BrandFoldersSection } from "@/components/home/BrandFoldersSection";
-import type { CmsCategory, CmsShowcaseMotionConfig } from "@/types/cms";
+import type {
+  CmsCategory,
+  CmsFolderColor,
+  CmsShowcaseMotionConfig,
+} from "@/types/cms";
 
 export function ServicesCardsManagerPanel({
   initialCategories,
@@ -122,7 +126,7 @@ export function ServicesCardsManagerPanel({
       {/* Live Interactive Preview Before Saving */}
       <div className="space-y-4">
         <p className="text-xs font-bold tracking-wider text-brand-sky uppercase">
-          Live Home Stacked Folders Preview (Hover Tabs to Flip)
+          Live Home Stacked Folders Preview (Click Any Tab to Bring Forward)
         </p>
         <BrandFoldersSection
           categories={items}
@@ -277,20 +281,46 @@ export function ServicesCardsManagerPanel({
               />
             </div>
 
-            <input
-              type="text"
-              dir="ltr"
-              value={cat.slug}
-              onChange={(e) =>
-                setItems((prev) =>
-                  prev.map((c) =>
-                    c.id === cat.id ? { ...c, slug: e.target.value } : c
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                dir="ltr"
+                value={cat.slug}
+                onChange={(e) =>
+                  setItems((prev) =>
+                    prev.map((c) =>
+                      c.id === cat.id ? { ...c, slug: e.target.value } : c
+                    )
                   )
-                )
-              }
-              placeholder="slug (e.g. brand-identity)"
-              className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white/80"
-            />
+                }
+                placeholder="slug (e.g. brand-identity)"
+                className="flex-1 rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white/80"
+              />
+              <select
+                value={cat.folderColor || ""}
+                onChange={(e) =>
+                  setItems((prev) =>
+                    prev.map((c) =>
+                      c.id === cat.id
+                        ? {
+                            ...c,
+                            folderColor: (e.target.value || undefined) as
+                              | CmsFolderColor
+                              | undefined,
+                          }
+                        : c
+                    )
+                  )
+                }
+                className="rounded-lg border border-brand-white/15 bg-brand-charcoal px-2.5 py-1.5 text-xs font-semibold text-brand-white"
+              >
+                <option value="">Auto Brand Color</option>
+                <option value="orange">Orange (#F77635)</option>
+                <option value="electric">Electric Blue (#1E8BFC)</option>
+                <option value="indigo">Indigo (#18276B)</option>
+                <option value="charcoal">Charcoal (#181A21)</option>
+              </select>
+            </div>
           </div>
         ))}
       </div>

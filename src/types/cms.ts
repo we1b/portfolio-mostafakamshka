@@ -317,6 +317,7 @@ export interface CmsCategory {
   nameEn: string;
   nameAr: string;
   coverImageUrl?: string;
+  folderColor?: CmsFolderColor;
   visible: boolean;
   sortOrder: number;
 }
