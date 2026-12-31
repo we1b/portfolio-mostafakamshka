@@ -8,7 +8,13 @@ import { readCmsStore } from "@/lib/cms/local-store";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import "@/styles/globals.css";
+
+const GA_MEASUREMENT_ID =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-6QSW247VF5";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://portfolio.mostafakamshka.online";
 
 export const dynamic = "force-static";
 
@@ -29,8 +35,7 @@ export async function generateMetadata({
   const store = await readCmsStore();
   const gs = store.globalSettings;
 
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const baseUrl = SITE_URL;
 
   const siteName = isRtl ? gs.studioNameAr : gs.studioNameEn;
   const defaultTitle = isRtl ? gs.defaultSeoTitleAr : gs.defaultSeoTitleEn;
@@ -50,12 +55,15 @@ export async function generateMetadata({
           apple: gs.faviconUrl,
         }
       : undefined,
+    verification: {
+      google: "QTcvasnMi-twPndCniYLq_2KSNBYBJFqjbVFV8rrbA8",
+    },
     alternates: {
-      canonical: validLocale === "en" ? "/" : "/ar",
+      canonical: validLocale === "en" ? "/en/" : "/ar/",
       languages: {
-        en: "/",
-        ar: "/ar",
-        "x-default": "/",
+        en: "/en/",
+        ar: "/ar/",
+        "x-default": "/en/",
       },
     },
     openGraph: {
@@ -95,6 +103,7 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body className="public-site-cursor min-h-screen bg-brand-charcoal text-brand-white antialiased selection:bg-brand-orange selection:text-brand-white">
+        <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <SmoothScrollProvider>
             <SiteHeader globalSettings={store.globalSettings} />
