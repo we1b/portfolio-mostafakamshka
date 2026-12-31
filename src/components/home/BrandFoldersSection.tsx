@@ -9,7 +9,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { cn } from "@/lib/utils";
 import type { CmsCategory } from "@/types/cms";
 
@@ -190,9 +189,9 @@ export function BrandFoldersSection({
           !isAdminPreview && "mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16"
         )}
       >
-        {/* Header */}
+        {/* Header (Static — folder does not rise from below) */}
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-brand-white/15 pb-8">
-          <EditorialReveal className="max-w-2xl space-y-3">
+          <div className="max-w-2xl space-y-3">
             <div className="flex items-center gap-2.5">
               <Sparkles className="h-4 w-4 text-brand-orange" />
               <span className="text-xs font-semibold tracking-widest text-brand-sky uppercase">
@@ -207,7 +206,7 @@ export function BrandFoldersSection({
             >
               {heading}
             </h2>
-          </EditorialReveal>
+          </div>
 
           <div className="flex flex-wrap items-center gap-4">
             {note && !isAdminPreview && (
@@ -273,7 +272,8 @@ export function BrandFoldersSection({
             const folderBody = (
               <div
                 className={cn(
-                  "relative h-full w-full overflow-hidden rounded-3xl border p-6 shadow-[0_24px_70px_rgba(0,0,0,0.5)] sm:p-9",
+                  "relative h-full w-full overflow-hidden rounded-b-3xl rounded-tr-3xl border p-6 shadow-[0_24px_70px_rgba(0,0,0,0.5)] sm:p-9",
+                  isRtl && "rounded-tl-3xl rounded-tr-none",
                   theme.body
                 )}
               >
@@ -398,14 +398,10 @@ export function BrandFoldersSection({
                   </span>
                 </button>
 
-                {/* Folder Body (Front folder links to /work for Case Study or /work?category=...) */}
+                {/* Folder Body (Clicking any front folder goes to the Case Study page /methodology) */}
                 {isFront && !isAdminPreview ? (
                   <Link
-                    href={
-                      idx === 0
-                        ? "/work"
-                        : `/work?category=${encodeURIComponent(cat.slug)}`
-                    }
+                    href="/methodology"
                     data-cursor="open"
                     className="block h-[calc(100%-34px)] focus:outline-none"
                   >

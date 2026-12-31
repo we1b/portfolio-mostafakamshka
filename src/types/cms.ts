@@ -443,6 +443,8 @@ export interface CmsInteractionConfig {
   cooldownSeconds: number;
 }
 
+export type CmsFolderColor = "orange" | "indigo" | "electric" | "charcoal";
+
 export interface CmsCaseStudyEntry {
   id: string;
   titleEn: string;
@@ -450,6 +452,7 @@ export interface CmsCaseStudyEntry {
   categoryEn: string;
   categoryAr: string;
   coverImageUrl: string;
+  folderColor?: CmsFolderColor;
   problemEn: string;
   problemAr: string;
   thinkingEn: string;

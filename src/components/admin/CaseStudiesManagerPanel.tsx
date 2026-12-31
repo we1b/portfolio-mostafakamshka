@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, GripVertical, Plus, Save, Trash2, Upload } from "lucide-react";
-import type { CmsCaseStudyEntry } from "@/types/cms";
+import { CaseStudyFoldersDeck } from "@/components/case-study/CaseStudyFoldersDeck";
+import type { CmsCaseStudyEntry, CmsFolderColor } from "@/types/cms";
 
 export function CaseStudiesManagerPanel({
   initialCaseStudies,
@@ -33,6 +34,7 @@ export function CaseStudiesManagerPanel({
         categoryEn: "Brand Identity",
         categoryAr: "هوية بصرية",
         coverImageUrl: "",
+        folderColor: "orange",
         problemEn: "",
         problemAr: "",
         thinkingEn: "",
@@ -91,54 +93,13 @@ export function CaseStudiesManagerPanel({
         </div>
       </div>
 
-      {/* Live Preview Before Saving */}
+      {/* Live Stacked Folders Preview Before Saving */}
       {items.some((c) => c.visible) && (
         <div className="space-y-3 rounded-2xl border border-brand-electric/35 bg-brand-charcoal p-5">
           <p className="text-xs font-bold tracking-wider text-brand-sky uppercase">
-            Live Case Study Page Preview (Before Saving)
+            Live Stacked Case Study Folders Preview (Before Saving)
           </p>
-          <div className="grid gap-4 md:grid-cols-2">
-            {items
-              .filter((c) => c.visible)
-              .map((cs) => (
-                <div
-                  key={`prev-${cs.id}`}
-                  className="overflow-hidden rounded-2xl border border-brand-white/15 bg-brand-white/[0.03] p-4 space-y-2"
-                >
-                  {cs.coverImageUrl && (
-                    <img
-                      src={cs.coverImageUrl}
-                      alt={cs.titleEn}
-                      className="aspect-[16/9] w-full rounded-xl object-cover"
-                    />
-                  )}
-                  <p className="text-[10px] font-bold text-brand-sky uppercase">
-                    {cs.categoryEn}
-                  </p>
-                  <p className="text-base font-bold text-brand-white">
-                    {cs.titleEn}
-                  </p>
-                  <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-brand-white/70">
-                    <div>
-                      <strong className="text-brand-orange">Problem:</strong>{" "}
-                      {cs.problemEn || "—"}
-                    </div>
-                    <div>
-                      <strong className="text-brand-sky">Thinking:</strong>{" "}
-                      {cs.thinkingEn || "—"}
-                    </div>
-                    <div>
-                      <strong className="text-brand-sky">Solution:</strong>{" "}
-                      {cs.solutionEn || "—"}
-                    </div>
-                    <div>
-                      <strong className="text-brand-orange">Result:</strong>{" "}
-                      {cs.resultEn || "—"}
-                    </div>
-                  </div>
-                </div>
-              ))}
-          </div>
+          <CaseStudyFoldersDeck studies={items} locale="en" isAdminPreview />
         </div>
       )}
 
@@ -399,20 +360,40 @@ export function CaseStudiesManagerPanel({
                 />
               </div>
 
-              <input
-                type="text"
-                dir="ltr"
-                value={cs.projectSlug || ""}
-                onChange={(e) =>
-                  setItems((prev) =>
-                    prev.map((c) =>
-                      c.id === cs.id ? { ...c, projectSlug: e.target.value } : c
+              <div className="grid gap-2 sm:grid-cols-2">
+                <select
+                  value={cs.folderColor || "orange"}
+                  onChange={(e) =>
+                    setItems((prev) =>
+                      prev.map((c) =>
+                        c.id === cs.id
+                          ? { ...c, folderColor: e.target.value as CmsFolderColor }
+                          : c
+                      )
                     )
-                  )
-                }
-                placeholder="Optional linked project slug (e.g. dr-social-media-campaign)"
-                className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white/80"
-              />
+                  }
+                  className="rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white"
+                >
+                  <option value="orange">Folder Color: Accent Orange (#F77635)</option>
+                  <option value="indigo">Folder Color: Primary Indigo (#18276B)</option>
+                  <option value="electric">Folder Color: Electric Blue (#1E8BFC)</option>
+                  <option value="charcoal">Folder Color: Dark Charcoal (#181A21)</option>
+                </select>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={cs.projectSlug || ""}
+                  onChange={(e) =>
+                    setItems((prev) =>
+                      prev.map((c) =>
+                        c.id === cs.id ? { ...c, projectSlug: e.target.value } : c
+                      )
+                    )
+                  }
+                  placeholder="Optional linked project slug (e.g. dr-social-media-campaign)"
+                  className="w-full rounded-lg border border-brand-white/15 bg-brand-charcoal px-3 py-1.5 text-xs text-brand-white/80"
+                />
+              </div>
             </div>
           ))}
         </div>

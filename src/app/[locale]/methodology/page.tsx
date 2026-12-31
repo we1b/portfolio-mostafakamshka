@@ -1,8 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
-import { ArrowUpLeft, ArrowUpRight } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { readCmsStore } from "@/lib/cms/local-store";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
+import { CaseStudyFoldersDeck } from "@/components/case-study/CaseStudyFoldersDeck";
 import type { CmsCaseStudyEntry } from "@/types/cms";
 
 export const dynamic = "force-static";
@@ -18,7 +17,6 @@ export default async function CaseStudyPage({
 
   const store = await readCmsStore();
   const methodology = store.pages.methodology;
-  const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
 
   // Use dashboard-managed Case Studies first; fallback to published projects
   const customStudies = (store.caseStudies || [])
@@ -77,9 +75,9 @@ export default async function CaseStudyPage({
         </div>
       </section>
 
-      {/* Case Studies List: Problem -> Thinking -> Solution -> Result */}
-      <section className="py-20 lg:py-28">
-        <div className="mx-auto max-w-[1440px] space-y-10 px-6 sm:px-10 lg:px-16">
+      {/* Stacked Case Study Folders */}
+      <section className="py-16 lg:py-24">
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
           {displayStudies.length === 0 ? (
             <div className="rounded-3xl border border-brand-white/12 bg-brand-indigo/20 p-12 text-center">
               <p className="text-sm text-brand-white/75">
@@ -89,111 +87,7 @@ export default async function CaseStudyPage({
               </p>
             </div>
           ) : (
-            displayStudies.map((cs, idx) => {
-              const title = isRtl ? cs.titleAr : cs.titleEn;
-              const category = isRtl ? cs.categoryAr : cs.categoryEn;
-              const stages = [
-                {
-                  num: isRtl ? "٠١" : "01",
-                  label: isRtl ? "المشكلة" : "Problem",
-                  text: isRtl ? cs.problemAr : cs.problemEn,
-                  accent: "text-brand-orange",
-                },
-                {
-                  num: isRtl ? "٠٢" : "02",
-                  label: isRtl ? "التفكير" : "Thinking",
-                  text: isRtl ? cs.thinkingAr : cs.thinkingEn,
-                  accent: "text-brand-sky",
-                },
-                {
-                  num: isRtl ? "٠٣" : "03",
-                  label: isRtl ? "الحل" : "Solution",
-                  text: isRtl ? cs.solutionAr : cs.solutionEn,
-                  accent: "text-brand-electric",
-                },
-                {
-                  num: isRtl ? "٠٤" : "04",
-                  label: isRtl ? "النتيجة" : "Result",
-                  text: isRtl ? cs.resultAr : cs.resultEn,
-                  accent: "text-brand-orange",
-                },
-              ];
-
-              return (
-                <EditorialReveal key={cs.id} delay={idx * 0.05}>
-                  <article className="overflow-hidden rounded-3xl border border-brand-white/15 bg-brand-white/[0.03] p-6 sm:p-10">
-                    <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-                      <div className="space-y-4 lg:col-span-5">
-                        {cs.coverImageUrl ? (
-                          <div className="overflow-hidden rounded-2xl border border-brand-white/15 bg-brand-indigo/30">
-                            <img
-                              src={cs.coverImageUrl}
-                              alt={title}
-                              loading="lazy"
-                              className="aspect-[16/11] w-full object-cover"
-                            />
-                          </div>
-                        ) : (
-                          <div className="flex aspect-[16/11] items-center justify-center rounded-2xl border border-brand-white/15 bg-gradient-to-br from-brand-indigo to-brand-charcoal">
-                            <span className="text-sm font-bold text-brand-sky">
-                              MK · {category}
-                            </span>
-                          </div>
-                        )}
-
-                        <div>
-                          <p className="text-xs font-semibold tracking-wider text-brand-sky uppercase">
-                            {category}
-                          </p>
-                          <h2 className="font-display-active mt-2 text-2xl font-bold text-brand-white sm:text-3xl">
-                            {title}
-                          </h2>
-                        </div>
-
-                        {cs.projectSlug && (
-                          <Link
-                            href={`/work/${cs.projectSlug}`}
-                            data-cursor="open"
-                            className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2.5 text-xs font-semibold text-brand-white transition-colors hover:bg-brand-electric"
-                          >
-                            <span>
-                              {isRtl ? "عرض المشروع كاملاً" : "View Full Project"}
-                            </span>
-                            <ArrowIcon className="h-3.5 w-3.5" />
-                          </Link>
-                        )}
-                      </div>
-
-                      <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-                        {stages.map((st) => (
-                          <div
-                            key={st.label}
-                            className="rounded-2xl border border-brand-white/12 bg-brand-charcoal/70 p-5"
-                          >
-                            <div className="flex items-center gap-2">
-                              <span
-                                className={`font-mono text-xs font-bold ${st.accent}`}
-                              >
-                                {st.num}
-                              </span>
-                              <h3 className="text-sm font-bold text-brand-white">
-                                {st.label}
-                              </h3>
-                            </div>
-                            <p className="font-body-active mt-2.5 text-sm text-brand-white/75">
-                              {st.text ||
-                                (isRtl
-                                  ? "متاح للتعديل من لوحة التحكم."
-                                  : "Editable from the dashboard.")}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </article>
-                </EditorialReveal>
-              );
-            })
+            <CaseStudyFoldersDeck studies={displayStudies} locale={locale} />
           )}
         </div>
       </section>
