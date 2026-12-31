@@ -1179,11 +1179,14 @@ function normalizeAndMigrateStore(raw: any): CmsStoreData {
     globalSettings,
     bookingConfig,
     autoReplyConfig,
+    ...(raw.showcaseMotion ? { showcaseMotion: raw.showcaseMotion } : {}),
+    ...(raw.interactionConfig ? { interactionConfig: raw.interactionConfig } : {}),
     ...(Array.isArray(raw.designs) ? { designs: raw.designs } : {}),
     ...(Array.isArray(raw.stackedCards)
       ? { stackedCards: raw.stackedCards }
       : {}),
     ...(Array.isArray(raw.mentors) ? { mentors: raw.mentors } : {}),
+    ...(Array.isArray(raw.caseStudies) ? { caseStudies: raw.caseStudies } : {}),
     pages,
     heroConfig,
     categories: migratedCategories,
