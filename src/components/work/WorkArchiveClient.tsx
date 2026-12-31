@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { InteractionCounterBar } from "@/components/interactions/InteractionCounterBar";
 import { cn } from "@/lib/utils";
-import type { CmsCategory, CmsProject } from "@/types/cms";
+import type { CmsCategory, CmsInteractionConfig, CmsProject } from "@/types/cms";
 
 interface WorkArchiveClientProps {
   projects: CmsProject[];
@@ -14,6 +15,7 @@ interface WorkArchiveClientProps {
   showFilters: boolean;
   emptyHeading: string;
   emptyBody: string;
+  interactionConfig?: CmsInteractionConfig;
   isPreviewMode?: boolean;
 }
 
@@ -29,6 +31,7 @@ export function WorkArchiveClient({
   showFilters,
   emptyHeading,
   emptyBody,
+  interactionConfig,
   isPreviewMode = false,
 }: WorkArchiveClientProps) {
   const isRtl = locale === "ar";
@@ -190,8 +193,13 @@ export function WorkArchiveClient({
                     </div>
                   </Link>
 
-                  {behanceUrl && (
-                    <div className="border-t border-brand-white/10 px-6 py-3">
+                  <div className="flex items-center justify-between gap-3 border-t border-brand-white/10 px-6 py-3">
+                    <InteractionCounterBar
+                      itemId={`project_${proj.id}`}
+                      interactionConfig={interactionConfig}
+                      compact
+                    />
+                    {behanceUrl && (
                       <a
                         href={behanceUrl}
                         target="_blank"
@@ -206,8 +214,8 @@ export function WorkArchiveClient({
                         </span>
                         <ArrowIcon className="h-3.5 w-3.5" />
                       </a>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </article>
               );
             })}

@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Eye, Heart, Share2, X, Check } from "lucide-react";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
+import {
+  fetchSharedStatsBatch,
+  recordSharedInteraction,
+} from "@/lib/interactions/shared-interactions";
 import type { CmsDesignItem, CmsInteractionConfig } from "@/types/cms";
 
 const INTERACTIONS_STORAGE_KEY = "mk_design_interactions_v1";
@@ -68,29 +72,26 @@ export function DesignsMasonrySection({
       // Ignore storage errors
     }
 
-    if (!remoteEndpoint || visibleDesigns.length === 0) return;
+    if (!interactionConfig?.enabled || visibleDesigns.length === 0) return;
 
-    const idsQuery = visibleDesigns.map((d) => d.id).join(",");
-    fetch(`${remoteEndpoint}?ids=${encodeURIComponent(idsQuery)}`)
-      .then((r) => r.json())
-      .then((data: { ok?: boolean; stats?: Record<string, { views: number; likes: number }> }) => {
-        if (!data?.ok || !data.stats) return;
-        setStatsMap((prev) => {
-          const merged: Record<string, DesignInteractionStats> = { ...prev };
-          for (const [id, remote] of Object.entries(data.stats!)) {
-            merged[id] = {
-              views: Math.max(0, Number(remote.views) || 0),
-              likes: Math.max(0, Number(remote.likes) || 0),
-              liked: Boolean(localParsed[id]?.liked || prev[id]?.liked),
-            };
-          }
-          return merged;
-        });
-      })
-      .catch(() => {
-        // Keep local fallback quietly
+    fetchSharedStatsBatch(
+      visibleDesigns.map((d) => d.id),
+      interactionConfig
+    ).then((remoteMap) => {
+      if (Object.keys(remoteMap).length === 0) return;
+      setStatsMap((prev) => {
+        const merged: Record<string, DesignInteractionStats> = { ...prev };
+        for (const [id, remote] of Object.entries(remoteMap)) {
+          merged[id] = {
+            views: remote.views,
+            likes: remote.likes,
+            liked: Boolean(localParsed[id]?.liked || prev[id]?.liked),
+          };
+        }
+        return merged;
       });
-  }, [remoteEndpoint, visibleDesigns]);
+    });
+  }, [interactionConfig, visibleDesigns]);
 
   const persistStats = (next: Record<string, DesignInteractionStats>) => {
     setStatsMap(next);
@@ -102,40 +103,18 @@ export function DesignsMasonrySection({
   };
 
   const syncRemote = (id: string, action: "view" | "like" | "unlike") => {
-    if (!remoteEndpoint) return;
-    const isAppsScript = remoteEndpoint.includes("script.google.com");
-    fetch(remoteEndpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": isAppsScript
-          ? "text/plain;charset=utf-8"
-          : "application/json",
-      },
-      body: JSON.stringify({
-        id,
-        action,
-        fingerprint: getOrCreateVisitorFp(),
-        botProtection,
-        cooldownSeconds: Math.round(cooldownMs / 1000),
-        hp: "",
-      }),
-    })
-      .then((r) => r.json())
-      .then((data: { ok?: boolean; stats?: { views: number; likes: number } }) => {
-        if (data?.ok && data.stats) {
-          setStatsMap((prev) => ({
-            ...prev,
-            [id]: {
-              views: Math.max(0, Number(data.stats!.views) || 0),
-              likes: Math.max(0, Number(data.stats!.likes) || 0),
-              liked: prev[id]?.liked,
-            },
-          }));
-        }
-      })
-      .catch(() => {
-        // Non-blocking
-      });
+    if (!interactionConfig?.enabled) return;
+    recordSharedInteraction(id, action, interactionConfig).then((updated) => {
+      if (!updated) return;
+      setStatsMap((prev) => ({
+        ...prev,
+        [id]: {
+          views: updated.views,
+          likes: updated.likes,
+          liked: prev[id]?.liked,
+        },
+      }));
+    });
   };
 
   const recordView = (id: string) => {

@@ -435,9 +435,32 @@ export interface CmsShowcaseMotionConfig {
 
 export interface CmsInteractionConfig {
   enabled: boolean;
+  provider?: "firebase" | "apps-script";
   endpointUrl: string;
+  firebaseProjectId?: string;
+  firebaseApiKey?: string;
   botProtectionEnabled: boolean;
   cooldownSeconds: number;
+}
+
+export interface CmsCaseStudyEntry {
+  id: string;
+  titleEn: string;
+  titleAr: string;
+  categoryEn: string;
+  categoryAr: string;
+  coverImageUrl: string;
+  problemEn: string;
+  problemAr: string;
+  thinkingEn: string;
+  thinkingAr: string;
+  solutionEn: string;
+  solutionAr: string;
+  resultEn: string;
+  resultAr: string;
+  projectSlug?: string;
+  visible: boolean;
+  sortOrder: number;
 }
 
 export interface CmsStoreData {
@@ -451,6 +474,7 @@ export interface CmsStoreData {
   designs?: CmsDesignItem[];
   stackedCards?: CmsStackedCardItem[];
   mentors?: CmsMentorItem[];
+  caseStudies?: CmsCaseStudyEntry[];
   pages: CmsWebsitePages;
   heroConfig: HeroExperienceConfig;
   categories: CmsCategory[];

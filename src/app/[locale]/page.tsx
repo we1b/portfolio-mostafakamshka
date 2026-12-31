@@ -4,7 +4,6 @@ import { Link } from "@/i18n/navigation";
 import { readCmsStore } from "@/lib/cms/local-store";
 import { resolveStackedCards } from "@/lib/cms/stacked-cards";
 import { InteractiveHero } from "@/components/hero/InteractiveHero";
-import { InteractiveProjectShowcase } from "@/components/showcase/InteractiveProjectShowcase";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { BrandFoldersSection } from "@/components/home/BrandFoldersSection";
@@ -114,29 +113,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* 3. INTERACTIVE LAYERED-CARD PROJECT SHOWCASE (Renders Real CMS Projects Only) */}
-      {home.showcase.enabled && showcaseProjects.length > 0 && (
-        <InteractiveProjectShowcase
-          projects={showcaseProjects}
-          locale={locale}
-          eyebrow={isRtl ? home.showcase.label.ar : home.showcase.label.en}
-          heading={isRtl ? home.showcase.heading.ar : home.showcase.heading.en}
-          subheading={
-            isRtl ? home.showcase.subheading.ar : home.showcase.subheading.en
-          }
-          viewAllLabel={
-            isRtl
-              ? home.showcase.viewAllLabel.ar
-              : home.showcase.viewAllLabel.en
-          }
-          viewProjectLabel={
-            isRtl
-              ? home.showcase.viewProjectLabel.ar
-              : home.showcase.viewProjectLabel.en
-          }
-          isPreviewMode={isAdminPreview}
-        />
-      )}
+      {/* Projects stay on /work; Home keeps Visual Reflections below */}
 
       {/* 4. BRAND-COLOR INTERACTIVE FOLDERS (Replaces Static Capabilities + Tilted Services) */}
       <BrandFoldersSection

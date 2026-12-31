@@ -122,6 +122,7 @@ export default async function WorkPage({
               isRtl ? work.emptyStateHeading.ar : work.emptyStateHeading.en
             }
             emptyBody={isRtl ? work.emptyStateBody.ar : work.emptyStateBody.en}
+            interactionConfig={store.interactionConfig}
             isPreviewMode={isAdminPreview}
           />
         </div>

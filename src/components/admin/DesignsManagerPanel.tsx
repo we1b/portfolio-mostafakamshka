@@ -44,7 +44,10 @@ export function DesignsManagerPanel({
   );
   const [interactionCfg, setInteractionCfg] = useState<CmsInteractionConfig>({
     enabled: initialInteractionConfig?.enabled ?? false,
+    provider: initialInteractionConfig?.provider ?? "firebase",
     endpointUrl: initialInteractionConfig?.endpointUrl ?? "",
+    firebaseProjectId: initialInteractionConfig?.firebaseProjectId ?? "",
+    firebaseApiKey: initialInteractionConfig?.firebaseApiKey ?? "",
     botProtectionEnabled: initialInteractionConfig?.botProtectionEnabled ?? true,
     cooldownSeconds: initialInteractionConfig?.cooldownSeconds ?? 10,
   });
@@ -328,6 +331,37 @@ export function DesignsManagerPanel({
           </label>
         </div>
 
+        <div className="grid gap-3 sm:grid-cols-2">
+          <input
+            type="text"
+            dir="ltr"
+            value={interactionCfg.firebaseProjectId || ""}
+            onChange={(e) =>
+              setInteractionCfg((p) => ({
+                ...p,
+                provider: "firebase",
+                firebaseProjectId: e.target.value,
+              }))
+            }
+            placeholder="Firebase Project ID (e.g. mustafa-studio-123)"
+            className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white"
+          />
+          <input
+            type="text"
+            dir="ltr"
+            value={interactionCfg.firebaseApiKey || ""}
+            onChange={(e) =>
+              setInteractionCfg((p) => ({
+                ...p,
+                provider: "firebase",
+                firebaseApiKey: e.target.value,
+              }))
+            }
+            placeholder="Firebase Web API Key (public AIza...)"
+            className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white"
+          />
+        </div>
+
         <input
           type="url"
           dir="ltr"
@@ -335,7 +369,7 @@ export function DesignsManagerPanel({
           onChange={(e) =>
             setInteractionCfg((p) => ({ ...p, endpointUrl: e.target.value }))
           }
-          placeholder="https://script.google.com/macros/s/.../exec"
+          placeholder="Fallback Apps Script URL (https://script.google.com/macros/s/.../exec)"
           className="w-full rounded-xl border border-brand-white/15 bg-brand-charcoal px-3.5 py-2 text-xs text-brand-white"
         />
 

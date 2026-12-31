@@ -103,6 +103,7 @@ export default async function ProjectDetailPage({
       locale={locale}
       prevProject={prevProject}
       nextProject={nextProject}
+      interactionConfig={store.interactionConfig}
       isPreviewMode={false}
     />
   );

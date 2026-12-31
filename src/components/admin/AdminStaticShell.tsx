@@ -35,6 +35,7 @@ import { AutoReplyTemplatesPanel } from "./AutoReplyTemplatesPanel";
 import { LogoBrandingPanel } from "./LogoBrandingPanel";
 import { DesignsManagerPanel } from "./DesignsManagerPanel";
 import { ServicesCardsManagerPanel } from "./ServicesCardsManagerPanel";
+import { CaseStudiesManagerPanel } from "./CaseStudiesManagerPanel";
 import { StackedCardsManagerPanel } from "./StackedCardsManagerPanel";
 import { HeroFloatingManagerPanel } from "./HeroFloatingManagerPanel";
 import { MentorsManagerPanel } from "./MentorsManagerPanel";
@@ -76,6 +77,7 @@ type AdminTab =
   | "published"
   | "designs"
   | "servicesCards"
+  | "caseStudies"
   | "stackedCards"
   | "mentors"
   | "showcase"
@@ -757,7 +759,8 @@ function AdminStaticShellInner({
                 ["drafts", t("Drafts", "المسودات"), Edit3, draftCount],
                 ["published", t("Published", "المنشورة"), CheckCircle2, publishedCount],
                 ["designs", t("Visual Reflections", "خواطر بصرية"), Layers, (store.designs || []).length],
-                ["servicesCards", t("Services Cards", "بطاقات الخدمات"), Layers, store.categories.length],
+                ["servicesCards", t("Home Folders", "ملفات الرئيسية"), Layers, store.categories.length],
+                ["caseStudies", t("Case Studies", "دراسات الحالة"), FileText, (store.caseStudies || []).length],
                 ["stackedCards", t("Stacked Cards", "الكروت المتحركة"), Layers, (store.stackedCards || []).length],
                 ["mentors", t("People I Learned From", "من تعلمت منهم"), FileText, (store.mentors || []).length],
                 ["showcase", t("Interactive Showcase", "العرض التفاعلي"), Layers],
@@ -1430,6 +1433,21 @@ function AdminStaticShellInner({
                 await persistStoreToGitHub(
                   { ...store, categories, showcaseMotion },
                   "cms: update services tilted cards",
+                  false
+                );
+              }}
+            />
+          )}
+
+          {activeTab === "caseStudies" && (
+            <CaseStudiesManagerPanel
+              initialCaseStudies={store.caseStudies}
+              busy={busy}
+              onUploadSingle={handleUploadSingle}
+              onSaveCaseStudies={async (caseStudies) => {
+                await persistStoreToGitHub(
+                  { ...store, caseStudies },
+                  "cms: update case studies page",
                   false
                 );
               }}

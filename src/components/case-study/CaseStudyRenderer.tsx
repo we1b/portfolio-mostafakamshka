@@ -2,14 +2,16 @@ import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
+import { InteractionCounterBar } from "@/components/interactions/InteractionCounterBar";
 import { cn } from "@/lib/utils";
-import type { CmsProject, CmsProjectBlock } from "@/types/cms";
+import type { CmsInteractionConfig, CmsProject, CmsProjectBlock } from "@/types/cms";
 
 interface CaseStudyRendererProps {
   project: CmsProject;
   locale: string;
   nextProject?: CmsProject | null;
   prevProject?: CmsProject | null;
+  interactionConfig?: CmsInteractionConfig;
   isPreviewMode?: boolean;
   isAdminInlinePreview?: boolean;
 }
@@ -56,6 +58,7 @@ export function CaseStudyRenderer({
   locale,
   nextProject,
   prevProject,
+  interactionConfig,
   isPreviewMode = false,
   isAdminInlinePreview = false,
 }: CaseStudyRendererProps) {
@@ -219,8 +222,15 @@ export function CaseStudyRenderer({
                 </p>
               )}
 
-              {project.behanceUrl && project.behanceUrl.trim() && (
-                <div className="pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                {!isAdminInlinePreview && (
+                  <InteractionCounterBar
+                    itemId={`project_${project.id}`}
+                    interactionConfig={interactionConfig}
+                    autoTrackView={!isPreviewMode}
+                  />
+                )}
+                {project.behanceUrl && project.behanceUrl.trim() && (
                   <a
                     href={project.behanceUrl.trim()}
                     target="_blank"
@@ -239,8 +249,8 @@ export function CaseStudyRenderer({
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     )}
                   </a>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             {/* Project Metadata Spec Sheet */}
