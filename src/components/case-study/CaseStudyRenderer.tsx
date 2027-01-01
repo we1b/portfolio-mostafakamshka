@@ -325,6 +325,9 @@ export function CaseStudyRenderer({
               <img
                 src={project.coverImageUrl}
                 alt={title}
+                style={{
+                  objectPosition: `${project.coverFocalX ?? 50}% ${project.coverFocalY ?? 50}%`,
+                }}
                 className="max-h-[84vh] w-full object-cover"
               />
             </div>

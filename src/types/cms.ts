@@ -100,6 +100,8 @@ export interface CmsProject {
   servicesEn: string[];
   servicesAr: string[];
   coverImageUrl: string;
+  coverFocalX?: number;
+  coverFocalY?: number;
   behanceUrl?: string;
   blocks: CmsProjectBlock[];
   seoTitleEn: string;

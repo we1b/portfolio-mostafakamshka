@@ -161,6 +161,9 @@ export function WorkArchiveClient({
                           src={cover}
                           alt={title}
                           loading="lazy"
+                          style={{
+                            objectPosition: `${proj.coverFocalX ?? 50}% ${proj.coverFocalY ?? 50}%`,
+                          }}
                           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       ) : (

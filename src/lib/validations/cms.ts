@@ -99,6 +99,8 @@ export const projectInputSchema = z.object({
   servicesEn: z.array(z.string().trim().max(160)).default([]),
   servicesAr: z.array(z.string().trim().max(160)).default([]),
   coverImageUrl: z.string().trim().max(800).default(""),
+  coverFocalX: z.number().min(0).max(100).optional(),
+  coverFocalY: z.number().min(0).max(100).optional(),
   blocks: z.array(projectBlockSchema).default([]),
   seoTitleEn: z.string().trim().max(200).default(""),
   seoTitleAr: z.string().trim().max(200).default(""),

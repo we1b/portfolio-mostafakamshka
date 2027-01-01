@@ -506,6 +506,9 @@ export function InteractiveProjectShowcase({
                       src={currentArtworkUrl}
                       alt={isRtl ? slide.altAr : slide.altEn}
                       draggable={false}
+                      style={{
+                        objectPosition: `${slide.project.coverFocalX ?? 50}% ${slide.project.coverFocalY ?? 50}%`,
+                      }}
                       className="h-full w-full object-cover"
                     />
 

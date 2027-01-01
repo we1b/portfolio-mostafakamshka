@@ -157,6 +157,8 @@ function createEmptyProjectDraft(categories: CmsCategory[]): Omit<
     servicesEn: [],
     servicesAr: [],
     coverImageUrl: "",
+    coverFocalX: 50,
+    coverFocalY: 50,
     behanceUrl: "",
     blocks: [],
     seoTitleEn: "",
@@ -231,6 +233,8 @@ export function ProjectCaseStudyEditor({
           servicesEn: [...initialProject.servicesEn],
           servicesAr: [...initialProject.servicesAr],
           coverImageUrl: initialProject.coverImageUrl,
+          coverFocalX: initialProject.coverFocalX ?? 50,
+          coverFocalY: initialProject.coverFocalY ?? 50,
           behanceUrl: initialProject.behanceUrl || "",
           blocks: structuredClone(initialProject.blocks || []),
           seoTitleEn: initialProject.seoTitleEn,
@@ -1054,18 +1058,146 @@ export function ProjectCaseStudyEditor({
               </div>
 
               {draft.coverImageUrl ? (
-                <div className="space-y-2">
-                  <div className="relative overflow-hidden rounded-xl border border-brand-white/15">
-                    <img
-                      src={draft.coverImageUrl}
-                      alt="Cover preview"
-                      className="h-48 w-full object-cover"
-                    />
+                <div className="space-y-3">
+                  {/* Live Crop Preview (Card 16:11 + Showcase 4:5) */}
+                  <div className="grid grid-cols-12 gap-2.5">
+                    <div
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const x = Math.round(
+                          Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100))
+                        );
+                        const y = Math.round(
+                          Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100))
+                        );
+                        setDraft((p) => ({ ...p, coverFocalX: x, coverFocalY: y }));
+                      }}
+                      title={t(
+                        "Click anywhere to set cover crop focal point",
+                        "اضغط في أي مكان لتحديد نقطة قص الغلاف"
+                      )}
+                      className="relative col-span-8 aspect-[16/11] cursor-crosshair overflow-hidden rounded-xl border border-brand-electric/40 bg-brand-indigo/30"
+                    >
+                      <img
+                        src={draft.coverImageUrl}
+                        alt="Card crop live preview"
+                        style={{
+                          objectPosition: `${draft.coverFocalX ?? 50}% ${draft.coverFocalY ?? 50}%`,
+                        }}
+                        className="h-full w-full object-cover"
+                      />
+                      <span
+                        style={{
+                          left: `${draft.coverFocalX ?? 50}%`,
+                          top: `${draft.coverFocalY ?? 50}%`,
+                        }}
+                        className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand-white bg-brand-orange shadow-[0_0_0_2px_rgba(0,0,0,0.65)]"
+                      />
+                      <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded bg-brand-charcoal/80 px-1.5 py-0.5 text-[10px] font-semibold text-brand-sky">
+                        {t("Card 16:11", "كارت ١٦:١١")}
+                      </span>
+                    </div>
+                    <div className="relative col-span-4 aspect-[4/5] overflow-hidden rounded-xl border border-brand-white/15 bg-brand-indigo/30">
+                      <img
+                        src={draft.coverImageUrl}
+                        alt="Showcase crop live preview"
+                        style={{
+                          objectPosition: `${draft.coverFocalX ?? 50}% ${draft.coverFocalY ?? 50}%`,
+                        }}
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded bg-brand-charcoal/80 px-1.5 py-0.5 text-[10px] font-semibold text-brand-sky">
+                        {t("4:5", "٤:٥")}
+                      </span>
+                    </div>
                   </div>
+
+                  {/* Crop Position Controls */}
+                  <div className="space-y-2 rounded-xl border border-brand-white/10 bg-brand-white/[0.03] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-brand-sky">
+                        {t("Crop Position (Live Preview)", "موضع القص (معاينة مباشرة)")}
+                      </span>
+                      <div className="flex flex-wrap gap-1">
+                        {[
+                          { label: t("Top", "أعلى"), x: 50, y: 15 },
+                          { label: t("Center", "وسط"), x: 50, y: 50 },
+                          { label: t("Bottom", "أسفل"), x: 50, y: 85 },
+                        ].map((preset) => (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() =>
+                              setDraft((p) => ({
+                                ...p,
+                                coverFocalX: preset.x,
+                                coverFocalY: preset.y,
+                              }))
+                            }
+                            className="rounded-md border border-brand-white/15 px-2 py-0.5 text-[10px] font-semibold text-brand-white/80 hover:border-brand-sky hover:text-brand-sky"
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      <label className="space-y-1 text-[10px] text-brand-white/75">
+                        <div className="flex justify-between">
+                          <span>{t("Horizontal X", "أفقي X")}</span>
+                          <span className="font-mono text-brand-sky">
+                            {draft.coverFocalX ?? 50}%
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={draft.coverFocalX ?? 50}
+                          onChange={(e) =>
+                            setDraft((p) => ({
+                              ...p,
+                              coverFocalX: Number(e.target.value),
+                            }))
+                          }
+                          className="w-full accent-brand-orange"
+                        />
+                      </label>
+
+                      <label className="space-y-1 text-[10px] text-brand-white/75">
+                        <div className="flex justify-between">
+                          <span>{t("Vertical Y", "رأسي Y")}</span>
+                          <span className="font-mono text-brand-sky">
+                            {draft.coverFocalY ?? 50}%
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={draft.coverFocalY ?? 50}
+                          onChange={(e) =>
+                            setDraft((p) => ({
+                              ...p,
+                              coverFocalY: Number(e.target.value),
+                            }))
+                          }
+                          className="w-full accent-brand-orange"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() =>
-                      setDraft((p) => ({ ...p, coverImageUrl: "" }))
+                      setDraft((p) => ({
+                        ...p,
+                        coverImageUrl: "",
+                        coverFocalX: 50,
+                        coverFocalY: 50,
+                      }))
                     }
                     className="text-[11px] font-semibold text-brand-white/65 hover:text-brand-orange"
                   >
