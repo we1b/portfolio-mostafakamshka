@@ -265,19 +265,13 @@ export function DesignsMasonrySection({
 
   const handleShare = async (item: CmsDesignItem) => {
     if (typeof window === "undefined") return;
-    const title =
-      (isRtl ? item.titleAr : item.titleEn) ||
-      (isRtl ? "خاطرة بصرية — مصطفى كمشكاة" : "Visual Reflection — Mustafa Kamshka");
-    const deepLink = `${window.location.origin}${window.location.pathname}?design=${encodeURIComponent(
-      item.id
-    )}`;
-    const shareText = isRtl
-      ? `${title} — من خواطر بصرية لمصطفى كمشكاة`
-      : `${title} — Visual Reflection by Mustafa Kamshka`;
+    const shareTitle = "خاطرة بصرية من موقع بورتفوليو مصطفى كمشكاة";
+    const designsPageUrl = "https://portfolio.mostafakamshka.online/ar/designs/";
+    const shareText = `${shareTitle}\n${designsPageUrl}`;
 
     setSharingId(item.id);
     try {
-      // 1. Prefer sharing the actual image file via Web Share API when supported
+      // 1. Prefer sharing the actual image file together with text + source link
       if (
         typeof navigator !== "undefined" &&
         typeof navigator.share === "function" &&
@@ -299,27 +293,31 @@ export function DesignsMasonrySection({
             if (navigator.canShare({ files: [file] })) {
               await navigator.share({
                 files: [file],
-                title,
+                title: shareTitle,
                 text: shareText,
-                url: deepLink,
+                url: designsPageUrl,
               });
               return;
             }
           }
         } catch {
-          // Fall through to URL share
+          // Fall through to text + link share
         }
       }
 
-      // 2. Fallback: native Web Share with direct design link
+      // 2. Fallback: native Web Share with text + source link
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        await navigator.share({ title, text: shareText, url: deepLink });
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          url: designsPageUrl,
+        });
         return;
       }
 
-      // 3. Desktop fallback: copy direct link to this specific design image
+      // 3. Desktop fallback: copy attribution text + designs page link
       if (navigator.clipboard) {
-        await navigator.clipboard.writeText(deepLink);
+        await navigator.clipboard.writeText(shareText);
         setCopiedId(item.id);
         setTimeout(() => setCopiedId(null), 2200);
       }
