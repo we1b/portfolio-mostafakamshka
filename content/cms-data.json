@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-30T19:40:07.419Z",
+  "updatedAt": "2027-01-01T02:58:54.039Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -1834,6 +1834,12 @@
   ],
   "activity": [
     {
+      "id": "313c8f49-3625-444c-84fa-af27b13c1276",
+      "action": "Published to GitHub",
+      "detail": "cms: update poster designs, motion speed, and interactions",
+      "createdAt": "2027-01-01T02:58:54.039Z"
+    },
+    {
       "id": "03e9bdfe-b840-49e4-9a6e-053014021a88",
       "action": "Published to GitHub",
       "detail": "cms: update booking availability and Google Form settings",
@@ -2006,21 +2012,15 @@
       "action": "Published to GitHub",
       "detail": "cms: update محتوى الصفحة الرئيسية",
       "createdAt": "2026-12-25T15:14:47.488Z"
-    },
-    {
-      "id": "bdb3973b-d8fc-4fc4-ac8e-0002a9972136",
-      "action": "Published to GitHub",
-      "detail": "cms: update booking availability and studio email",
-      "createdAt": "2026-12-25T15:10:58.513Z"
     }
   ],
   "stackedCards": [],
   "designs": [
     {
-      "id": "reflection-01",
-      "imageUrl": "/uploads/reflections/reflection-01.webp",
-      "titleEn": "Visual Reflection 01",
-      "titleAr": "خاطرة بصرية ٠١",
+      "id": "reflection-10",
+      "imageUrl": "/uploads/reflections/reflection-10.webp",
+      "titleEn": "Visual Reflection 10",
+      "titleAr": "خاطرة بصرية ١٠",
       "categoryEn": "Visual Reflections",
       "categoryAr": "خواطر بصرية",
       "visible": true,
@@ -2050,10 +2050,10 @@
       "createdAt": "2026-12-30T19:32:01.160Z"
     },
     {
-      "id": "reflection-04",
-      "imageUrl": "/uploads/reflections/reflection-04.webp",
-      "titleEn": "Visual Reflection 04",
-      "titleAr": "خاطرة بصرية ٠٤",
+      "id": "reflection-11",
+      "imageUrl": "/uploads/reflections/reflection-11.webp",
+      "titleEn": "Visual Reflection 11",
+      "titleAr": "خاطرة بصرية ١١",
       "categoryEn": "Visual Reflections",
       "categoryAr": "خواطر بصرية",
       "visible": true,
@@ -2061,10 +2061,10 @@
       "createdAt": "2026-12-30T19:32:01.160Z"
     },
     {
-      "id": "reflection-05",
-      "imageUrl": "/uploads/reflections/reflection-05.webp",
-      "titleEn": "Visual Reflection 05",
-      "titleAr": "خاطرة بصرية ٠٥",
+      "id": "reflection-04",
+      "imageUrl": "/uploads/reflections/reflection-04.webp",
+      "titleEn": "Visual Reflection 04",
+      "titleAr": "خاطرة بصرية ٠٤",
       "categoryEn": "Visual Reflections",
       "categoryAr": "خواطر بصرية",
       "visible": true,
@@ -2072,10 +2072,10 @@
       "createdAt": "2026-12-30T19:32:01.160Z"
     },
     {
-      "id": "reflection-06",
-      "imageUrl": "/uploads/reflections/reflection-06.webp",
-      "titleEn": "Visual Reflection 06",
-      "titleAr": "خاطرة بصرية ٠٦",
+      "id": "reflection-05",
+      "imageUrl": "/uploads/reflections/reflection-05.webp",
+      "titleEn": "Visual Reflection 05",
+      "titleAr": "خاطرة بصرية ٠٥",
       "categoryEn": "Visual Reflections",
       "categoryAr": "خواطر بصرية",
       "visible": true,
@@ -2094,17 +2094,6 @@
       "createdAt": "2026-12-30T19:32:01.160Z"
     },
     {
-      "id": "reflection-08",
-      "imageUrl": "/uploads/reflections/reflection-08.webp",
-      "titleEn": "Visual Reflection 08",
-      "titleAr": "خاطرة بصرية ٠٨",
-      "categoryEn": "Visual Reflections",
-      "categoryAr": "خواطر بصرية",
-      "visible": true,
-      "sortOrder": 7,
-      "createdAt": "2026-12-30T19:32:01.160Z"
-    },
-    {
       "id": "reflection-09",
       "imageUrl": "/uploads/reflections/reflection-09.webp",
       "titleEn": "Visual Reflection 09",
@@ -2112,14 +2101,25 @@
       "categoryEn": "Visual Reflections",
       "categoryAr": "خواطر بصرية",
       "visible": true,
+      "sortOrder": 7,
+      "createdAt": "2026-12-30T19:32:01.160Z"
+    },
+    {
+      "id": "reflection-06",
+      "imageUrl": "/uploads/reflections/reflection-06.webp",
+      "titleEn": "Visual Reflection 06",
+      "titleAr": "خاطرة بصرية ٠٦",
+      "categoryEn": "Visual Reflections",
+      "categoryAr": "خواطر بصرية",
+      "visible": true,
       "sortOrder": 8,
       "createdAt": "2026-12-30T19:32:01.160Z"
     },
     {
-      "id": "reflection-10",
-      "imageUrl": "/uploads/reflections/reflection-10.webp",
-      "titleEn": "Visual Reflection 10",
-      "titleAr": "خاطرة بصرية ١٠",
+      "id": "reflection-01",
+      "imageUrl": "/uploads/reflections/reflection-01.webp",
+      "titleEn": "Visual Reflection 01",
+      "titleAr": "خاطرة بصرية ٠١",
       "categoryEn": "Visual Reflections",
       "categoryAr": "خواطر بصرية",
       "visible": true,
@@ -2127,10 +2127,10 @@
       "createdAt": "2026-12-30T19:32:01.160Z"
     },
     {
-      "id": "reflection-11",
-      "imageUrl": "/uploads/reflections/reflection-11.webp",
-      "titleEn": "Visual Reflection 11",
-      "titleAr": "خاطرة بصرية ١١",
+      "id": "reflection-08",
+      "imageUrl": "/uploads/reflections/reflection-08.webp",
+      "titleEn": "Visual Reflection 08",
+      "titleAr": "خاطرة بصرية ٠٨",
       "categoryEn": "Visual Reflections",
       "categoryAr": "خواطر بصرية",
       "visible": true,
@@ -2151,12 +2151,12 @@
   ],
   "interactionConfig": {
     "enabled": true,
-    "endpointUrl": "https://script.google.com/macros/s/AKfycbxUDJA8EnjBsWwGRDlQ-EDJX-R81YerziYMvwfuR2rM6ACSCsbnSgqdZr3QCyauWEFK/exec",
-    "botProtectionEnabled": true,
-    "cooldownSeconds": 10,
     "provider": "firebase",
+    "endpointUrl": "https://script.google.com/macros/s/AKfycbxUDJA8EnjBsWwGRDlQ-EDJX-R81YerziYMvwfuR2rM6ACSCsbnSgqdZr3QCyauWEFK/exec",
     "firebaseProjectId": "mustafa-kamshka-studio",
-    "firebaseApiKey": "AIzaSyA9_K93PhJbbP5ddODvhd33AdPJGSs4Gag"
+    "firebaseApiKey": "AIzaSyA9_K93PhJbbP5ddODvhd33AdPJGSs4Gag",
+    "botProtectionEnabled": true,
+    "cooldownSeconds": 10
   },
   "caseStudies": [
     {
@@ -2239,5 +2239,10 @@
       "visible": true,
       "sortOrder": 3
     }
-  ]
+  ],
+  "showcaseMotion": {
+    "posterCycleMs": 3400,
+    "posterFanDurationMs": 750,
+    "servicesHoverMs": 420
+  }
 }
