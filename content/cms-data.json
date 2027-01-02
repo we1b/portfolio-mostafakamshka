@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2027-01-01T02:58:54.039Z",
+  "updatedAt": "2027-01-02T04:29:14.770Z",
   "globalSettings": {
     "studioNameEn": "Mustafa Kamshka Studio",
     "studioNameAr": "استوديو مصطفى كمشكاة",
@@ -1834,6 +1834,12 @@
   ],
   "activity": [
     {
+      "id": "3bf0325f-bfd5-47a9-b64d-69c267611fc3",
+      "action": "Published to GitHub",
+      "detail": "cms: update auto-reply email templates",
+      "createdAt": "2027-01-02T04:29:14.771Z"
+    },
+    {
       "id": "313c8f49-3625-444c-84fa-af27b13c1276",
       "action": "Published to GitHub",
       "detail": "cms: update poster designs, motion speed, and interactions",
@@ -2006,12 +2012,6 @@
       "action": "Published to GitHub",
       "detail": "cms: update booking availability and studio email",
       "createdAt": "2026-12-25T15:44:09.062Z"
-    },
-    {
-      "id": "49429643-796c-4f49-a124-036a97bb076b",
-      "action": "Published to GitHub",
-      "detail": "cms: update محتوى الصفحة الرئيسية",
-      "createdAt": "2026-12-25T15:14:47.488Z"
     }
   ],
   "stackedCards": [],
@@ -2244,5 +2244,109 @@
     "posterCycleMs": 3400,
     "posterFanDurationMs": 750,
     "servicesHoverMs": 420
+  },
+  "autoReplyConfig": {
+    "enabled": true,
+    "endpointUrl": "https://script.google.com/macros/s/AKfycbxY5GtmDcA14linSmdF86zENoFVvvYWr5UGrFe1ycpFsg28OC3fjKrQTlLHwKY7vft6/exec",
+    "fromEmail": "portfolio@mostafakamshka.online",
+    "fromName": "Mustafa Kamshka Studio",
+    "templates": [
+      {
+        "serviceId": "consultation",
+        "labelEn": "Consultation",
+        "labelAr": "استشارة إبداعية",
+        "subjectEn": "We received your consultation request — Mustafa Kamshka Studio",
+        "subjectAr": "تم استلام طلب الاستشارة — استوديو مصطفى كمشكاة",
+        "bodyEn": "Hi {{name}},\n\nThank you for booking a creative consultation with Mustafa Kamshka Studio.\n\nWe received your requested slot ({{dateTime}}) and will review your details and contact you soon to confirm.\n\nLooking forward to speaking with you.\n\nBest regards,\nMustafa Kamshka Studio",
+        "bodyAr": "أهلاً {{name}}،\n\nشكراً لتواصلك وحجز استشارة إبداعية مع استوديو مصطفى كمشكاة.\n\nتم استلام طلبك والموعد المقترح ({{dateTime}})، وسنراجع تفاصيلك ونتواصل معك قريباً لتأكيد الموعد.\n\nنسعد بالحديث معك قريباً.\n\nتحياتنا،\nاستوديو مصطفى كمشكاة",
+        "headerImageUrl": "",
+        "overlayOpacity": 0.65,
+        "enabled": true
+      },
+      {
+        "serviceId": "course",
+        "labelEn": "Course / Training",
+        "labelAr": "كورس / تدريب",
+        "subjectEn": "We received your training inquiry — Mustafa Kamshka Studio",
+        "subjectAr": "تم استلام طلب التدريب / الكورس — استوديو مصطفى كمشكاة",
+        "bodyEn": "Hi {{name}},\n\nThank you for reaching out about our courses and training programs.\n\nWe received your request for {{dateTime}} and will contact you soon with next steps and confirmation.\n\nBest regards,\nMustafa Kamshka Studio",
+        "bodyAr": "أهلاً {{name}}،\n\nشكراً لتواصلك واهتمامك بالكورسات وبرامج التدريب في استوديو مصطفى كمشكاة.\n\nتم استلام طلبك والموعد المقترح ({{dateTime}})، وسنتواصل معك قريباً لتأكيد الموعد وتوضيح الخطوات القادمة.\n\nتحياتنا،\nاستوديو مصطفى كمشكاة",
+        "headerImageUrl": "",
+        "overlayOpacity": 0.65,
+        "enabled": true
+      },
+      {
+        "serviceId": "brand-identity",
+        "labelEn": "Brand Identity",
+        "labelAr": "هوية بصرية",
+        "subjectEn": "We received your brand identity request — Mustafa Kamshka Studio",
+        "subjectAr": "تم استلام طلب الهوية البصرية — استوديو مصطفى كمشكاة",
+        "bodyEn": "Hi {{name}},\n\nThank you for contacting Mustafa Kamshka Studio about your brand identity project.\n\nWe received your requested call time ({{dateTime}}) and will reach out soon to confirm.\n\nGreat design starts with understanding.\n\nBest regards,\nMustafa Kamshka Studio",
+        "bodyAr": "أهلاً {{name}}،\n\nشكراً لتواصلك مع استوديو مصطفى كمشكاة بخصوص مشروع الهوية البصرية.\n\nتم استلام طلبك والموعد المقترح ({{dateTime}})، وسنتواصل معك قريباً لتأكيد الموعد.\n\nالتصميم العظيم يبدأ بالفهم.\n\nتحياتنا،\nاستوديو مصطفى كمشكاة",
+        "headerImageUrl": "",
+        "overlayOpacity": 0.65,
+        "enabled": true
+      },
+      {
+        "serviceId": "social-media",
+        "labelEn": "Social Media Design",
+        "labelAr": "تصاميم سوشيال ميديا",
+        "subjectEn": "We received your social media design request — Mustafa Kamshka Studio",
+        "subjectAr": "تم استلام طلب تصاميم السوشيال ميديا — استوديو مصطفى كمشكاة",
+        "bodyEn": "Hi {{name}},\n\nThank you for contacting us regarding social media design.\n\nWe received your booking request ({{dateTime}}) and will contact you soon to confirm.\n\nBest regards,\nMustafa Kamshka Studio",
+        "bodyAr": "أهلاً {{name}}،\n\nشكراً لتواصلك معنا بخصوص تصاميم السوشيال ميديا.\n\nتم استلام طلب الحجز والموعد المقترح ({{dateTime}})، وسنتواصل معك قريباً لتأكيد الموعد.\n\nتحياتنا،\nاستوديو مصطفى كمشكاة",
+        "headerImageUrl": "",
+        "overlayOpacity": 0.65,
+        "enabled": true
+      },
+      {
+        "serviceId": "logo-design",
+        "labelEn": "Logo Design",
+        "labelAr": "تصميم شعار",
+        "subjectEn": "We received your logo design request — Mustafa Kamshka Studio",
+        "subjectAr": "تم استلام طلب تصميم الشعار — استوديو مصطفى كمشكاة",
+        "bodyEn": "Hi {{name}},\n\nThank you for contacting Mustafa Kamshka Studio for your logo design project.\n\nWe received your requested time ({{dateTime}}) and will contact you soon to confirm.\n\nBest regards,\nMustafa Kamshka Studio",
+        "bodyAr": "أهلاً {{name}}،\n\nشكراً لتواصلك مع استوديو مصطفى كمشكاة بخصوص تصميم الشعار.\n\nتم استلام طلبك والموعد المقترح ({{dateTime}})، وسنتواصل معك قريباً لتأكيد الموعد.\n\nتحياتنا،\nاستوديو مصطفى كمشكاة",
+        "headerImageUrl": "",
+        "overlayOpacity": 0.65,
+        "enabled": true
+      },
+      {
+        "serviceId": "art-direction",
+        "labelEn": "Art Direction",
+        "labelAr": "إخراج فني",
+        "subjectEn": "We received your art direction request — Mustafa Kamshka Studio",
+        "subjectAr": "تم استلام طلب الإخراج الفني — استوديو مصطفى كمشكاة",
+        "bodyEn": "Hi {{name}},\n\nThank you for reaching out about art direction with Mustafa Kamshka Studio.\n\nWe received your requested slot ({{dateTime}}) and will contact you soon to confirm.\n\nBest regards,\nMustafa Kamshka Studio",
+        "bodyAr": "أهلاً {{name}}،\n\nشكراً لتواصلك معنا بخصوص الإخراج الفني في استوديو مصطفى كمشكاة.\n\nتم استلام طلبك والموعد المقترح ({{dateTime}})، وسنتواصل معك قريباً لتأكيد الموعد.\n\nتحياتنا،\nاستوديو مصطفى كمشكاة",
+        "headerImageUrl": "",
+        "overlayOpacity": 0.65,
+        "enabled": true
+      },
+      {
+        "serviceId": "web-design",
+        "labelEn": "Website Design & Development",
+        "labelAr": "تصميم وتطوير موقع",
+        "subjectEn": "We received your website project request — Mustafa Kamshka Studio",
+        "subjectAr": "تم استلام طلب تصميم وتطوير الموقع — استوديو مصطفى كمشكاة",
+        "bodyEn": "Hi {{name}},\n\nThank you for contacting Mustafa Kamshka Studio about your website design and development project.\n\nWe received your requested slot ({{dateTime}}) and will contact you soon to confirm.\n\nBest regards,\nMustafa Kamshka Studio",
+        "bodyAr": "أهلاً {{name}}،\n\nشكراً لتواصلك مع استوديو مصطفى كمشكاة بخصوص مشروع تصميم وتطوير الموقع.\n\nتم استلام طلبك والموعد المقترح ({{dateTime}})، وسنتواصل معك قريباً لتأكيد الموعد.\n\nتحياتنا،\nاستوديو مصطفى كمشكاة",
+        "headerImageUrl": "",
+        "overlayOpacity": 0.65,
+        "enabled": true
+      },
+      {
+        "serviceId": "other",
+        "labelEn": "Other",
+        "labelAr": "أخرى",
+        "subjectEn": "We received your message — Mustafa Kamshka Studio",
+        "subjectAr": "تم استلام رسالتك — استوديو مصطفى كمشكاة",
+        "bodyEn": "Hi {{name}},\n\nThank you for contacting Mustafa Kamshka Studio.\n\nWe received your inquiry and requested slot ({{dateTime}}), and we will contact you soon to confirm.\n\nBest regards,\nMustafa Kamshka Studio",
+        "bodyAr": "أهلاً {{name}}،\n\nشكراً لتواصلك مع استوديو مصطفى كمشكاة.\n\nتم استلام رسالتك والموعد المقترح ({{dateTime}})، وسنتواصل معك قريباً لتأكيد الموعد.\n\nتحياتنا،\nاستوديو مصطفى كمشكاة",
+        "headerImageUrl": "",
+        "overlayOpacity": 0.65,
+        "enabled": true
+      }
+    ]
   }
 }
