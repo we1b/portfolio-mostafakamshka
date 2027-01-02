@@ -58,9 +58,13 @@ function doPost(e) {
     }
 
     var props = PropertiesService.getScriptProperties();
+    var resendKey = String(props.getProperty("RESEND_API_KEY") || "").trim();
     var apiKey = String(props.getProperty("ZEPTOMAIL_API_KEY") || "").trim();
-    if (!apiKey) {
-      return jsonOut({ ok: false, error: "ZEPTOMAIL_API_KEY not configured" });
+    if (!resendKey && !apiKey) {
+      return jsonOut({
+        ok: false,
+        error: "Neither RESEND_API_KEY nor ZEPTOMAIL_API_KEY is configured",
+      });
     }
 
     var apiUrl = String(props.getProperty("ZEPTOMAIL_API_URL") || DEFAULT_ZEPTO_URL).trim();
@@ -103,6 +107,37 @@ function doPost(e) {
 
     var rendered = renderBrandedEmail(template, locale, vars, fromEmail, siteUrl);
 
+    if (resendKey) {
+      var resendResp = UrlFetchApp.fetch("https://api.resend.com/emails", {
+        method: "post",
+        contentType: "application/json",
+        headers: {
+          Accept: "application/json",
+          Authorization: "Bearer " + resendKey,
+        },
+        payload: JSON.stringify({
+          from: fromName + " <" + fromEmail + ">",
+          to: [clientEmail],
+          reply_to: fromEmail,
+          subject: rendered.subject,
+          html: rendered.htmlBody,
+          text: rendered.textBody,
+        }),
+        muteHttpExceptions: true,
+      });
+
+      var resendCode = resendResp.getResponseCode();
+      if (resendCode >= 200 && resendCode < 300) {
+        return jsonOut({ ok: true, sent: true, provider: "resend", from: fromEmail, status: resendCode });
+      }
+
+      return jsonOut({
+        ok: false,
+        error: "Resend HTTP " + resendCode,
+        detail: resendResp.getContentText().slice(0, 300),
+      });
+    }
+
     var authHeader =
       apiKey.indexOf("Zoho-enczapikey") === 0 ? apiKey : "Zoho-enczapikey " + apiKey;
 
@@ -137,7 +172,7 @@ function doPost(e) {
 
     var code = resp.getResponseCode();
     if (code >= 200 && code < 300) {
-      return jsonOut({ ok: true, sent: true, from: fromEmail, status: code });
+      return jsonOut({ ok: true, sent: true, provider: "zeptomail", from: fromEmail, status: code });
     }
 
     return jsonOut({
